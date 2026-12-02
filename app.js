@@ -551,6 +551,11 @@ async function openEditor(note) {
   var modal = document.getElementById('editorModal');
   modal.style.backgroundColor = currentNote.color;
   document.getElementById('noteTitle').value = currentNote.title;
+    var edDate = document.getElementById('editorDate');
+  if (edDate) {
+    edDate.textContent = note ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
+  }
+
   document.getElementById('noteTags').value = currentNote.tags.join(' ');
   renderEditorBlocks(currentNote.body);
   renderColorPicker();
