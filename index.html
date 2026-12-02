@@ -288,6 +288,7 @@ function ghRequest(path, method, body) {
     return Promise.reject(new Error('Не заданы настройки GitHub'));
   }
   var url = 'https://github.com' + cfg.owner + '/' + cfg.repo + '/contents/' + path;
+  
   var headers = {
     'Authorization': 'Bearer ' + cfg.token,
     'Accept': 'application/vnd.github+json',
@@ -579,3 +580,7 @@ initDB().then(async function() {
 await renderNotes();
 syncWithGitHub();
 });
+
+  </script>
+</body>
+</html>
