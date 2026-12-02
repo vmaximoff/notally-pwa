@@ -77,26 +77,49 @@
   <div class="colors" id="colorPicker"></div>
 </div>
 
-<!-- Настройки GitHub -->
+<!-- Настройки облачной синхронизации -->
 <div class="modal" id="settingsModal">
   <div class="modal-header">
     <button type="button" class="icon-btn" id="closeSettingsBtn">←</button>
-    <h3 style="margin:0;">Синхронизация GitHub</h3>
+    <h3 style="margin:0;">Настройки облака</h3>
     <div style="width:40px;"></div>
   </div>
   <div class="settings-form">
-    <label>Владелец репозитория:<br>
-      <input type="text" id="ghOwner" placeholder="vmaximoff" style="width:100%; margin-top:4px;">
+    <label>Провайдер синхронизации:<br>
+      <select id="cloudProvider" style="width:100%; margin-top:4px; padding:12px; border:1px solid var(--border); border-radius:10px; font-size:15px; background:var(--surface); color:var(--text);">
+        <option value="github">GitHub (Приватный репозиторий)</option>
+        <option value="yandex">Яндекс Диск (Папка приложения)</option>
+      </select>
     </label>
-    <label>Имя приватного репозитория:<br>
-      <input type="text" id="ghRepo" placeholder="notally-data" style="width:100%; margin-top:4px;">
-    </label>
-    <label>Fine-grained Token:<br>
-      <input type="password" id="ghToken" placeholder="github_pat_..." style="width:100%; margin-top:4px;">
-    </label>
+
+    <!-- Поля для GitHub -->
+    <div id="ghFields" style="display:flex; flex-direction:column; gap:14px;">
+      <label>Владелец репозитория:<br>
+        <input type="text" id="ghOwner" placeholder="vmaximoff" style="width:100%; margin-top:4px;">
+      </label>
+      <label>Имя приватного репозитория:<br>
+        <input type="text" id="ghRepo" placeholder="notally-data" style="width:100%; margin-top:4px;">
+      </label>
+      <label>Fine-grained Token:<br>
+        <input type="password" id="ghToken" placeholder="github_pat_..." style="width:100%; margin-top:4px;">
+      </label>
+    </div>
+
+    <!-- Поля для Яндекс Диска -->
+    <div id="ydFields" style="display:none; flex-direction:column; gap:14px;">
+      <label>ClientID приложения (для кнопки входа):<br>
+        <input type="text" id="ydClientId" placeholder="Необязательно, если вставляете токен вручную" style="width:100%; margin-top:4px;">
+      </label>
+      <button type="button" class="fmt-btn" id="ydAuthBtn" style="padding:10px; text-align:center;">🔑 Получить токен через Яндекс OAuth</button>
+      <label>OAuth-токен Яндекс Диска:<br>
+        <input type="password" id="ydToken" placeholder="y0_..." style="width:100%; margin-top:4px;">
+      </label>
+    </div>
+
     <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
   </div>
 </div>
+
 
 <!-- Просмотр фото на весь экран -->
 <div class="lightbox" id="lightboxModal">
