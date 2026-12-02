@@ -841,6 +841,30 @@ function applyViewMode() {
 document.getElementById('viewToggleBtn').onclick = function() {
   viewMode = (viewMode === 'grid') ? 'list' : 'grid';
   localStorage.setItem('notally_view', viewMode);
+  function applyTheme() {
+  var icon = document.getElementById('themeIcon');
+  var text = document.getElementById('themeText');
+  if (themeMode === 'dark') {
+    document.body.classList.add('dark');
+    if (icon) icon.textContent = '☀️';
+    if (text) text.textContent = 'Светлая тема';
+  } else {
+    document.body.classList.remove('dark');
+    if (icon) icon.textContent = '🌙';
+    if (text) text.textContent = 'Тёмная тема';
+  }
+}
+
+document.getElementById('menuThemeBtn').onclick = function() {
+  themeMode = (themeMode === 'light') ? 'dark' : 'light';
+  localStorage.setItem('notally_theme', themeMode);
+  applyTheme();
+  renderNotes();
+  closeDrawer();
+};
+
+applyTheme();
+
   applyViewMode();
 };
 
