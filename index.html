@@ -158,71 +158,111 @@
 </div>
 
 <script>
-// --- 1. Инициализация PWA и защита хранилища iOS ---
+window.onerror = function(msg) {
+  var st = document.getElementById('statusText');
+  if (st) st.textContent = 'Ошибка: ' + msg;
+};
+
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(console.error);
+  navigator.serviceWorker.register('./sw.js').catch(function() {});
 }
 if (navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist().then(granted => {
-    console.log('Persistent storage:', granted);
-  });
+  navigator.storage.persist().catch(function() {});
 }
 
-// --- 2. Локальная база IndexedDB ---
-const DB_NAME = 'NotallyLocalDB';
-const DB_VERSION = 1;
-let db;
+var DB_NAME = 'NotallyLocalDB';
+var DB_VERSION = 1;
+var db = null;
+var memoryNotes = [];
+var memoryImages = {};
 
 function initDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = (e) => {
-      const database = e.target.result;
-      if (!database.objectStoreNames.contains('notes')) {
-        database.createObjectStore('notes', { keyPath: 'id' });
-      }
-      if (!database.objectStoreNames.contains('images')) {
-        database.createObjectStore('images', { keyPath: 'hash' });
-      }
-    };
-    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
-    req.onerror = (e) => reject(e.target.error);
+  return new Promise(function(resolve) {
+    try {
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function(e) {
+        var database = e.target.result;
+        if (!database.objectStoreNames.contains('notes')) {
+          database.createObjectStore('notes', { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains('images')) {
+          database.createObjectStore('images', { keyPath: 'hash' });
+        }
+      };
+      req.onsuccess = function(e) { db = e.target.result; resolve(db); };
+      req.onerror = function() { resolve(null); };
+    } catch (e) {
+      resolve(null);
+    }
   });
 }
 
-const dbOp = (storeName, mode, callback) => new Promise((resolve, reject) => {
-  const tx = db.transaction(storeName, mode);
-  const store = tx.objectStore(storeName);
-  const req = callback(store);
-  req.onsuccess = () => resolve(req.result);
-  req.onerror = () => reject(req.error);
-});
+function dbOp(storeName, mode, callback) {
+  return new Promise(function(resolve) {
+    if (!db) return resolve(null);
+    try {
+      var tx = db.transaction(storeName, mode);
+      var store = tx.objectStore(storeName);
+      var req = callback(store);
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { resolve(null); };
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
 
-const getAllNotes = () => dbOp('notes', 'readonly', s => s.getAll());
-const saveLocalNote = (note) => dbOp('notes', 'readwrite', s => s.put(note));
-const getLocalImage = (hash) => dbOp('images', 'readonly', s => s.get(hash));
-const saveLocalImage = (imgObj) => dbOp('images', 'readwrite', s => s.put(imgObj));
+function getAllNotes() {
+  if (!db) return Promise.resolve(memoryNotes);
+  return dbOp('notes', 'readonly', function(s) { return s.getAll(); }).then(function(res) {
+    return res || [];
+  });
+}
 
-// --- 3. Сжатие изображений в WebP ---
-async function compressImageToWebP(file, maxWidth = 1280, quality = 0.8) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
+function saveLocalNote(note) {
+  if (!db) {
+    var idx = memoryNotes.findIndex(function(n) { return n.id === note.id; });
+    if (idx >= 0) memoryNotes[idx] = note; else memoryNotes.push(note);
+    return Promise.resolve();
+  }
+  return dbOp('notes', 'readwrite', function(s) { return s.put(note); });
+}
+
+function getLocalImage(hash) {
+  if (!db) return Promise.resolve(memoryImages[hash] || null);
+  return dbOp('images', 'readonly', function(s) { return s.get(hash); });
+}
+
+function saveLocalImage(imgObj) {
+  if (!db) {
+    memoryImages[imgObj.hash] = imgObj;
+    return Promise.resolve();
+  }
+  return dbOp('images', 'readwrite', function(s) { return s.put(imgObj); });
+}
+
+function compressImageToWebP(file) {
+  return new Promise(function(resolve) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var width = img.width;
+        var height = img.height;
+        var maxWidth = 1280;
         if (width > maxWidth) {
           height = Math.round((height * maxWidth) / width);
           width = maxWidth;
         }
-        const canvas = document.createElement('canvas');
-        canvas.width = width; canvas.height = height;
-        const ctx = canvas.getContext('2d');
+        var canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        var ctx = canvas.getContext('2d');
         ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL('image/webp', quality);
-        const base64 = dataUrl.split(',')[1];
-        const hash = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-        resolve({ hash, dataUrl, base64 });
+        var dataUrl = canvas.toDataURL('image/webp', 0.8);
+        var base64 = dataUrl.split(',')[1];
+        var hash = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        resolve({ hash: hash, dataUrl: dataUrl, base64: base64 });
       };
       img.src = e.target.result;
     };
@@ -230,9 +270,8 @@ async function compressImageToWebP(file, maxWidth = 1280, quality = 0.8) {
   });
 }
 
-// --- 4. Клиент GitHub API (с поддержкой UTF-8 и бинарных картинок) ---
-const utf8ToB64 = (str) => btoa(unescape(encodeURIComponent(str)));
-const b64ToUtf8 = (b64) => decodeURIComponent(escape(atob(b64)));
+function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+function b64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64))); }
 
 function getGHConfig() {
   return {
@@ -242,166 +281,203 @@ function getGHConfig() {
   };
 }
 
-async function ghRequest(path, method = 'GET', body = null) {
-  const { owner, repo, token } = getGHConfig();
-if (!owner || !repo || !token) throw new Error('Не заданы настройки GitHub');
-const url = https://github.com{owner}/${repo}/contents/${path};
-const headers = {
-'Authorization': Bearer ${token},
-'Accept': 'application/vnd.github+json',
-'X-GitHub-Api-Version': '2022-11-28'
-};
-if (body) headers['Content-Type'] = 'application/json';
-const res = await fetch(url, {
-method,
-headers,
-body: body ? JSON.stringify(body) : null,
-cache: 'no-store'
-});
-if (res.status === 404) return null;
-if (!res.ok) throw new Error(GitHub API ${res.status});
-return res.json();
+function ghRequest(path, method, body) {
+  method = method || 'GET';
+  var cfg = getGHConfig();
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    return Promise.reject(new Error('Не заданы настройки GitHub'));
+  }
+  var url = 'https://github.com' + cfg.owner + '/' + cfg.repo + '/contents/' + path;
+  var headers = {
+    'Authorization': 'Bearer ' + cfg.token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (body) headers['Content-Type'] = 'application/json';
+  return fetch(url, {
+    method: method,
+    headers: headers,
+    body: body ? JSON.stringify(body) : null,
+    cache: 'no-store'
+  }).then(function(res) {
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('GitHub API ' + res.status);
+    return res.json();
+  });
 }
+
+function setStatus(text) {
+  document.getElementById('statusText').textContent = text;
+}
+
 async function syncWithGitHub() {
-const { owner, repo, token } = getGHConfig();
-if (!owner || !repo || !token) {
-setStatus('Настройте GitHub в ⚙️');
-return;
+  var cfg = getGHConfig();
+  if (!cfg.owner || !cfg.repo || !cfg.token) {
+    setStatus('Локальный режим (без облака)');
+    return;
+  }
+  setStatus('Синхронизация...');
+  try {
+    var localNotes = await getAllNotes();
+    for (var i = 0; i < localNotes.length; i++) {
+      var note = localNotes[i];
+      if (note.deleted) continue;
+      var imgs = note.images || [];
+      for (var j = 0; j < imgs.length; j++) {
+        var hash = imgs[j];
+        var imgRecord = await getLocalImage(hash);
+        if (imgRecord && !imgRecord.synced) {
+          var existing = await ghRequest('images/' + hash + '.webp');
+          if (!existing) {
+            await ghRequest('images/' + hash + '.webp', 'PUT', {
+              message: 'Add image ' + hash,
+              content: imgRecord.base64
+            });
+          }
+          imgRecord.synced = true;
+          await saveLocalImage(imgRecord);
+        }
+      }
+    }
+
+    var remoteIndexFile = await ghRequest('notally_index.json');
+    var remoteMap = {};
+    var indexSha = null;
+    if (remoteIndexFile && remoteIndexFile.content) {
+      indexSha = remoteIndexFile.sha;
+      remoteMap = JSON.parse(b64ToUtf8(remoteIndexFile.content.replace(/\n/g, '')));
+    }
+
+    var localMap = {};
+    localNotes.forEach(function(n) { localMap[n.id] = n; });
+    var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
+    var needPushIndex = false;
+
+    for (var k = 0; k < allIds.length; k++) {
+      var id = allIds[k];
+      var loc = localMap[id];
+      var rem = remoteMap[id];
+
+      if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
+        remoteMap[id] = loc;
+        needPushIndex = true;
+      } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+        await saveLocalNote(rem);
+        var remImgs = rem.images || [];
+        for (var m = 0; m < remImgs.length; m++) {
+          var rHash = remImgs[m];
+          var cachedImg = await getLocalImage(rHash);
+          if (!cachedImg) {
+            var imgFile = await ghRequest('images/' + rHash + '.webp');
+            if (imgFile && imgFile.content) {
+              var cleanB64 = imgFile.content.replace(/\n/g, '');
+              await saveLocalImage({
+                hash: rHash,
+                base64: cleanB64,
+                dataUrl: 'data:image/webp;base64,' + cleanB64,
+                synced: true
+              });
+            }
+          }
+        }
+      }
+    }
+
+    if (needPushIndex) {
+      var payload = {
+        message: 'Sync notes ' + new Date().toISOString(),
+        content: utf8ToB64(JSON.stringify(remoteMap, null, 2))
+      };
+      if (indexSha) payload.sha = indexSha;
+      await ghRequest('notally_index.json', 'PUT', payload);
+    }
+
+    await renderNotes();
+    setStatus('Синхронизировано в ' + new Date().toLocaleTimeString().slice(0, 5));
+  } catch (err) {
+    console.error(err);
+    setStatus('Ошибка сети/API (данные локально)');
+  }
 }
-setStatus('Синхронизация...');
-try {
-// 1. Загружаем локальные картинки, которые ещё не ушли на GitHub
-const localNotes = await getAllNotes();
-for (const note of localNotes) {
-if (note.deleted) continue;
-for (const hash of (note.images || [])) {
-const imgRecord = await getLocalImage(hash);
-if (imgRecord && !imgRecord.synced) {
-const existing = await ghRequest(images/${hash}.webp);
-if (!existing) {
-await ghRequest(images/${hash}.webp, 'PUT', {
-message: Add image ${hash},
-content: imgRecord.base64
-});
-}
-imgRecord.synced = true;
-await saveLocalImage(imgRecord);
-}
-}
-}
-// 2. Получаем удалённый индекс заметок
-const remoteIndexFile = await ghRequest('notally_index.json');
-let remoteMap = {};
-let indexSha = null;
-if (remoteIndexFile && remoteIndexFile.content) {
-indexSha = remoteIndexFile.sha;
-remoteMap = JSON.parse(b64ToUtf8(remoteIndexFile.content.replace(/\n/g, '')));
-}
-// 3. Слияние (побеждает более свежий updatedAt)
-const localMap = Object.fromEntries(localNotes.map(n => [n.id, n]));
-const allIds = new Set([...Object.keys(localMap), ...Object.keys(remoteMap)]);
-let needPushIndex = false;
-for (const id of allIds) {
-const loc = localMap[id];
-const rem = remoteMap[id];
-if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
-remoteMap[id] = loc;
-needPushIndex = true;
-} else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
-await saveLocalNote(rem);
-// Подтягиваем недостающие картинки с GitHub
-for (const hash of (rem.images || [])) {
-const cachedImg = await getLocalImage(hash);
-if (!cachedImg) {
-const imgFile = await ghRequest(images/${hash}.webp);
-if (imgFile && imgFile.content) {
-const cleanB64 = imgFile.content.replace(/\n/g, '');
-await saveLocalImage({
-hash,
-base64: cleanB64,
-dataUrl: data:image/webp;base64,${cleanB64},
-synced: true
-});
-}
-}
-}
-}
-}
-// 4. Если были изменения — обновляем notally_index.json на GitHub
-if (needPushIndex) {
-const payload = {
-message: Sync notes ${new Date().toISOString()},
-content: utf8ToB64(JSON.stringify(remoteMap, null, 2))
-};
-if (indexSha) payload.sha = indexSha;
-await ghRequest('notally_index.json', 'PUT', payload);
-}
-await renderNotes();
-setStatus(Синхронизировано в ${new Date().toLocaleTimeString().slice(0,5)});
-} catch (err) {
-console.error(err);
-setStatus(Ошибка сети/API (данные сохранены локально));
-}
-}
-// --- 5. Интерфейс и логика редактора ---
-const COLORS = ['#ffffff', '#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#d7aefb'];
-let currentNote = null;
-let syncTimer = null;
-function setStatus(text) { document.getElementById('statusText').textContent = text; }
+
+var COLORS = ['#ffffff', '#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#d7aefb'];
+var currentNote = null;
+var syncTimer = null;
+
 function scheduleSync() {
-clearTimeout(syncTimer);
-setStatus('Сохранено локально...');
-syncTimer = setTimeout(syncWithGitHub, 3500);
+  clearTimeout(syncTimer);
+  setStatus('Сохранено локально...');
+  syncTimer = setTimeout(syncWithGitHub, 3500);
 }
-async function renderNotes(filter = '') {
-const grid = document.getElementById('notesGrid');
-grid.innerHTML = '';
-const all = await getAllNotes();
-const visible = all
-.filter(n => !n.deleted)
-.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(filter.toLowerCase()))
-.sort((a, b) => b.updatedAt - a.updatedAt);
-document.getElementById('countText').textContent = ${visible.length} заметок;
-for (const note of visible) {
-const card = document.createElement('div');
-card.className = 'card';
-card.style.backgroundColor = note.color || '#ffffff';
-card.onclick = () => openEditor(note);
-if (note.images && note.images.length > 0) {
-const imgData = await getLocalImage(note.images[0]);
-if (imgData) {
-const img = document.createElement('img');
-img.src = imgData.dataUrl;
-card.appendChild(img);
+
+async function renderNotes(filter) {
+  filter = filter || '';
+  var grid = document.getElementById('notesGrid');
+  grid.innerHTML = '';
+  var all = await getAllNotes();
+  var visible = all
+    .filter(function(n) { return !n.deleted; })
+    .filter(function(n) {
+      return ((n.title || '') + ' ' + (n.body || '')).toLowerCase().indexOf(filter.toLowerCase()) !== -1;
+    })
+    .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+
+  document.getElementById('countText').textContent = visible.length + ' заметок';
+
+  for (var i = 0; i < visible.length; i++) {
+    (function(note) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.backgroundColor = note.color || '#ffffff';
+      card.onclick = function() { openEditor(note); };
+
+      if (note.images && note.images.length > 0) {
+        getLocalImage(note.images[0]).then(function(imgData) {
+          if (imgData) {
+            var img = document.createElement('img');
+            img.src = imgData.dataUrl;
+            card.insertBefore(img, card.firstChild);
+          }
+        });
+      }
+      if (note.title) {
+        var t = document.createElement('div');
+        t.className = 'card-title';
+        t.textContent = note.title;
+        card.appendChild(t);
+      }
+      if (note.body) {
+        var b = document.createElement('div');
+        b.className = 'card-body';
+        b.textContent = note.body;
+        card.appendChild(b);
+      }
+      grid.appendChild(card);
+    })(visible[i]);
+  }
 }
-}
-if (note.title) {
-const t = document.createElement('div');
-t.className = 'card-title';
-t.textContent = note.title;
-card.appendChild(t);
-}
-if (note.body) {
-const b = document.createElement('div');
-b.className = 'card-body';
-b.textContent = note.body;
-card.appendChild(b);
-}
-grid.appendChild(card);
-}
-}
-async function openEditor(note = null) {
-currentNote = note ? { ...note, images: [...(note.images || [])] } : {
-id: 'note_' + Date.now(),
-title: '',
-body: '',
-color: '#ffffff',
-images: [],
-updatedAt: Date.now(),
-deleted: false
-};
-const modal = document.getElementById('editorModal');
-modal.style.backgroundColor = currentNote.color;
+
+async function openEditor(note) {
+  currentNote = note ? {
+    id: note.id,
+    title: note.title || '',
+    body: note.body || '',
+    color: note.color || '#ffffff',
+    images: (note.images || []).slice(),
+    updatedAt: note.updatedAt,
+    deleted: !!note.deleted
+  } : {
+    id: 'note_' + Date.now(),
+    title: '',
+    body: '',
+    color: '#ffffff',
+    images: [],
+    updatedAt: Date.now(),
+    deleted: false
+  };
+
+  var modal = document.getElementById('editorModal');
+  modal.style.backgroundColor = currentNote.color;
 document.getElementById('noteTitle').value = currentNote.title;
 document.getElementById('noteBody').value = currentNote.body;
 renderColorPicker();
@@ -409,13 +485,13 @@ await renderEditorImages();
 modal.classList.add('open');
 }
 function renderColorPicker() {
-const container = document.getElementById('colorPicker');
+var container = document.getElementById('colorPicker');
 container.innerHTML = '';
-COLORS.forEach(c => {
-const dot = document.createElement('div');
+COLORS.forEach(function(c) {
+var dot = document.createElement('div');
 dot.className = 'color-dot' + (currentNote.color === c ? ' active' : '');
 dot.style.backgroundColor = c;
-dot.onclick = () => {
+dot.onclick = function() {
 currentNote.color = c;
 document.getElementById('editorModal').style.backgroundColor = c;
 renderColorPicker();
@@ -424,24 +500,33 @@ container.appendChild(dot);
 });
 }
 async function renderEditorImages() {
-const box = document.getElementById('editorImages');
+var box = document.getElementById('editorImages');
 box.innerHTML = '';
-for (const hash of currentNote.images) {
-const imgData = await getLocalImage(hash);
-if (!imgData) continue;
-const wrap = document.createElement('div');
+for (var i = 0; i < currentNote.images.length; i++) {
+(function(hash) {
+getLocalImage(hash).then(function(imgData) {
+if (!imgData) return;
+var wrap = document.createElement('div');
 wrap.className = 'preview-item';
-wrap.innerHTML = <img src="${imgData.dataUrl}"><button class="del-img">×</button>;
-wrap.querySelector('button').onclick = () => {
-currentNote.images = currentNote.images.filter(h => h !== hash);
+var img = document.createElement('img');
+img.src = imgData.dataUrl;
+var btn = document.createElement('button');
+btn.className = 'del-img';
+btn.textContent = '×';
+btn.onclick = function() {
+currentNote.images = currentNote.images.filter(function(h) { return h !== hash; });
 renderEditorImages();
 };
+wrap.appendChild(img);
+wrap.appendChild(btn);
 box.appendChild(wrap);
+});
+})(currentNote.images[i]);
 }
 }
 async function saveAndCloseEditor() {
-const title = document.getElementById('noteTitle').value.trim();
-const body = document.getElementById('noteBody').value.trim();
+var title = document.getElementById('noteTitle').value.trim();
+var body = document.getElementById('noteBody').value.trim();
 document.getElementById('editorModal').classList.remove('open');
 if (!title && !body && currentNote.images.length === 0) return;
 currentNote.title = title;
@@ -451,10 +536,9 @@ await saveLocalNote(currentNote);
 await renderNotes(document.getElementById('searchInput').value);
 scheduleSync();
 }
-// События UI
-document.getElementById('addNoteBtn').onclick = () => openEditor();
+document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
 document.getElementById('closeEditorBtn').onclick = saveAndCloseEditor;
-document.getElementById('deleteNoteBtn').onclick = async () => {
+document.getElementById('deleteNoteBtn').onclick = async function() {
 if (!currentNote) return;
 currentNote.deleted = true;
 currentNote.updatedAt = Date.now();
@@ -463,37 +547,35 @@ document.getElementById('editorModal').classList.remove('open');
 await renderNotes();
 scheduleSync();
 };
-document.getElementById('imageInput').onchange = async (e) => {
-const file = e.target.files[0];
+document.getElementById('imageInput').onchange = async function(e) {
+var file = e.target.files[0];
 if (!file) return;
-const compressed = await compressImageToWebP(file);
-await saveLocalImage({ ...compressed, synced: false });
+var compressed = await compressImageToWebP(file);
+await saveLocalImage({ hash: compressed.hash, dataUrl: compressed.dataUrl, base64: compressed.base64, synced: false });
 currentNote.images.push(compressed.hash);
 await renderEditorImages();
 e.target.value = '';
 };
-document.getElementById('searchInput').oninput = (e) => renderNotes(e.target.value);
+document.getElementById('searchInput').oninput = function(e) { renderNotes(e.target.value); };
 document.getElementById('syncBtn').onclick = syncWithGitHub;
-// Настройки
-document.getElementById('settingsBtn').onclick = () => {
-const cfg = getGHConfig();
+document.getElementById('settingsBtn').onclick = function() {
+var cfg = getGHConfig();
 document.getElementById('ghOwner').value = cfg.owner;
 document.getElementById('ghRepo').value = cfg.repo;
 document.getElementById('ghToken').value = cfg.token;
 document.getElementById('settingsModal').classList.add('open');
 };
-document.getElementById('closeSettingsBtn').onclick = () => {
+document.getElementById('closeSettingsBtn').onclick = function() {
 document.getElementById('settingsModal').classList.remove('open');
 };
-document.getElementById('saveSettingsBtn').onclick = () => {
+document.getElementById('saveSettingsBtn').onclick = function() {
 localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
 localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
 localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
 document.getElementById('settingsModal').classList.remove('open');
 syncWithGitHub();
 };
-// Запуск
-initDB().then(async () => {
+initDB().then(async function() {
 await renderNotes();
 syncWithGitHub();
 });
