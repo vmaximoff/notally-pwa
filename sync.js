@@ -3,11 +3,33 @@ var syncTimer = null;
 function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
 function b64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64))); }
 
-function getGHConfig() {
+function base64ToBlob(base64, mime) {
+  var byteChars = atob(base64);
+  var byteNumbers = new Array(byteChars.length);
+  for (var i = 0; i < byteChars.length; i++) {
+    byteNumbers[i] = byteChars.charCodeAt(i);
+  }
+  return new Blob([new Uint8Array(byteNumbers)], { type: mime || 'image/webp' });
+}
+
+function blobToBase64(blob) {
+  return new Promise(function(resolve) {
+    var reader = new FileReader();
+    reader.onloadend = function() {
+      resolve(reader.result.split(',')[1]);
+    };
+    reader.readAsDataURL(blob);
+  });
+}
+
+function getSyncConfig() {
   return {
-    owner: localStorage.getItem('gh_owner') || '',
-    repo: localStorage.getItem('gh_repo') || '',
-    token: localStorage.getItem('gh_token') || ''
+    provider: localStorage.getItem('sync_provider') || 'github',
+    ghOwner: localStorage.getItem('gh_owner') || '',
+    ghRepo: localStorage.getItem('gh_repo') || '',
+    ghToken: localStorage.getItem('gh_token') || '',
+    ydClientId: localStorage.getItem('yd_client_id') || '',
+    ydToken: localStorage.getItem('yd_token') || ''
   };
 }
 
@@ -19,36 +41,129 @@ function setStatus(text) {
 function scheduleSync() {
   clearTimeout(syncTimer);
   setStatus('Сохранено локально...');
-  syncTimer = setTimeout(syncWithGitHub, 3500);
+  syncTimer = setTimeout(syncWithCloud, 3500);
 }
 
+// --- Драйвер GitHub API ---
 function ghRequest(path, method, body) {
-  method = method || 'GET';
-  var cfg = getGHConfig();
-  if (!cfg.owner || !cfg.repo || !cfg.token) return Promise.reject(new Error('No config'));
-  var url = 'https://github.com' + cfg.owner + '/' + cfg.repo + '/contents/' + path;
+  var cfg = getSyncConfig();
+  var url = 'https://github.com' + cfg.ghOwner + '/' + cfg.ghRepo + '/contents/' + path;
   var headers = {
-    'Authorization': 'Bearer ' + cfg.token,
+    'Authorization': 'Bearer ' + cfg.ghToken,
     'Accept': 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28'
   };
   if (body) headers['Content-Type'] = 'application/json';
   return fetch(url, {
-    method: method, headers: headers, body: body ? JSON.stringify(body) : null, cache: 'no-store'
+    method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : null, cache: 'no-store'
   }).then(function(res) {
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error('GitHub API ' + res.status);
+    if (!res.ok) throw new Error('GitHub ' + res.status);
     return res.json();
   });
 }
 
-async function syncWithGitHub() {
-  var cfg = getGHConfig();
-  if (!cfg.owner || !cfg.repo || !cfg.token) {
+var ghDriver = {
+  isConfigured: function(cfg) { return !!(cfg.ghOwner && cfg.ghRepo && cfg.ghToken); },
+  downloadIndex: async function() {
+    var file = await ghRequest('notally_index.json');
+    if (!file || !file.content) return { map: {}, meta: null };
+    return {
+      map: JSON.parse(b64ToUtf8(file.content.replace(/\n/g, ''))),
+      meta: file.sha
+    };
+  },
+  uploadIndex: async function(map, sha) {
+    var payload = {
+      message: 'Sync ' + new Date().toISOString(),
+      content: utf8ToB64(JSON.stringify(map, null, 2))
+    };
+    if (sha) payload.sha = sha;
+    await ghRequest('notally_index.json', 'PUT', payload);
+  },
+  uploadImage: async function(hash, base64) {
+    var existing = await ghRequest('images/' + hash + '.webp');
+    if (!existing) {
+      await ghRequest('images/' + hash + '.webp', 'PUT', { message: 'img ' + hash, content: base64 });
+    }
+  },
+  downloadImage: async function(hash) {
+    var file = await ghRequest('images/' + hash + '.webp');
+    return (file && file.content) ? file.content.replace(/\n/g, '') : null;
+  }
+};
+
+// --- Драйвер Яндекс Диск REST API ---
+function ydApi(endpoint, method) {
+  var cfg = getSyncConfig();
+  return fetch('https://yandex.net' + endpoint, {
+    method: method || 'GET',
+    headers: { 'Authorization': 'OAuth ' + cfg.ydToken },
+    cache: 'no-store'
+  });
+}
+
+async function ydUploadRaw(diskPath, bodyData, contentType) {
+  var res = await ydApi('/resources/upload?path=' + encodeURIComponent(diskPath) + '&overwrite=true');
+  if (!res.ok) throw new Error('YD upload link ' + res.status);
+  var data = await res.json();
+  var putRes = await fetch(data.href, {
+    method: 'PUT',
+    headers: contentType ? { 'Content-Type': contentType } : {},
+    body: bodyData
+  });
+  if (!putRes.ok) throw new Error('YD put ' + putRes.status);
+}
+
+var ydDriver = {
+  isConfigured: function(cfg) { return !!cfg.ydToken; },
+  ensureFolder: async function() {
+    await ydApi('/resources?path=' + encodeURIComponent('app:/images'), 'PUT');
+  },
+  downloadIndex: async function() {
+    await this.ensureFolder();
+    var res = await ydApi('/resources/download?path=' + encodeURIComponent('app:/notally_index.json'));
+    if (res.status === 404) return { map: {}, meta: null };
+    if (!res.ok) throw new Error('YD index ' + res.status);
+    var data = await res.json();
+    var fileRes = await fetch(data.href, { cache: 'no-store' });
+    var map = await fileRes.json();
+    return { map: map, meta: null };
+  },
+  uploadIndex: async function(map) {
+    await ydUploadRaw('app:/notally_index.json', JSON.stringify(map, null, 2), 'application/json');
+  },
+  uploadImage: async function(hash, base64) {
+    var path = 'app:/images/' + hash + '.webp';
+    var check = await ydApi('/resources?path=' + encodeURIComponent(path));
+    if (check.status === 404) {
+      await ydUploadRaw(path, base64ToBlob(base64, 'image/webp'), 'image/webp');
+    }
+  },
+  downloadImage: async function(hash) {
+    var path = 'app:/images/' + hash + '.webp';
+    var res = await ydApi('/resources/download?path=' + encodeURIComponent(path));
+    if (!res.ok) return null;
+    var data = await res.json();
+    var fileRes = await fetch(data.href, { cache: 'no-store' });
+    if (!fileRes.ok) return null;
+    var blob = await fileRes.blob();
+    return await blobToBase64(blob);
+  }
+};
+
+// --- Единый процесс синхронизации ---
+async function syncWithCloud() {
+  var cfg = getSyncConfig();
+  var driver = (cfg.provider === 'yandex') ? ydDriver : ghDriver;
+  var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : 'GitHub';
+
+  if (!driver.isConfigured(cfg)) {
     setStatus('Локальный режим (без облака)');
     return;
   }
-  setStatus('Синхронизация...');
+
+  setStatus('Синхронизация (' + label + ')...');
   try {
     var localNotes = await getAllNotes();
     for (var i = 0; i < localNotes.length; i++) {
@@ -59,47 +174,36 @@ async function syncWithGitHub() {
         var hash = imgs[j];
         var imgRecord = await getLocalImage(hash);
         if (imgRecord && !imgRecord.synced) {
-          var existing = await ghRequest('images/' + hash + '.webp');
-          if (!existing) {
-            await ghRequest('images/' + hash + '.webp', 'PUT', {
-              message: 'Add image ' + hash, content: imgRecord.base64
-            });
-          }
+          await driver.uploadImage(hash, imgRecord.base64);
           imgRecord.synced = true;
           await saveLocalImage(imgRecord);
         }
       }
     }
 
-    var remoteIndexFile = await ghRequest('notally_index.json');
-    var remoteMap = {};
-    var indexSha = null;
-    if (remoteIndexFile && remoteIndexFile.content) {
-      indexSha = remoteIndexFile.sha;
-      remoteMap = JSON.parse(b64ToUtf8(remoteIndexFile.content.replace(/\n/g, '')));
-    }
-
+    var remoteData = await driver.downloadIndex();
+    var remoteMap = remoteData.map || {};
     var localMap = {};
     localNotes.forEach(function(n) { localMap[n.id] = n; });
     var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-    var needPushIndex = false;
+    var needPush = false;
 
     for (var k = 0; k < allIds.length; k++) {
       var id = allIds[k];
       var loc = localMap[id], rem = remoteMap[id];
       if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
-        remoteMap[id] = loc; needPushIndex = true;
+        remoteMap[id] = loc;
+        needPush = true;
       } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
         await saveLocalNote(rem);
         var remImgs = rem.images || [];
         for (var m = 0; m < remImgs.length; m++) {
           var rHash = remImgs[m];
           if (!(await getLocalImage(rHash))) {
-            var imgFile = await ghRequest('images/' + rHash + '.webp');
-            if (imgFile && imgFile.content) {
-              var cleanB64 = imgFile.content.replace(/\n/g, '');
+            var b64 = await driver.downloadImage(rHash);
+            if (b64) {
               await saveLocalImage({
-                hash: rHash, base64: cleanB64, dataUrl: 'data:image/webp;base64,' + cleanB64, synced: true
+                hash: rHash, base64: b64, dataUrl: 'data:image/webp;base64,' + b64, synced: true
               });
             }
           }
@@ -107,18 +211,17 @@ async function syncWithGitHub() {
       }
     }
 
-    if (needPushIndex) {
-      var payload = {
-        message: 'Sync notes ' + new Date().toISOString(),
-        content: utf8ToB64(JSON.stringify(remoteMap, null, 2))
-      };
-      if (indexSha) payload.sha = indexSha;
-      await ghRequest('notally_index.json', 'PUT', payload);
+    if (needPush) {
+      await driver.uploadIndex(remoteMap, remoteData.meta);
     }
 
     if (typeof renderNotes === 'function') await renderNotes();
-    setStatus('Синхронизировано в ' + new Date().toLocaleTimeString().slice(0, 5));
+    setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
   } catch (err) {
-    setStatus('Ошибка сети/API (данные локально)');
+    console.error(err);
+    setStatus('Ошибка ' + label + ' (данные локально)');
   }
 }
+
+// Совместимость со старым именем вызова
+var syncWithGitHub = syncWithCloud;
