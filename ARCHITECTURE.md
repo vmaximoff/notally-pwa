@@ -1,3 +1,86 @@
+# Notally PWA Project Architecture
+
+**Notally PWA** is a lightweight, cross-platform note-taking web application (iOS, iPadOS, Android, Desktop) built on a **Local-First** architecture with serverless background synchronization via a private GitHub repository.
+
+---
+
+## 1. Repository File Structure
+
+```text
+notally-pwa/
+├── index.html       # UI skeleton and modal dialogs
+├── style.css        # Styling, responsive grid/list layouts, and dark theme
+├── manifest.json    # PWA manifest for "Add to Home Screen" installation
+├── sw.js            # Service Worker for offline support and asset caching
+├── db.js            # Local IndexedDB storage and WebP image compression
+├── utils.js         # Color palettes, relative date formatting, and tag parser
+├── sync.js          # Two-way synchronization engine via GitHub API
+├── editor.js        # Block-based note editor and fullscreen image lightbox
+├── feed.js          # Main note feed (grid/list) and tag filtering bar
+├── ui.js            # Side drawer menu, theme/view toggles, and dialogs
+├── app.js           # Application entry point and initialization
+└── ARCHITECTURE.md  # Project architecture documentation (this file)
+```
+
+---
+
+## 2. File Responsibilities
+
+### Skeleton, Styles, and PWA Infrastructure
+* **`index.html`** — Contains clean HTML markup: top header with search bar, tag filter bar, main note container, slide-out side drawer menu, and modal overlays (note editor, GitHub settings, delete confirmation dialog, and fullscreen image lightbox).
+* **`style.css`** — Handles all Material Design styling: fixed-height card grid (`245px` height, centered `960px` max-width on wide screens), compact list view, visual editor blocks, and full dark theme support (`body.dark`).
+* **`manifest.json`** — PWA metadata (app name, `standalone` display mode without browser address bar, and embedded Base64 PNG icons for reliable installation on Android and iOS).
+* **`sw.js`** — Intercepts network requests (excluding `://github.com`) and serves cached assets (`CACHE_NAME`) for instant offline startup. *Note: Increment `CACHE_NAME` whenever any project file is modified.*
+
+### JavaScript Modules (Strict Load Order in `index.html`)
+1. **`db.js`** — Local persistence layer:
+   * Initializes `IndexedDB` (`NotallyLocalDB`) with two object stores: `notes` and `images`.
+   * Provides an in-memory fallback if `IndexedDB` is restricted by the browser.
+   * Compresses uploaded images via `<canvas>` down to `1280px` max width in `WebP` format (`0.8` quality).
+2. **`utils.js`** — Helpers and UI state:
+   * Manages active view mode (`grid` / `list`), theme (`light` / `dark`), and tag filter state.
+   * Maps light pastel note colors to dark-mode equivalents (`DARK_COLOR_MAP`).
+   * Formats last-edited timestamps ("today", "yesterday", "X days ago" up to 30 days, then `DD.MM.YYYY`) and normalizes `#tags`.
+3. **`sync.js`** — Serverless cloud sync engine:
+   * Uploads unsynced local images to `images/{hash}.webp` in the private GitHub repository.
+   * Fetches `notally_index.json`, resolves conflicts using `updatedAt` timestamps (latest edit wins), and downloads missing images.
+   * Triggers automatically 3.5 seconds after note edits (`scheduleSync`) or manually from the side drawer.
+4. **`editor.js`** — Visual block editor:
+   * Parses Markdown syntax (`## `, `- `, `[ ] `, `[x] `) into interactive editable rows inside a single `contentEditable` container (allowing multi-line text selection and deletion).
+   * Handles `Enter` (auto-continues lists/checklists) and `Backspace` (exits list formatting).
+   * Manages note color selection and fullscreen image previews (`openLightbox`).
+5. **`feed.js`** — Main screen and search:
+   * Renders the clickable tag filter bar (`renderTagsBar`).
+   * Filters notes by search query (title, body, tags) and active tag.
+   * Renders note cards with uniform thumbnail cropping (`object-fit: cover`), the first 5 non-empty lines, interactive checkboxes, and last-edited dates.
+6. **`ui.js`** — Controls and modal bindings:
+   * Binds header buttons, slide-out drawer menu, Grid/List toggle, Dark/Light theme toggle, delete confirmation dialog, and GitHub settings form.
+7. **`app.js`** — Entry point:
+   * Registers the Service Worker, requests persistent storage (`navigator.storage.persist()`), applies saved theme and view preferences, initializes `IndexedDB`, renders the feed, and runs initial sync.
+
+---
+
+## 3. Data Schema
+
+### Note Object (Stored in `IndexedDB` and `notally_index.json`)
+```json
+{
+  "id": "note_1733172000000",
+  "title": "Note Title",
+  "body": "## Subheading\n[ ] Unchecked item\n[x] Checked item\n- Bullet item",
+  "tags": ["#work", "#ideas"],
+  "color": "#fff475",
+  "images": ["img_1733172005123_a1b2c"],
+  "updatedAt": 1733172010000,
+  "deleted": false
+}
+```
+
+### Private Data Repository (`notally-data`) Layout
+* `notally_index.json` — Master JSON dictionary of all notes (retains `deleted: true` flags to propagate deletions across devices).
+* `images/img_*.webp` — Binary compressed WebP image files.
+
+
 # Архитектура проекта Notally PWA
 
 **Notally PWA** — лёгкое кроссплатформенное веб-приложение для заметок (iOS, iPadOS, Android, Desktop), работающее по принципу **Local-First** с фоновой бессерверной синхронизацией через приватный репозиторий GitHub.
