@@ -115,12 +115,37 @@ function bindUIEvents() {
     syncWithGitHub();
   };
 
+  
+  function toggleProviderFields(provider) {
+    document.getElementById('ghFields').style.display = (provider === 'github') ? 'flex' : 'none';
+    document.getElementById('ydFields').style.display = (provider === 'yandex') ? 'flex' : 'none';
+  }
+
+  document.getElementById('cloudProvider').onchange = function(e) {
+    toggleProviderFields(e.target.value);
+  };
+
+  document.getElementById('ydAuthBtn').onclick = function() {
+    var cid = document.getElementById('ydClientId').value.trim();
+    if (!cid) {
+      alert('Сначала введите ClientID приложения из oauth.yandex.ru');
+      return;
+    }
+    localStorage.setItem('yd_client_id', cid);
+    localStorage.setItem('sync_provider', 'yandex');
+    window.location.href = 'https://yandex.ru' + encodeURIComponent(cid);
+  };
+
   document.getElementById('menuSettingsBtn').onclick = function() {
     closeDrawer();
-    var cfg = getGHConfig();
-    document.getElementById('ghOwner').value = cfg.owner;
-    document.getElementById('ghRepo').value = cfg.repo;
-    document.getElementById('ghToken').value = cfg.token;
+    var cfg = getSyncConfig();
+    document.getElementById('cloudProvider').value = cfg.provider;
+    toggleProviderFields(cfg.provider);
+    document.getElementById('ghOwner').value = cfg.ghOwner;
+    document.getElementById('ghRepo').value = cfg.ghRepo;
+    document.getElementById('ghToken').value = cfg.ghToken;
+    document.getElementById('ydClientId').value = cfg.ydClientId;
+    document.getElementById('ydToken').value = cfg.ydToken;
     document.getElementById('settingsModal').classList.add('open');
   };
 
@@ -128,11 +153,24 @@ function bindUIEvents() {
   document.getElementById('closeSettingsBtn').onclick = function() {
     document.getElementById('settingsModal').classList.remove('open');
   };
+
   document.getElementById('saveSettingsBtn').onclick = function() {
+    localStorage.setItem('sync_provider', document.getElementById('cloudProvider').value);
     localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
     localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
     localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
+    localStorage.setItem('yd_client_id', document.getElementById('ydClientId').value.trim());
+    localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
     document.getElementById('settingsModal').classList.remove('open');
-    syncWithGitHub();
+    syncWithCloud();
   };
+
+  if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
+    var match = window.location.hash.match(/access_token=([^&]+)/);
+    if (match && match[1]) {
+      localStorage.setItem('yd_token', match[1]);
+      localStorage.setItem('sync_provider', 'yandex');
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
 }
