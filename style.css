@@ -289,6 +289,7 @@ header {
   overflow-y: auto;
   padding-bottom: 12px;
   margin-bottom: 8px;
+  outline: none;
   cursor: text;
 }
 
@@ -301,6 +302,7 @@ header {
 
 .block-prefix {
   user-select: none;
+  -webkit-user-select: none;
   font-weight: 700;
   color: var(--muted);
   padding-top: 2px;
@@ -309,6 +311,8 @@ header {
 }
 
 .block-row input[type="checkbox"] {
+  user-select: none;
+  -webkit-user-select: none;
   margin-top: 5px;
   width: 17px;
   height: 17px;
@@ -319,12 +323,13 @@ header {
 
 .block-text {
   flex: 1;
-  outline: none;
   font-size: 16px;
   line-height: 1.5;
   word-break: break-word;
   min-height: 24px;
 }
+
+
 
 .block-text:empty::before {
   content: attr(data-placeholder);
