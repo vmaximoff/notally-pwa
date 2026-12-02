@@ -743,15 +743,41 @@ document.getElementById('lightboxModal').onclick = function(e) {
 
 document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
 document.getElementById('closeEditorBtn').onclick = saveAndCloseEditor;
-document.getElementById('deleteNoteBtn').onclick = async function() {
-if (!currentNote) return;
-currentNote.deleted = true;
-currentNote.updatedAt = Date.now();
-await saveLocalNote(currentNote);
-document.getElementById('editorModal').classList.remove('open');
-await renderNotes();
-scheduleSync();
+
+
+document.getElementById('deleteNoteBtn').onclick = function() {
+  if (!currentNote) return;
+  var titlePreview = document.getElementById('noteTitle').value.trim();
+  var textEl = document.getElementById('confirmNoteName');
+  textEl.textContent = titlePreview
+    ? 'Заметка «' + titlePreview + '» будет удалена.'
+    : 'Эта заметка будет удалена.';
+  document.getElementById('confirmModal').classList.add('open');
 };
+
+document.getElementById('cancelDeleteBtn').onclick = function() {
+  document.getElementById('confirmModal').classList.remove('open');
+};
+
+document.getElementById('confirmModal').onclick = function(e) {
+  if (e.target.id === 'confirmModal') {
+    document.getElementById('confirmModal').classList.remove('open');
+  }
+};
+
+document.getElementById('confirmDeleteBtn').onclick = async function() {
+  document.getElementById('confirmModal').classList.remove('open');
+  if (!currentNote) return;
+  currentNote.deleted = true;
+  currentNote.updatedAt = Date.now();
+  await saveLocalNote(currentNote);
+  document.getElementById('editorModal').classList.remove('open');
+  await renderNotes();
+  scheduleSync();
+};
+
+
+
 document.getElementById('imageInput').onchange = async function(e) {
 var file = e.target.files[0];
 if (!file) return;
