@@ -1,0 +1,183 @@
+function renderTagsBar(allNotes) {
+  var bar = document.getElementById('tagsBar');
+  if (!bar) return;
+  bar.innerHTML = '';
+  var tagSet = [];
+  allNotes.forEach(function(n) {
+    if (n.deleted) return;
+    (n.tags || []).forEach(function(t) {
+      if (tagSet.indexOf(t) === -1) tagSet.push(t);
+    });
+  });
+  if (tagSet.length === 0) return;
+
+  var allChip = document.createElement('div');
+  allChip.className = 'tag-chip' + (activeTagFilter === '' ? ' active' : '');
+  allChip.textContent = 'Все';
+  allChip.onclick = function() {
+    activeTagFilter = '';
+    renderNotes(document.getElementById('searchInput').value);
+  };
+  bar.appendChild(allChip);
+
+  tagSet.sort().forEach(function(tag) {
+    var chip = document.createElement('div');
+    chip.className = 'tag-chip' + (activeTagFilter === tag ? ' active' : '');
+    chip.textContent = tag;
+    chip.onclick = function() {
+      activeTagFilter = (activeTagFilter === tag) ? '' : tag;
+      renderNotes(document.getElementById('searchInput').value);
+    };
+    bar.appendChild(chip);
+  });
+}
+
+function buildFormattedBody(note, container) {
+  var allLines = (note.body || '').split('\n');
+  var nonEmpty = [];
+  allLines.forEach(function(line, idx) {
+    if (line.trim() !== '') nonEmpty.push({ text: line, origIdx: idx });
+  });
+
+  var maxLines = 5;
+  var visibleLines = nonEmpty.slice(0, maxLines);
+
+  visibleLines.forEach(function(item) {
+    var line = item.text;
+    var lineIdx = item.origIdx;
+
+    if (line.indexOf('## ') === 0) {
+      var h = document.createElement('div');
+      h.className = 'card-subh';
+      h.textContent = line.slice(3);
+      container.appendChild(h);
+    } else if (line.indexOf('[ ] ') === 0 || line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) {
+      var isDone = line.charAt(1).toLowerCase() === 'x';
+      var row = document.createElement('div');
+      row.className = 'card-li' + (isDone ? ' done' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isDone;
+      cb.onclick = async function(e) {
+        e.stopPropagation();
+        var updatedLines = note.body.split('\n');
+        var cur = updatedLines[lineIdx];
+        updatedLines[lineIdx] = (cb.checked ? '[x] ' : '[ ] ') + cur.slice(4);
+        note.body = updatedLines.join('\n');
+        note.updatedAt = Date.now();
+        await saveLocalNote(note);
+        await renderNotes(document.getElementById('searchInput').value);
+        scheduleSync();
+      };
+      var span = document.createElement('span');
+      span.textContent = line.slice(4);
+      row.appendChild(cb);
+      row.appendChild(span);
+      container.appendChild(row);
+    } else if (line.indexOf('- ') === 0) {
+      var brow = document.createElement('div');
+      brow.className = 'card-li';
+      brow.textContent = '• ' + line.slice(2);
+      container.appendChild(brow);
+    } else {
+      var p = document.createElement('div');
+      p.textContent = line;
+      container.appendChild(p);
+    }
+  });
+
+  if (nonEmpty.length > maxLines) {
+    var more = document.createElement('div');
+    more.style.color = 'var(--muted)';
+    more.style.fontSize = '12px';
+    more.style.marginTop = '2px';
+    more.textContent = '... ещё ' + (nonEmpty.length - maxLines) + ' стр.';
+    container.appendChild(more);
+  }
+}
+
+async function renderNotes(filter) {
+  filter = (filter !== undefined) ? filter : document.getElementById('searchInput').value;
+  var grid = document.getElementById('notesGrid');
+  grid.innerHTML = '';
+  var all = await getAllNotes();
+  renderTagsBar(all);
+
+  var q = filter.trim().toLowerCase();
+  var visible = all
+    .filter(function(n) { return !n.deleted; })
+    .filter(function(n) {
+      if (activeTagFilter && (n.tags || []).indexOf(activeTagFilter) === -1) return false;
+      if (!q) return true;
+      var tagsStr = (n.tags || []).join(' ');
+      var haystack = ((n.title || '') + ' ' + (n.body || '') + ' ' + tagsStr).toLowerCase();
+      return haystack.indexOf(q) !== -1;
+    })
+    .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+
+  document.getElementById('countText').textContent = visible.length + ' заметок';
+
+  for (var i = 0; i < visible.length; i++) {
+    (function(note) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.backgroundColor = resolveCardColor(note.color);
+      card.onclick = function() { openEditor(note); };
+
+      if (note.images && note.images.length > 0) {
+        card.classList.add('has-thumb');
+        var thumbWrap = document.createElement('div');
+        thumbWrap.className = 'card-thumb-wrap';
+        if (note.images.length > 1) {
+          var badge = document.createElement('span');
+          badge.className = 'img-badge';
+          badge.textContent = '+' + (note.images.length - 1);
+          thumbWrap.appendChild(badge);
+        }
+        card.appendChild(thumbWrap);
+        getLocalImage(note.images[0]).then(function(imgData) {
+          if (imgData) {
+            var img = document.createElement('img');
+            img.src = imgData.dataUrl;
+            thumbWrap.insertBefore(img, thumbWrap.firstChild);
+          }
+        });
+      }
+
+      if (note.title) {
+        var t = document.createElement('div');
+        t.className = 'card-title';
+        t.textContent = note.title;
+        card.appendChild(t);
+      }
+
+      if (note.body) {
+        var b = document.createElement('div');
+        b.className = 'card-body';
+        buildFormattedBody(note, b);
+        card.appendChild(b);
+      }
+
+      if (note.tags && note.tags.length > 0) {
+        var tBox = document.createElement('div');
+        tBox.className = 'card-tags';
+        note.tags.forEach(function(tg) {
+          var chip = document.createElement('span');
+          chip.className = 'mini-tag';
+          chip.textContent = tg;
+          tBox.appendChild(chip);
+        });
+        card.appendChild(tBox);
+      }
+
+      if (note.updatedAt) {
+        var dEl = document.createElement('div');
+        dEl.className = 'card-date';
+        dEl.textContent = formatEditDate(note.updatedAt);
+        card.appendChild(dEl);
+      }
+
+      grid.appendChild(card);
+    })(visible[i]);
+  }
+}
