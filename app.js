@@ -17,6 +17,8 @@ var memoryNotes = [];
 var memoryImages = {};
 var activeTagFilter = '';
 var activeBlockRow = null;
+var viewMode = localStorage.getItem('notally_view') || 'grid';
+
 
 
 function initDB() {
