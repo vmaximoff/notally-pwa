@@ -1,0 +1,268 @@
+var currentNote = null;
+
+function getCurrentBlockRow() {
+  var sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return null;
+  var node = sel.anchorNode;
+  if (node && node.nodeType === 3) node = node.parentNode;
+  return node && node.closest ? node.closest('.block-row') : null;
+}
+
+function focusBlockText(editable, toEnd) {
+  if (!editable) return;
+  editable.focus();
+  var range = document.createRange();
+  range.selectNodeContents(editable);
+  range.collapse(!toEnd);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+function createBlockRow(type, text, done) {
+  var row = document.createElement('div');
+  row.className = 'block-row' + (done ? ' done' : '');
+  row.dataset.type = type;
+
+  if (type === 'bullet') {
+    var pref = document.createElement('span');
+    pref.className = 'block-prefix';
+    pref.contentEditable = 'false';
+    pref.textContent = '•';
+    row.appendChild(pref);
+  } else if (type === 'check') {
+    var cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.contentEditable = 'false';
+    cb.checked = !!done;
+    cb.onchange = function() {
+      if (cb.checked) row.classList.add('done'); else row.classList.remove('done');
+    };
+    row.appendChild(cb);
+  }
+
+  var editable = document.createElement('div');
+  editable.className = 'block-text';
+  editable.textContent = text || '';
+
+  if (type === 'subh') editable.dataset.placeholder = 'Подзаголовок';
+  else if (type === 'check') editable.dataset.placeholder = 'Пункт списка';
+  else if (type === 'bullet') editable.dataset.placeholder = 'Элемент списка';
+  else editable.dataset.placeholder = 'Текст заметки...';
+
+  row.appendChild(editable);
+  return row;
+}
+
+function renderEditorBlocks(bodyText) {
+  var container = document.getElementById('noteBlocks');
+  container.innerHTML = '';
+  container.contentEditable = 'true';
+
+  var lines = (bodyText || '').split('\n');
+  if (lines.length === 0) lines = [''];
+
+  lines.forEach(function(line) {
+    var row;
+    if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
+    else if (line.indexOf('[ ] ') === 0) row = createBlockRow('check', line.slice(4), false);
+    else if (line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) row = createBlockRow('check', line.slice(4), true);
+    else if (line.indexOf('- ') === 0) row = createBlockRow('bullet', line.slice(2), false);
+    else row = createBlockRow('text', line, false);
+    container.appendChild(row);
+  });
+
+  container.onkeydown = function(e) {
+    var row = getCurrentBlockRow();
+    if (!row) return;
+    var type = row.dataset.type || 'text';
+    var ed = row.querySelector('.block-text');
+
+    if (e.key === 'Enter' && !e.shiftKey) {
+      var sel = window.getSelection();
+      if (!sel.isCollapsed) return;
+
+      e.preventDefault();
+      var range = sel.getRangeAt(0);
+      var afterRange = range.cloneRange();
+      afterRange.selectNodeContents(ed);
+      afterRange.setStart(range.endContainer, range.endOffset);
+      var tailText = afterRange.toString();
+      afterRange.deleteContents();
+
+      var nextType = (type === 'bullet' || type === 'check') ? type : 'text';
+      var newRow = createBlockRow(nextType, tailText, false);
+      container.insertBefore(newRow, row.nextSibling);
+      focusBlockText(newRow.querySelector('.block-text'), false);
+    } else if (e.key === 'Backspace') {
+      var selBs = window.getSelection();
+      if (!selBs.isCollapsed) return;
+
+      var rBs = selBs.getRangeAt(0);
+      var preRange = rBs.cloneRange();
+      preRange.selectNodeContents(ed);
+      preRange.setEnd(rBs.startContainer, rBs.startOffset);
+
+      if (preRange.toString().length === 0) {
+        if (type !== 'text') {
+          e.preventDefault();
+          var plainRow = createBlockRow('text', ed.textContent, false);
+          container.replaceChild(plainRow, row);
+          focusBlockText(plainRow.querySelector('.block-text'), false);
+        } else if (row.previousElementSibling) {
+          e.preventDefault();
+          var prevRow = row.previousElementSibling;
+          var prevEd = prevRow.querySelector('.block-text');
+          var prevLen = prevEd.textContent.length;
+          prevEd.textContent += ed.textContent;
+          row.remove();
+          prevEd.focus();
+          if (prevEd.firstChild) {
+            var r = document.createRange();
+            r.setStart(prevEd.firstChild, prevLen);
+            r.collapse(true);
+            selBs.removeAllRanges();
+            selBs.addRange(r);
+          }
+        }
+      }
+    }
+  };
+
+  container.oninput = function() {
+    if (!container.querySelector('.block-row')) {
+      var plain = container.textContent;
+      container.innerHTML = '';
+      var fresh = createBlockRow('text', plain, false);
+      container.appendChild(fresh);
+      focusBlockText(fresh.querySelector('.block-text'), true);
+    }
+  };
+}
+
+function serializeEditorBlocks() {
+  var rows = document.querySelectorAll('#noteBlocks .block-row');
+  if (rows.length === 0) {
+    return document.getElementById('noteBlocks').textContent.trim();
+  }
+  var lines = [];
+  rows.forEach(function(row) {
+    var type = row.dataset.type || 'text';
+    var ed = row.querySelector('.block-text');
+    var text = (ed ? ed.textContent : row.textContent).replace(/\n/g, ' ');
+    if (type === 'subh') lines.push('## ' + text);
+    else if (type === 'check') {
+      var cb = row.querySelector('input[type="checkbox"]');
+      lines.push((cb && cb.checked ? '[x] ' : '[ ] ') + text);
+    } else if (type === 'bullet') lines.push('- ' + text);
+    else lines.push(text);
+  });
+  return lines.join('\n').trim();
+}
+
+function setActiveBlockType(newType) {
+  var container = document.getElementById('noteBlocks');
+  var target = getCurrentBlockRow() || container.lastElementChild;
+  if (!target) {
+    var fresh = createBlockRow(newType, '', false);
+    container.appendChild(fresh);
+    focusBlockText(fresh.querySelector('.block-text'), false);
+    return;
+  }
+  var currentText = target.querySelector('.block-text').textContent;
+  var finalType = (target.dataset.type === newType) ? 'text' : newType;
+  var replacement = createBlockRow(finalType, currentText, false);
+  container.replaceChild(replacement, target);
+  focusBlockText(replacement.querySelector('.block-text'), true);
+}
+
+async function openEditor(note) {
+  currentNote = note ? {
+    id: note.id, title: note.title || '', body: note.body || '',
+    tags: (note.tags || []).slice(), color: note.color || '#ffffff',
+    images: (note.images || []).slice(), updatedAt: note.updatedAt, deleted: !!note.deleted
+  } : {
+    id: 'note_' + Date.now(), title: '', body: '', tags: [], color: '#ffffff', images: [], updatedAt: Date.now(), deleted: false
+  };
+
+  var modal = document.getElementById('editorModal');
+  modal.style.backgroundColor = resolveCardColor(currentNote.color);
+  document.getElementById('noteTitle').value = currentNote.title;
+  var edDate = document.getElementById('editorDate');
+  if (edDate) {
+    edDate.textContent = note ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
+  }
+  document.getElementById('noteTags').value = currentNote.tags.join(' ');
+  renderEditorBlocks(currentNote.body);
+  renderColorPicker();
+  await renderEditorImages();
+  modal.classList.add('open');
+}
+
+function renderColorPicker() {
+  var container = document.getElementById('colorPicker');
+  container.innerHTML = '';
+  COLORS.forEach(function(c) {
+    var dot = document.createElement('div');
+    dot.className = 'color-dot' + (currentNote.color === c ? ' active' : '');
+    dot.style.backgroundColor = resolveCardColor(c);
+    dot.onclick = function() {
+      currentNote.color = c;
+      document.getElementById('editorModal').style.backgroundColor = resolveCardColor(c);
+      renderColorPicker();
+    };
+    container.appendChild(dot);
+  });
+}
+
+function openLightbox(dataUrl) {
+  document.getElementById('lightboxImg').src = dataUrl;
+  document.getElementById('lightboxModal').classList.add('open');
+}
+
+async function renderEditorImages() {
+  var box = document.getElementById('editorImages');
+  box.innerHTML = '';
+  for (var i = 0; i < currentNote.images.length; i++) {
+    (function(hash) {
+      getLocalImage(hash).then(function(imgData) {
+        if (!imgData) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'preview-item';
+        var img = document.createElement('img');
+        img.src = imgData.dataUrl;
+        img.onclick = function() { openLightbox(imgData.dataUrl); };
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'del-img';
+        btn.textContent = '×';
+        btn.onclick = function(e) {
+          e.stopPropagation();
+          currentNote.images = currentNote.images.filter(function(h) { return h !== hash; });
+          renderEditorImages();
+        };
+        wrap.appendChild(img);
+        wrap.appendChild(btn);
+        box.appendChild(wrap);
+      });
+    })(currentNote.images[i]);
+  }
+}
+
+async function saveAndCloseEditor() {
+  var title = document.getElementById('noteTitle').value.trim();
+  var body = serializeEditorBlocks();
+  var tags = parseTags(document.getElementById('noteTags').value);
+  document.getElementById('editorModal').classList.remove('open');
+
+  if (!title && !body && currentNote.images.length === 0) return;
+
+  currentNote.title = title;
+  currentNote.body = body;
+  currentNote.tags = tags;
+  currentNote.updatedAt = Date.now();
+  await saveLocalNote(currentNote);
+  await renderNotes();
+  scheduleSync();
+}
