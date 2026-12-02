@@ -1,5 +1,12 @@
-const CACHE_NAME = 'notally-pwa-v3';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'notally-pwa-v5';
+const ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './manifest.json'
+];
+
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
