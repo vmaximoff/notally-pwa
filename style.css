@@ -254,7 +254,8 @@ header {
   display: flex;
   gap: 6px;
   padding: 6px 0;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  overflow-x: auto;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 }
@@ -263,9 +264,10 @@ header {
   background: rgba(0, 0, 0, 0.05);
   border: none;
   border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 14px;
+  padding: 6px 10px;
+  font-size: 13px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   color: var(--text);
 }
@@ -274,18 +276,67 @@ header {
   background: rgba(0, 0, 0, 0.15);
 }
 
-.editor-body {
-  width: 100%;
+/* Визуальные блоки в редакторе */
+.editor-blocks {
   flex: 1;
-  border: none;
-  font-size: 16px;
-  line-height: 1.55;
-  background: transparent;
-  outline: none;
-  resize: none;
-  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   min-height: 180px;
-  font-family: inherit;
+  padding-bottom: 16px;
+  cursor: text;
+}
+
+.block-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.block-prefix {
+  user-select: none;
+  font-weight: 700;
+  color: var(--muted);
+  padding-top: 2px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.block-row input[type="checkbox"] {
+  margin-top: 5px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.block-text {
+  flex: 1;
+  outline: none;
+  font-size: 16px;
+  line-height: 1.5;
+  word-break: break-word;
+  min-height: 24px;
+}
+
+.block-text:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.block-row[data-type="subh"] .block-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #000;
+  margin-top: 4px;
+}
+
+.block-row[data-type="check"].done .block-text {
+  text-decoration: line-through;
+  color: var(--muted);
 }
 
 .tags-input {
@@ -331,6 +382,7 @@ header {
   position: relative;
   width: 84px;
   height: 84px;
+  cursor: zoom-in;
 }
 
 .preview-item img {
@@ -348,8 +400,45 @@ header {
   color: #fff;
   border: none;
   border-radius: 50%;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+/* Полноэкранный просмотр фото */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lightbox.open {
+  display: flex;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
   cursor: pointer;
 }
 
