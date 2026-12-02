@@ -390,6 +390,7 @@ card.style.backgroundColor = note.color || '#ffffff';
 card.onclick = function() { openEditor(note); };
 if (note.images && note.images.length > 0) {
 var thumbWrap = document.createElement('div');
+  card.classList.add('has-thumb');
 thumbWrap.className = 'card-thumb-wrap';
 if (note.images.length > 1) {
 var badge = document.createElement('span');
