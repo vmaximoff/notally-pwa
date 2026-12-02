@@ -264,9 +264,23 @@ function renderTagsBar(allNotes) {
   });
 }
 
+
 function buildFormattedBody(note, container) {
-  var lines = (note.body || '').split('\n');
-  lines.forEach(function(line, lineIdx) {
+  var allLines = (note.body || '').split('\n');
+  var nonEmpty = [];
+  allLines.forEach(function(line, idx) {
+    if (line.trim() !== '') {
+      nonEmpty.push({ text: line, origIdx: idx });
+    }
+  });
+
+  var maxLines = 5;
+  var visibleLines = nonEmpty.slice(0, maxLines);
+
+  visibleLines.forEach(function(item) {
+    var line = item.text;
+    var lineIdx = item.origIdx;
+
     if (line.indexOf('## ') === 0) {
       var h = document.createElement('div');
       h.className = 'card-subh';
@@ -290,23 +304,35 @@ function buildFormattedBody(note, container) {
         await renderNotes(document.getElementById('searchInput').value);
         scheduleSync();
       };
-var span = document.createElement('span');
-span.textContent = line.slice(4);
-row.appendChild(cb);
-row.appendChild(span);
-container.appendChild(row);
-} else if (line.indexOf('- ') === 0) {
-var brow = document.createElement('div');
-brow.className = 'card-li';
-brow.textContent = '• ' + line.slice(2);
-container.appendChild(brow);
-} else if (line.trim() !== '') {
-var p = document.createElement('div');
-p.textContent = line;
-container.appendChild(p);
+      var span = document.createElement('span');
+      span.textContent = line.slice(4);
+      row.appendChild(cb);
+      row.appendChild(span);
+      container.appendChild(row);
+    } else if (line.indexOf('- ') === 0) {
+      var brow = document.createElement('div');
+      brow.className = 'card-li';
+      brow.textContent = '• ' + line.slice(2);
+      container.appendChild(brow);
+    } else {
+      var p = document.createElement('div');
+      p.textContent = line;
+      container.appendChild(p);
+    }
+  });
+
+  if (nonEmpty.length > maxLines) {
+    var more = document.createElement('div');
+    more.style.color = 'var(--muted)';
+    more.style.fontSize = '12px';
+    more.style.marginTop = '2px';
+    more.textContent = '... ещё ' + (nonEmpty.length - maxLines) + ' стр.';
+    container.appendChild(more);
+  }
 }
-});
-}
+
+
+
 
 function formatEditDate(timestamp) {
   if (!timestamp) return '';
