@@ -165,6 +165,7 @@ async function syncWithCloud() {
 
   setStatus('Синхронизация (' + label + ')...');
   try {
+    var syncKey = 'synced_' + cfg.provider;
     var localNotes = await getAllNotes();
     for (var i = 0; i < localNotes.length; i++) {
       var note = localNotes[i];
@@ -173,13 +174,14 @@ async function syncWithCloud() {
       for (var j = 0; j < imgs.length; j++) {
         var hash = imgs[j];
         var imgRecord = await getLocalImage(hash);
-        if (imgRecord && !imgRecord.synced) {
+        if (imgRecord && !imgRecord[syncKey]) {
           await driver.uploadImage(hash, imgRecord.base64);
-          imgRecord.synced = true;
+          imgRecord[syncKey] = true;
           await saveLocalImage(imgRecord);
         }
       }
     }
+
 
     var remoteData = await driver.downloadIndex();
     var remoteMap = remoteData.map || {};
@@ -199,14 +201,20 @@ async function syncWithCloud() {
         var remImgs = rem.images || [];
         for (var m = 0; m < remImgs.length; m++) {
           var rHash = remImgs[m];
+        
           if (!(await getLocalImage(rHash))) {
             var b64 = await driver.downloadImage(rHash);
             if (b64) {
-              await saveLocalImage({
-                hash: rHash, base64: b64, dataUrl: 'data:image/webp;base64,' + b64, synced: true
-              });
+              var newImg = {
+                hash: rHash, base64: b64, dataUrl: 'data:image/webp;base64,' + b64
+              };
+              newImg[syncKey] = true;
+              await saveLocalImage(newImg);
             }
           }
+
+
+          
         }
       }
     }
