@@ -12,9 +12,9 @@
 <body>
 
 <header>
+  <button type="button" class="icon-btn" id="menuBtn" title="Меню">☰</button>
   <input type="search" id="searchInput" class="search-box" placeholder="Поиск по тексту и #тегам..." />
-  <button type="button" class="icon-btn" id="syncBtn" title="Синхронизировать">🔄</button>
-  <button type="button" class="icon-btn" id="settingsBtn" title="Настройки GitHub">⚙️</button>
+  <button type="button" class="icon-btn" id="viewToggleBtn" title="Переключить вид">☰</button>
 </header>
 
 <div class="tags-bar" id="tagsBar"></div>
@@ -28,6 +28,26 @@
 
 <button type="button" class="fab" id="addNoteBtn">+</button>
 
+<!-- Боковое меню (Гамбургер) -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="sideDrawer">
+  <div class="drawer-header">
+    <span class="drawer-title">Notally</span>
+    <button type="button" class="icon-btn" id="closeDrawerBtn">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <button type="button" class="drawer-item" id="menuSyncBtn">
+      <span class="drawer-icon">🔄</span>
+      <span>Синхронизировать</span>
+    </button>
+    <button type="button" class="drawer-item" id="menuSettingsBtn">
+      <span class="drawer-icon">⚙️</span>
+      <span>Настройки GitHub</span>
+    </button>
+  </nav>
+</aside>
+
+<!-- Редактор заметки -->
 <div class="modal" id="editorModal">
   <div class="modal-header">
     <button type="button" class="icon-btn" id="closeEditorBtn">←</button>
@@ -52,6 +72,7 @@
   <div class="colors" id="colorPicker"></div>
 </div>
 
+<!-- Настройки GitHub -->
 <div class="modal" id="settingsModal">
   <div class="modal-header">
     <button type="button" class="icon-btn" id="closeSettingsBtn">←</button>
@@ -72,6 +93,7 @@
   </div>
 </div>
 
+<!-- Просмотр фото на весь экран -->
 <div class="lightbox" id="lightboxModal">
   <button type="button" class="lightbox-close" id="closeLightboxBtn">✕</button>
   <img id="lightboxImg" src="" alt="Просмотр" />
@@ -80,4 +102,5 @@
 <script src="./app.js"></script>
 </body>
 </html>
+
 
