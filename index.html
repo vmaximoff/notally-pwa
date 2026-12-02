@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Notally</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #202124;
+      --muted: #5f6368;
+      --border: #e0e0e0;
+      --accent: #1a73e8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding-bottom: 80px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10; background: var(--bg);
+      padding: 12px 16px; display: flex; gap: 10px; align-items: center;
+    }
+    .search-box {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 10px 16px; font-size: 16px; outline: none;
+    }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 50%;
+      width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px; flex-shrink: 0;
+    }
+    .status-bar {
+      padding: 0 18px 8px; font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between;
+    }
+    .grid {
+      column-count: 2; column-gap: 12px; padding: 8px 16px;
+    }
+    @media (min-width: 768px) { .grid { column-count: 3; } }
+    .card {
+      break-inside: avoid; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .card:active { transform: scale(0.98); }
+    .card img { width: 100%; border-radius: 8px; margin-bottom: 8px; display: block; }
+    .card-title { font-weight: 600; font-size: 16px; margin-bottom: 6px; word-break: break-word; }
+    .card-body {
+      font-size: 14px; color: var(--muted); white-space: pre-wrap;
+      word-break: break-word; max-height: 180px; overflow: hidden;
+    }
+    .fab {
+      position: fixed; right: 20px; bottom: 24px; width: 56px; height: 56px;
+      border-radius: 16px; background: var(--accent); color: #fff; border: none;
+      font-size: 28px; box-shadow: 0 4px 12px rgba(26,115,232,0.35); cursor: pointer;
+    }
+    /* Модальные окна */
+    .modal {
+      position: fixed; inset: 0; background: var(--surface); z-index: 100;
+      display: none; flex-direction: column; padding: 16px; overflow-y: auto;
+    }
+    .modal.open { display: flex; }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+    }
+    .editor-title {
+      width: 100%; border: none; font-size: 22px; font-weight: 600;
+      background: transparent; outline: none; margin-bottom: 12px; color: var(--text);
+    }
+    .editor-body {
+      width: 100%; flex: 1; border: none; font-size: 16px; line-height: 1.5;
+      background: transparent; outline: none; resize: none; color: var(--text); min-height: 200px;
+    }
+    .colors { display: flex; gap: 10px; padding: 12px 0; align-items: center; flex-wrap: wrap; }
+    .color-dot {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.15); cursor: pointer;
+    }
+    .color-dot.active { border: 2px solid #000; transform: scale(1.15); }
+    .preview-imgs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .preview-item { position: relative; width: 90px; height: 90px; }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .del-img {
+      position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6);
+      color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer;
+    }
+    .settings-form { display: flex; flex-direction: column; gap: 14px; max-width: 480px; }
+    .settings-form input {
+      padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none; padding: 12px 18px;
+      border-radius: 10px; font-size: 16px; font-weight: 500; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <input type="search" id="searchInput" class="search-box" placeholder="Поиск в Notally..." />
+  <button class="icon-btn" id="syncBtn" title="Синхронизировать">🔄</button>
+  <button class="icon-btn" id="settingsBtn" title="Настройки GitHub">⚙️</button>
+</header>
+
+<div class="status-bar">
+  <span id="statusText">Локальный режим</span>
+  <span id="countText">0 заметок</span>
+</div>
+
+<main class="grid" id="notesGrid"></main>
+
+<button class="fab" id="addNoteBtn">+</button>
+
+<!-- Редактор заметки -->
+<div class="modal" id="editorModal">
+  <div class="modal-header">
+    <button class="icon-btn" id="closeEditorBtn">←</button>
+    <div style="display:flex; gap:8px;">
+      <label class="icon-btn" title="Добавить фото">
+        📷 <input type="file" id="imageInput" accept="image/*" hidden />
+      </label>
+      <button class="icon-btn" id="deleteNoteBtn" title="Удалить">🗑️</button>
+    </div>
+  </div>
+  <div class="preview-imgs" id="editorImages"></div>
+  <input type="text" id="noteTitle" class="editor-title" placeholder="Заголовок" />
+  <textarea id="noteBody" class="editor-body" placeholder="Заметка..."></textarea>
+  <div class="colors" id="colorPicker"></div>
+</div>
+
+<!-- Настройки GitHub -->
+<div class="modal" id="settingsModal">
+  <div class="modal-header">
+    <button class="icon-btn" id="closeSettingsBtn">←</button>
+    <h3 style="margin:0;">Синхронизация GitHub</h3>
+    <div style="width:42px;"></div>
+  </div>
+  <div class="settings-form">
+    <label>Владелец репозитория (логин GitHub):<br>
+      <input type="text" id="ghOwner" placeholder="например: ivanov" style="width:100%; margin-top:4px;">
+    </label>
+    <label>Имя приватного репозитория:<br>
+      <input type="text" id="ghRepo" placeholder="например: notally-data" style="width:100%; margin-top:4px;">
+    </label>
+    <label>Fine-grained Token (Contents: Read & Write):<br>
+      <input type="password" id="ghToken" placeholder="github_pat_..." style="width:100%; margin-top:4px;">
+    </label>
+    <button class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
+    <p style="font-size:13px; color:var(--muted); line-height:1.4;">
+      Токен хранится только в локальной памяти вашего устройства. Картинки автоматически сжимаются в WebP перед отправкой в репозиторий.
+    </p>
+  </div>
+</div>
+
+<script>
+// --- 1. Инициализация PWA и защита хранилища iOS ---
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(console.error);
+}
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().then(granted => {
+    console.log('Persistent storage:', granted);
+  });
+}
+
+// --- 2. Локальная база IndexedDB ---
+const DB_NAME = 'NotallyLocalDB';
+const DB_VERSION = 1;
+let db;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains('notes')) {
+        database.createObjectStore('notes', { keyPath: 'id' });
+      }
+      if (!database.objectStoreNames.contains('images')) {
+        database.createObjectStore('images', { keyPath: 'hash' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+const dbOp = (storeName, mode, callback) => new Promise((resolve, reject) => {
+  const tx = db.transaction(storeName, mode);
+  const store = tx.objectStore(storeName);
+  const req = callback(store);
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
+});
+
+const getAllNotes = () => dbOp('notes', 'readonly', s => s.getAll());
+const saveLocalNote = (note) => dbOp('notes', 'readwrite', s => s.put(note));
+const getLocalImage = (hash) => dbOp('images', 'readonly', s => s.get(hash));
+const saveLocalImage = (imgObj) => dbOp('images', 'readwrite', s => s.put(imgObj));
+
+// --- 3. Сжатие изображений в WebP ---
+async function compressImageToWebP(file, maxWidth = 1280, quality = 0.8) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/webp', quality);
+        const base64 = dataUrl.split(',')[1];
+        const hash = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        resolve({ hash, dataUrl, base64 });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// --- 4. Клиент GitHub API (с поддержкой UTF-8 и бинарных картинок) ---
+const utf8ToB64 = (str) => btoa(unescape(encodeURIComponent(str)));
+const b64ToUtf8 = (b64) => decodeURIComponent(escape(atob(b64)));
+
+function getGHConfig() {
+  return {
+    owner: localStorage.getItem('gh_owner') || '',
+    repo: localStorage.getItem('gh_repo') || '',
+    token: localStorage.getItem('gh_token') || ''
+  };
+}
+
+async function ghRequest(path, method = 'GET', body = null) {
+  const { owner, repo, token } = getGHConfig();
+if (!owner || !repo || !token) throw new Error('Не заданы настройки GitHub');
+const url = https://github.com{owner}/${repo}/contents/${path};
+const headers = {
+'Authorization': Bearer ${token},
+'Accept': 'application/vnd.github+json',
+'X-GitHub-Api-Version': '2022-11-28'
+};
+if (body) headers['Content-Type'] = 'application/json';
+const res = await fetch(url, {
+method,
+headers,
+body: body ? JSON.stringify(body) : null,
+cache: 'no-store'
+});
+if (res.status === 404) return null;
+if (!res.ok) throw new Error(GitHub API ${res.status});
+return res.json();
+}
+async function syncWithGitHub() {
+const { owner, repo, token } = getGHConfig();
+if (!owner || !repo || !token) {
+setStatus('Настройте GitHub в ⚙️');
+return;
+}
+setStatus('Синхронизация...');
+try {
+// 1. Загружаем локальные картинки, которые ещё не ушли на GitHub
+const localNotes = await getAllNotes();
+for (const note of localNotes) {
+if (note.deleted) continue;
+for (const hash of (note.images || [])) {
+const imgRecord = await getLocalImage(hash);
+if (imgRecord && !imgRecord.synced) {
+const existing = await ghRequest(images/${hash}.webp);
+if (!existing) {
+await ghRequest(images/${hash}.webp, 'PUT', {
+message: Add image ${hash},
+content: imgRecord.base64
+});
+}
+imgRecord.synced = true;
+await saveLocalImage(imgRecord);
+}
+}
+}
+// 2. Получаем удалённый индекс заметок
+const remoteIndexFile = await ghRequest('notally_index.json');
+let remoteMap = {};
+let indexSha = null;
+if (remoteIndexFile && remoteIndexFile.content) {
+indexSha = remoteIndexFile.sha;
+remoteMap = JSON.parse(b64ToUtf8(remoteIndexFile.content.replace(/\n/g, '')));
+}
+// 3. Слияние (побеждает более свежий updatedAt)
+const localMap = Object.fromEntries(localNotes.map(n => [n.id, n]));
+const allIds = new Set([...Object.keys(localMap), ...Object.keys(remoteMap)]);
+let needPushIndex = false;
+for (const id of allIds) {
+const loc = localMap[id];
+const rem = remoteMap[id];
+if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
+remoteMap[id] = loc;
+needPushIndex = true;
+} else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+await saveLocalNote(rem);
+// Подтягиваем недостающие картинки с GitHub
+for (const hash of (rem.images || [])) {
+const cachedImg = await getLocalImage(hash);
+if (!cachedImg) {
+const imgFile = await ghRequest(images/${hash}.webp);
+if (imgFile && imgFile.content) {
+const cleanB64 = imgFile.content.replace(/\n/g, '');
+await saveLocalImage({
+hash,
+base64: cleanB64,
+dataUrl: data:image/webp;base64,${cleanB64},
+synced: true
+});
+}
+}
+}
+}
+}
+// 4. Если были изменения — обновляем notally_index.json на GitHub
+if (needPushIndex) {
+const payload = {
+message: Sync notes ${new Date().toISOString()},
+content: utf8ToB64(JSON.stringify(remoteMap, null, 2))
+};
+if (indexSha) payload.sha = indexSha;
+await ghRequest('notally_index.json', 'PUT', payload);
+}
+await renderNotes();
+setStatus(Синхронизировано в ${new Date().toLocaleTimeString().slice(0,5)});
+} catch (err) {
+console.error(err);
+setStatus(Ошибка сети/API (данные сохранены локально));
+}
+}
+// --- 5. Интерфейс и логика редактора ---
+const COLORS = ['#ffffff', '#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#d7aefb'];
+let currentNote = null;
+let syncTimer = null;
+function setStatus(text) { document.getElementById('statusText').textContent = text; }
+function scheduleSync() {
+clearTimeout(syncTimer);
+setStatus('Сохранено локально...');
+syncTimer = setTimeout(syncWithGitHub, 3500);
+}
+async function renderNotes(filter = '') {
+const grid = document.getElementById('notesGrid');
+grid.innerHTML = '';
+const all = await getAllNotes();
+const visible = all
+.filter(n => !n.deleted)
+.filter(n => (n.title + ' ' + n.body).toLowerCase().includes(filter.toLowerCase()))
+.sort((a, b) => b.updatedAt - a.updatedAt);
+document.getElementById('countText').textContent = ${visible.length} заметок;
+for (const note of visible) {
+const card = document.createElement('div');
+card.className = 'card';
+card.style.backgroundColor = note.color || '#ffffff';
+card.onclick = () => openEditor(note);
+if (note.images && note.images.length > 0) {
+const imgData = await getLocalImage(note.images[0]);
+if (imgData) {
+const img = document.createElement('img');
+img.src = imgData.dataUrl;
+card.appendChild(img);
+}
+}
+if (note.title) {
+const t = document.createElement('div');
+t.className = 'card-title';
+t.textContent = note.title;
+card.appendChild(t);
+}
+if (note.body) {
+const b = document.createElement('div');
+b.className = 'card-body';
+b.textContent = note.body;
+card.appendChild(b);
+}
+grid.appendChild(card);
+}
+}
+async function openEditor(note = null) {
+currentNote = note ? { ...note, images: [...(note.images || [])] } : {
+id: 'note_' + Date.now(),
+title: '',
+body: '',
+color: '#ffffff',
+images: [],
+updatedAt: Date.now(),
+deleted: false
+};
+const modal = document.getElementById('editorModal');
+modal.style.backgroundColor = currentNote.color;
+document.getElementById('noteTitle').value = currentNote.title;
+document.getElementById('noteBody').value = currentNote.body;
+renderColorPicker();
+await renderEditorImages();
+modal.classList.add('open');
+}
+function renderColorPicker() {
+const container = document.getElementById('colorPicker');
+container.innerHTML = '';
+COLORS.forEach(c => {
+const dot = document.createElement('div');
+dot.className = 'color-dot' + (currentNote.color === c ? ' active' : '');
+dot.style.backgroundColor = c;
+dot.onclick = () => {
+currentNote.color = c;
+document.getElementById('editorModal').style.backgroundColor = c;
+renderColorPicker();
+};
+container.appendChild(dot);
+});
+}
+async function renderEditorImages() {
+const box = document.getElementById('editorImages');
+box.innerHTML = '';
+for (const hash of currentNote.images) {
+const imgData = await getLocalImage(hash);
+if (!imgData) continue;
+const wrap = document.createElement('div');
+wrap.className = 'preview-item';
+wrap.innerHTML = <img src="${imgData.dataUrl}"><button class="del-img">×</button>;
+wrap.querySelector('button').onclick = () => {
+currentNote.images = currentNote.images.filter(h => h !== hash);
+renderEditorImages();
+};
+box.appendChild(wrap);
+}
+}
+async function saveAndCloseEditor() {
+const title = document.getElementById('noteTitle').value.trim();
+const body = document.getElementById('noteBody').value.trim();
+document.getElementById('editorModal').classList.remove('open');
+if (!title && !body && currentNote.images.length === 0) return;
+currentNote.title = title;
+currentNote.body = body;
+currentNote.updatedAt = Date.now();
+await saveLocalNote(currentNote);
+await renderNotes(document.getElementById('searchInput').value);
+scheduleSync();
+}
+// События UI
+document.getElementById('addNoteBtn').onclick = () => openEditor();
+document.getElementById('closeEditorBtn').onclick = saveAndCloseEditor;
+document.getElementById('deleteNoteBtn').onclick = async () => {
+if (!currentNote) return;
+currentNote.deleted = true;
+currentNote.updatedAt = Date.now();
+await saveLocalNote(currentNote);
+document.getElementById('editorModal').classList.remove('open');
+await renderNotes();
+scheduleSync();
+};
+document.getElementById('imageInput').onchange = async (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const compressed = await compressImageToWebP(file);
+await saveLocalImage({ ...compressed, synced: false });
+currentNote.images.push(compressed.hash);
+await renderEditorImages();
+e.target.value = '';
+};
+document.getElementById('searchInput').oninput = (e) => renderNotes(e.target.value);
+document.getElementById('syncBtn').onclick = syncWithGitHub;
+// Настройки
+document.getElementById('settingsBtn').onclick = () => {
+const cfg = getGHConfig();
+document.getElementById('ghOwner').value = cfg.owner;
+document.getElementById('ghRepo').value = cfg.repo;
+document.getElementById('ghToken').value = cfg.token;
+document.getElementById('settingsModal').classList.add('open');
+};
+document.getElementById('closeSettingsBtn').onclick = () => {
+document.getElementById('settingsModal').classList.remove('open');
+};
+document.getElementById('saveSettingsBtn').onclick = () => {
+localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
+localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
+localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
+document.getElementById('settingsModal').classList.remove('open');
+syncWithGitHub();
+};
+// Запуск
+initDB().then(async () => {
+await renderNotes();
+syncWithGitHub();
+});
