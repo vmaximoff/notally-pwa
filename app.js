@@ -761,26 +761,77 @@ currentNote.images.push(compressed.hash);
 await renderEditorImages();
 e.target.value = '';
 };
-document.getElementById('searchInput').oninput = function(e) { renderNotes(e.target.value); };
-document.getElementById('syncBtn').onclick = syncWithGitHub;
-document.getElementById('settingsBtn').onclick = function() {
-var cfg = getGHConfig();
-document.getElementById('ghOwner').value = cfg.owner;
-document.getElementById('ghRepo').value = cfg.repo;
-document.getElementById('ghToken').value = cfg.token;
-document.getElementById('settingsModal').classList.add('open');
+
+
+// Управление боковым меню (Гамбургер)
+function openDrawer() {
+  document.getElementById('sideDrawer').classList.add('open');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}
+
+function closeDrawer() {
+  document.getElementById('sideDrawer').classList.remove('open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}
+
+document.getElementById('menuBtn').onclick = openDrawer;
+document.getElementById('closeDrawerBtn').onclick = closeDrawer;
+document.getElementById('drawerBackdrop').onclick = closeDrawer;
+
+// Переключение вида: Карточки / Список
+function applyViewMode() {
+  var grid = document.getElementById('notesGrid');
+  var btn = document.getElementById('viewToggleBtn');
+  if (viewMode === 'list') {
+    grid.classList.add('list-view');
+    btn.textContent = '⊞';
+    btn.title = 'Вид: Карточки';
+  } else {
+    grid.classList.remove('list-view');
+    btn.textContent = '☰';
+    btn.title = 'Вид: Список';
+  }
+}
+
+document.getElementById('viewToggleBtn').onclick = function() {
+  viewMode = (viewMode === 'grid') ? 'list' : 'grid';
+  localStorage.setItem('notally_view', viewMode);
+  applyViewMode();
 };
+
+// Пункты внутри бокового меню
+document.getElementById('menuSyncBtn').onclick = function() {
+  closeDrawer();
+  syncWithGitHub();
+};
+
+document.getElementById('menuSettingsBtn').onclick = function() {
+  closeDrawer();
+  var cfg = getGHConfig();
+  document.getElementById('ghOwner').value = cfg.owner;
+  document.getElementById('ghRepo').value = cfg.repo;
+  document.getElementById('ghToken').value = cfg.token;
+  document.getElementById('settingsModal').classList.add('open');
+};
+
+document.getElementById('searchInput').oninput = function(e) { renderNotes(e.target.value); };
+
 document.getElementById('closeSettingsBtn').onclick = function() {
-document.getElementById('settingsModal').classList.remove('open');
+  document.getElementById('settingsModal').classList.remove('open');
 };
 document.getElementById('saveSettingsBtn').onclick = function() {
-localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
-localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
-localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
-document.getElementById('settingsModal').classList.remove('open');
-syncWithGitHub();
+  localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
+  localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
+  localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
+  document.getElementById('settingsModal').classList.remove('open');
+  syncWithGitHub();
 };
+
+applyViewMode();
 initDB().then(async function() {
-await renderNotes();
-syncWithGitHub();
+  await renderNotes();
+  syncWithGitHub();
 });
+
+
+
