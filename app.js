@@ -307,6 +307,35 @@ container.appendChild(p);
 }
 });
 }
+
+function formatEditDate(timestamp) {
+  if (!timestamp) return '';
+  var now = new Date();
+  var date = new Date(timestamp);
+
+  var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var startTarget = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  var diffDays = Math.floor((startToday - startTarget) / 86400000);
+
+  if (diffDays <= 0) return 'сегодня';
+  if (diffDays === 1) return 'вчера';
+  if (diffDays <= 30) {
+    var mod10 = diffDays % 10;
+    var mod100 = diffDays % 100;
+    var word = 'дней';
+    if (mod10 === 1 && mod100 !== 11) word = 'день';
+    else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) word = 'дня';
+    return diffDays + ' ' + word + ' назад';
+  }
+
+  var dd = ('0' + date.getDate()).slice(-2);
+  var mm = ('0' + (date.getMonth() + 1)).slice(-2);
+  var yyyy = date.getFullYear();
+  return dd + '.' + mm + '.' + yyyy;
+}
+
+
+
 async function renderNotes(filter) {
 filter = (filter !== undefined) ? filter : document.getElementById('searchInput').value;
 var grid = document.getElementById('notesGrid');
@@ -372,6 +401,13 @@ tBox.appendChild(chip);
 });
 card.appendChild(tBox);
 }
+        if (note.updatedAt) {
+        var dEl = document.createElement('div');
+        dEl.className = 'card-date';
+        dEl.textContent = formatEditDate(note.updatedAt);
+        card.appendChild(dEl);
+      }
+
 grid.appendChild(card);
 })(visible[i]);
 }
