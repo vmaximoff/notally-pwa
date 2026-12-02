@@ -503,3 +503,126 @@ header {
   }
 }
 
+
+
+
+/* Боковое меню (Drawer) */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 150;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 270px;
+  max-width: 80vw;
+  background: var(--surface);
+  z-index: 160;
+  transform: translateX(-100%);
+  transition: transform 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
+}
+
+.drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drawer-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.drawer-item:active,
+.drawer-item:hover {
+  background: rgba(26, 115, 232, 0.08);
+}
+
+.drawer-icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+}
+
+/* Режим отображения: Простой список */
+.grid.list-view {
+  column-count: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.grid.list-view .card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.grid.list-view .card.has-thumb {
+  padding-right: 92px;
+  min-height: 88px;
+}
+
+.grid.list-view .card-thumb-wrap {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 0;
+}
+
+.grid.list-view .card-body {
+  max-height: 64px; /* В списке показываем компактнее (до 3 строк) */
+}
+
