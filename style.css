@@ -753,3 +753,27 @@ body.dark .tag-chip.active {
   color: #121212;
   font-weight: 600;
 }
+
+/* Светлые иконки и текст в кнопках и поиске для тёмной темы */
+.icon-btn,
+.search-box,
+.settings-form input {
+  color: var(--text);
+}
+
+body.dark .icon-btn {
+  color: #e8eaed;
+  background: #252526;
+  border-color: #3c4043;
+}
+
+body.dark .search-box,
+body.dark .settings-form input {
+  color: #e8eaed;
+  background: #252526;
+  border-color: #3c4043;
+}
+
+body.dark .search-box::placeholder {
+  color: #9aa0a6;
+}
