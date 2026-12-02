@@ -18,6 +18,25 @@ var memoryImages = {};
 var activeTagFilter = '';
 var activeBlockRow = null;
 var viewMode = localStorage.getItem('notally_view') || 'grid';
+var themeMode = localStorage.getItem('notally_theme') || 'light';
+var DARK_COLOR_MAP = {
+  '#ffffff': '#1e1e1e',
+  '#f28b82': '#5c2b29',
+  '#fbbc04': '#614a19',
+  '#fff475': '#635d19',
+  '#ccff90': '#345920',
+  '#a7ffeb': '#16504b',
+  '#cbf0f8': '#2d555e',
+  '#d7aefb': '#42275e'
+};
+
+function resolveCardColor(hex) {
+  var c = (hex || '#ffffff').toLowerCase();
+  if (themeMode === 'dark') {
+    return DARK_COLOR_MAP[c] || '#1e1e1e';
+  }
+  return c;
+}
 
 
 
@@ -386,7 +405,7 @@ for (var i = 0; i < visible.length; i++) {
 (function(note) {
 var card = document.createElement('div');
 card.className = 'card';
-card.style.backgroundColor = note.color || '#ffffff';
+card.style.backgroundColor = resolveCardColor(note.color);
 card.onclick = function() { openEditor(note); };
 if (note.images && note.images.length > 0) {
 var thumbWrap = document.createElement('div');
@@ -636,7 +655,7 @@ async function openEditor(note) {
   };
 
   var modal = document.getElementById('editorModal');
-  modal.style.backgroundColor = currentNote.color;
+  modal.style.backgroundColor = resolveCardColor(currentNote.color);
   document.getElementById('noteTitle').value = currentNote.title;
     var edDate = document.getElementById('editorDate');
   if (edDate) {
@@ -656,10 +675,10 @@ function renderColorPicker() {
   COLORS.forEach(function(c) {
     var dot = document.createElement('div');
     dot.className = 'color-dot' + (currentNote.color === c ? ' active' : '');
-    dot.style.backgroundColor = c;
+   dot.style.backgroundColor = resolveCardColor(c);
     dot.onclick = function() {
       currentNote.color = c;
-      document.getElementById('editorModal').style.backgroundColor = c;
+      dot.style.backgroundColor = resolveCardColor(c);
       renderColorPicker();
     };
     container.appendChild(dot);
