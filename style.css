@@ -816,3 +816,14 @@ body.dark .search-box::placeholder {
   padding-top: 6px;
 }
 
+/* Ограничение ширины сетки карточек на широких экранах */
+.grid:not(.list-view) {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .grid:not(.list-view) {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
