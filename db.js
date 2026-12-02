@@ -1,0 +1,85 @@
+window.onerror = function(msg) {
+  var st = document.getElementById('statusText');
+  if (st) st.textContent = 'Ошибка: ' + msg;
+};
+
+var DB_NAME = 'NotallyLocalDB';
+var DB_VERSION = 1;
+var db = null;
+var memoryNotes = [];
+var memoryImages = {};
+
+function initDB() {
+  return new Promise(function(resolve) {
+    try {
+      var req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = function(e) {
+        var d = e.target.result;
+        if (!d.objectStoreNames.contains('notes')) d.createObjectStore('notes', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('images')) d.createObjectStore('images', { keyPath: 'hash' });
+      };
+      req.onsuccess = function(e) { db = e.target.result; resolve(db); };
+      req.onerror = function() { resolve(null); };
+    } catch (e) { resolve(null); }
+  });
+}
+
+function dbOp(storeName, mode, callback) {
+  return new Promise(function(resolve) {
+    if (!db) return resolve(null);
+    try {
+      var tx = db.transaction(storeName, mode);
+      var req = callback(tx.objectStore(storeName));
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { resolve(null); };
+    } catch (e) { resolve(null); }
+  });
+}
+
+function getAllNotes() {
+  if (!db) return Promise.resolve(memoryNotes);
+  return dbOp('notes', 'readonly', function(s) { return s.getAll(); }).then(function(r) { return r || []; });
+}
+
+function saveLocalNote(note) {
+  if (!db) {
+    var idx = memoryNotes.findIndex(function(n) { return n.id === note.id; });
+    if (idx >= 0) memoryNotes[idx] = note; else memoryNotes.push(note);
+    return Promise.resolve();
+  }
+  return dbOp('notes', 'readwrite', function(s) { return s.put(note); });
+}
+
+function getLocalImage(hash) {
+  if (!db) return Promise.resolve(memoryImages[hash] || null);
+  return dbOp('images', 'readonly', function(s) { return s.get(hash); });
+}
+
+function saveLocalImage(imgObj) {
+  if (!db) { memoryImages[imgObj.hash] = imgObj; return Promise.resolve(); }
+  return dbOp('images', 'readwrite', function(s) { return s.put(imgObj); });
+}
+
+function compressImageToWebP(file) {
+  return new Promise(function(resolve) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var w = img.width, h = img.height, maxW = 1280;
+        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL('image/webp', 0.8);
+        resolve({
+          hash: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          dataUrl: dataUrl,
+          base64: dataUrl.split(',')[1]
+        });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
