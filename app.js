@@ -442,6 +442,25 @@ grid.appendChild(card);
 
 
 
+function getCurrentBlockRow() {
+  var sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return null;
+  var node = sel.anchorNode;
+  if (node && node.nodeType === 3) node = node.parentNode;
+  return node && node.closest ? node.closest('.block-row') : null;
+}
+
+function focusBlockText(editable, toEnd) {
+  if (!editable) return;
+  editable.focus();
+  var range = document.createRange();
+  range.selectNodeContents(editable);
+  range.collapse(!toEnd);
+  var sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
 function createBlockRow(type, text, done) {
   var row = document.createElement('div');
   row.className = 'block-row' + (done ? ' done' : '');
@@ -450,11 +469,13 @@ function createBlockRow(type, text, done) {
   if (type === 'bullet') {
     var pref = document.createElement('span');
     pref.className = 'block-prefix';
+    pref.contentEditable = 'false';
     pref.textContent = '•';
     row.appendChild(pref);
   } else if (type === 'check') {
     var cb = document.createElement('input');
     cb.type = 'checkbox';
+    cb.contentEditable = 'false';
     cb.checked = !!done;
     cb.onchange = function() {
       if (cb.checked) row.classList.add('done'); else row.classList.remove('done');
@@ -464,45 +485,12 @@ function createBlockRow(type, text, done) {
 
   var editable = document.createElement('div');
   editable.className = 'block-text';
-  editable.contentEditable = 'true';
   editable.textContent = text || '';
 
   if (type === 'subh') editable.dataset.placeholder = 'Подзаголовок';
   else if (type === 'check') editable.dataset.placeholder = 'Пункт списка';
   else if (type === 'bullet') editable.dataset.placeholder = 'Элемент списка';
   else editable.dataset.placeholder = 'Текст заметки...';
-
-  editable.onfocus = function() { activeBlockRow = row; };
-
-  editable.onkeydown = function(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      var nextType = (type === 'bullet' || type === 'check') ? type : 'text';
-      var newRow = createBlockRow(nextType, '', false);
-      row.parentNode.insertBefore(newRow, row.nextSibling);
-      newRow.querySelector('.block-text').focus();
-    } else if (e.key === 'Backspace' && editable.textContent === '') {
-      if (type !== 'text') {
-        e.preventDefault();
-        var plainRow = createBlockRow('text', '', false);
-        row.parentNode.replaceChild(plainRow, row);
-        plainRow.querySelector('.block-text').focus();
-      } else if (row.previousElementSibling) {
-        e.preventDefault();
-        var prevEditable = row.previousElementSibling.querySelector('.block-text');
-        row.remove();
-        if (prevEditable) {
-          prevEditable.focus();
-          var range = document.createRange();
-          range.selectNodeContents(prevEditable);
-          range.collapse(false);
-          var sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-        }
-      }
-    }
-  };
 
   row.appendChild(editable);
   return row;
@@ -511,6 +499,8 @@ function createBlockRow(type, text, done) {
 function renderEditorBlocks(bodyText) {
   var container = document.getElementById('noteBlocks');
   container.innerHTML = '';
+  container.contentEditable = 'true';
+
   var lines = (bodyText || '').split('\n');
   if (lines.length === 0) lines = [''];
 
@@ -523,15 +513,85 @@ function renderEditorBlocks(bodyText) {
     else row = createBlockRow('text', line, false);
     container.appendChild(row);
   });
-  activeBlockRow = container.lastElementChild;
+
+  container.onkeydown = function(e) {
+    var row = getCurrentBlockRow();
+    if (!row) return;
+    var type = row.dataset.type || 'text';
+    var ed = row.querySelector('.block-text');
+
+    if (e.key === 'Enter' && !e.shiftKey) {
+      var sel = window.getSelection();
+      if (!sel.isCollapsed) return; // Если выделено несколько строк — даём браузеру удалить выделенное
+
+      e.preventDefault();
+      var range = sel.getRangeAt(0);
+      var afterRange = range.cloneRange();
+      afterRange.selectNodeContents(ed);
+      afterRange.setStart(range.endContainer, range.endOffset);
+      var tailText = afterRange.toString();
+      afterRange.deleteContents();
+
+      var nextType = (type === 'bullet' || type === 'check') ? type : 'text';
+      var newRow = createBlockRow(nextType, tailText, false);
+      container.insertBefore(newRow, row.nextSibling);
+      focusBlockText(newRow.querySelector('.block-text'), false);
+    } else if (e.key === 'Backspace') {
+      var selBs = window.getSelection();
+      if (!selBs.isCollapsed) return; // Разрешаем стандартное удаление выделения нескольких строк
+
+      var rBs = selBs.getRangeAt(0);
+      var preRange = rBs.cloneRange();
+      preRange.selectNodeContents(ed);
+      preRange.setEnd(rBs.startContainer, rBs.startOffset);
+
+      if (preRange.toString().length === 0) {
+        if (type !== 'text') {
+          e.preventDefault();
+          var plainRow = createBlockRow('text', ed.textContent, false);
+          container.replaceChild(plainRow, row);
+          focusBlockText(plainRow.querySelector('.block-text'), false);
+        } else if (row.previousElementSibling) {
+          e.preventDefault();
+          var prevRow = row.previousElementSibling;
+          var prevEd = prevRow.querySelector('.block-text');
+          var prevLen = prevEd.textContent.length;
+          prevEd.textContent += ed.textContent;
+          row.remove();
+          prevEd.focus();
+          if (prevEd.firstChild) {
+            var r = document.createRange();
+            r.setStart(prevEd.firstChild, prevLen);
+            r.collapse(true);
+            selBs.removeAllRanges();
+            selBs.addRange(r);
+          }
+        }
+      }
+    }
+  };
+
+  container.oninput = function() {
+    if (!container.querySelector('.block-row')) {
+      var plain = container.textContent;
+      container.innerHTML = '';
+      var fresh = createBlockRow('text', plain, false);
+      container.appendChild(fresh);
+      focusBlockText(fresh.querySelector('.block-text'), true);
+    }
+  };
 }
 
 function serializeEditorBlocks() {
   var rows = document.querySelectorAll('#noteBlocks .block-row');
+  if (rows.length === 0) {
+    return document.getElementById('noteBlocks').textContent.trim();
+  }
   var lines = [];
   rows.forEach(function(row) {
-    var type = row.dataset.type;
-    var text = row.querySelector('.block-text').textContent.replace(/\n/g, ' ');
+    var type = row.dataset.type || 'text';
+    var ed = row.querySelector('.block-text');
+    var text = (ed ? ed.textContent : row.textContent).replace(/\n/g, ' ');
     if (type === 'subh') lines.push('## ' + text);
     else if (type === 'check') {
       var cb = row.querySelector('input[type="checkbox"]');
@@ -544,26 +604,24 @@ function serializeEditorBlocks() {
 
 function setActiveBlockType(newType) {
   var container = document.getElementById('noteBlocks');
-  var target = (activeBlockRow && container.contains(activeBlockRow)) ? activeBlockRow : container.lastElementChild;
+  var target = getCurrentBlockRow() || container.lastElementChild;
   if (!target) {
     var fresh = createBlockRow(newType, '', false);
     container.appendChild(fresh);
-    fresh.querySelector('.block-text').focus();
+    focusBlockText(fresh.querySelector('.block-text'), false);
     return;
   }
   var currentText = target.querySelector('.block-text').textContent;
   var finalType = (target.dataset.type === newType) ? 'text' : newType;
   var replacement = createBlockRow(finalType, currentText, false);
   container.replaceChild(replacement, target);
-  var ed = replacement.querySelector('.block-text');
-  ed.focus();
-  var range = document.createRange();
-  range.selectNodeContents(ed);
-  range.collapse(false);
-  var sel = window.getSelection();
-  sel.removeAllRanges();
-  sel.addRange(range);
+  focusBlockText(replacement.querySelector('.block-text'), true);
 }
+
+
+
+
+
 
 async function openEditor(note) {
   currentNote = note ? {
@@ -665,12 +723,7 @@ document.getElementById('btnSubh').onclick = function() { setActiveBlockType('su
 document.getElementById('btnBullet').onclick = function() { setActiveBlockType('bullet'); };
 document.getElementById('btnCheck').onclick = function() { setActiveBlockType('check'); };
 
-document.getElementById('noteBlocks').onclick = function(e) {
-  if (e.target.id === 'noteBlocks') {
-    var last = document.getElementById('noteBlocks').lastElementChild;
-    if (last) last.querySelector('.block-text').focus();
-  }
-};
+
 
 document.getElementById('closeLightboxBtn').onclick = function() {
   document.getElementById('lightboxModal').classList.remove('open');
