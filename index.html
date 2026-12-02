@@ -7,580 +7,70 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Notally</title>
   <link rel="manifest" href="./manifest.json" />
-  <style>
-    :root {
-      --bg: #f8f9fa;
-      --surface: #ffffff;
-      --text: #202124;
-      --muted: #5f6368;
-      --border: #e0e0e0;
-      --accent: #1a73e8;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding-bottom: 80px;
-    }
-    header {
-      position: sticky; top: 0; z-index: 10; background: var(--bg);
-      padding: 12px 16px; display: flex; gap: 10px; align-items: center;
-    }
-    .search-box {
-      flex: 1; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 24px; padding: 10px 16px; font-size: 16px; outline: none;
-    }
-    .icon-btn {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 50%;
-      width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 18px; flex-shrink: 0;
-    }
-    .status-bar {
-      padding: 0 18px 8px; font-size: 12px; color: var(--muted);
-      display: flex; justify-content: space-between;
-    }
-    .grid {
-      column-count: 2; column-gap: 12px; padding: 8px 16px;
-    }
-    @media (min-width: 768px) { .grid { column-count: 3; } }
-    .card {
-      break-inside: avoid; background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-      cursor: pointer; transition: transform 0.1s;
-    }
-    .card:active { transform: scale(0.98); }
-    .card img { width: 100%; border-radius: 8px; margin-bottom: 8px; display: block; }
-    .card-title { font-weight: 600; font-size: 16px; margin-bottom: 6px; word-break: break-word; }
-    .card-body {
-      font-size: 14px; color: var(--muted); white-space: pre-wrap;
-      word-break: break-word; max-height: 180px; overflow: hidden;
-    }
-    .fab {
-      position: fixed; right: 20px; bottom: 24px; width: 56px; height: 56px;
-      border-radius: 16px; background: var(--accent); color: #fff; border: none;
-      font-size: 28px; box-shadow: 0 4px 12px rgba(26,115,232,0.35); cursor: pointer;
-    }
-    /* Модальные окна */
-    .modal {
-      position: fixed; inset: 0; background: var(--surface); z-index: 100;
-      display: none; flex-direction: column; padding: 16px; overflow-y: auto;
-    }
-    .modal.open { display: flex; }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
-    }
-    .editor-title {
-      width: 100%; border: none; font-size: 22px; font-weight: 600;
-      background: transparent; outline: none; margin-bottom: 12px; color: var(--text);
-    }
-    .editor-body {
-      width: 100%; flex: 1; border: none; font-size: 16px; line-height: 1.5;
-      background: transparent; outline: none; resize: none; color: var(--text); min-height: 200px;
-    }
-    .colors { display: flex; gap: 10px; padding: 12px 0; align-items: center; flex-wrap: wrap; }
-    .color-dot {
-      width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.15); cursor: pointer;
-    }
-    .color-dot.active { border: 2px solid #000; transform: scale(1.15); }
-    .preview-imgs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .preview-item { position: relative; width: 90px; height: 90px; }
-    .preview-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
-    .del-img {
-      position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6);
-      color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; cursor: pointer;
-    }
-    .settings-form { display: flex; flex-direction: column; gap: 14px; max-width: 480px; }
-    .settings-form input {
-      padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px;
-    }
-    .btn-primary {
-      background: var(--accent); color: #fff; border: none; padding: 12px 18px;
-      border-radius: 10px; font-size: 16px; font-weight: 500; cursor: pointer;
-    }
-  </style>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 
 <header>
-  <input type="search" id="searchInput" class="search-box" placeholder="Поиск в Notally..." />
-  <button class="icon-btn" id="syncBtn" title="Синхронизировать">🔄</button>
-  <button class="icon-btn" id="settingsBtn" title="Настройки GitHub">⚙️</button>
+  <input type="search" id="searchInput" class="search-box" placeholder="Поиск по тексту и #тегам..." />
+  <button type="button" class="icon-btn" id="syncBtn" title="Синхронизировать">🔄</button>
+  <button type="button" class="icon-btn" id="settingsBtn" title="Настройки GitHub">⚙️</button>
 </header>
 
+<div class="tags-bar" id="tagsBar"></div>
+
 <div class="status-bar">
-  <span id="statusText">Локальный режим</span>
+  <span id="statusText">Локальный режим (без облака)</span>
   <span id="countText">0 заметок</span>
 </div>
 
 <main class="grid" id="notesGrid"></main>
 
-<button class="fab" id="addNoteBtn">+</button>
+<button type="button" class="fab" id="addNoteBtn">+</button>
 
-<!-- Редактор заметки -->
 <div class="modal" id="editorModal">
   <div class="modal-header">
-    <button class="icon-btn" id="closeEditorBtn">←</button>
+    <button type="button" class="icon-btn" id="closeEditorBtn">←</button>
     <div style="display:flex; gap:8px;">
       <label class="icon-btn" title="Добавить фото">
         📷 <input type="file" id="imageInput" accept="image/*" hidden />
       </label>
-      <button class="icon-btn" id="deleteNoteBtn" title="Удалить">🗑️</button>
+      <button type="button" class="icon-btn" id="deleteNoteBtn" title="Удалить">🗑️</button>
     </div>
   </div>
   <div class="preview-imgs" id="editorImages"></div>
   <input type="text" id="noteTitle" class="editor-title" placeholder="Заголовок" />
-  <textarea id="noteBody" class="editor-body" placeholder="Заметка..."></textarea>
+  <div class="format-bar">
+    <button type="button" class="fmt-btn" id="btnSubh">H Подзаголовок</button>
+    <button type="button" class="fmt-btn" id="btnBullet">• Список</button>
+    <button type="button" class="fmt-btn" id="btnCheck">☑ Чек-лист</button>
+  </div>
+  <textarea id="noteBody" class="editor-body" placeholder="Текст заметки..."></textarea>
+  <input type="text" id="noteTags" class="tags-input" placeholder="Теги через пробел или запятую (например: работа, идеи)" />
   <div class="colors" id="colorPicker"></div>
 </div>
 
-<!-- Настройки GitHub -->
 <div class="modal" id="settingsModal">
   <div class="modal-header">
-    <button class="icon-btn" id="closeSettingsBtn">←</button>
+    <button type="button" class="icon-btn" id="closeSettingsBtn">←</button>
     <h3 style="margin:0;">Синхронизация GitHub</h3>
-    <div style="width:42px;"></div>
+    <div style="width:40px;"></div>
   </div>
   <div class="settings-form">
-    <label>Владелец репозитория (логин GitHub):<br>
-      <input type="text" id="ghOwner" placeholder="например: ivanov" style="width:100%; margin-top:4px;">
+    <label>Владелец репозитория:<br>
+      <input type="text" id="ghOwner" placeholder="vmaximoff" style="width:100%; margin-top:4px;">
     </label>
     <label>Имя приватного репозитория:<br>
-      <input type="text" id="ghRepo" placeholder="например: notally-data" style="width:100%; margin-top:4px;">
+      <input type="text" id="ghRepo" placeholder="notally-data" style="width:100%; margin-top:4px;">
     </label>
-    <label>Fine-grained Token (Contents: Read & Write):<br>
+    <label>Fine-grained Token:<br>
       <input type="password" id="ghToken" placeholder="github_pat_..." style="width:100%; margin-top:4px;">
     </label>
-    <button class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
-    <p style="font-size:13px; color:var(--muted); line-height:1.4;">
-      Токен хранится только в локальной памяти вашего устройства. Картинки автоматически сжимаются в WebP перед отправкой в репозиторий.
-    </p>
+    <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
   </div>
 </div>
 
-<script>
-window.onerror = function(msg) {
-  var st = document.getElementById('statusText');
-  if (st) st.textContent = 'Ошибка: ' + msg;
-};
-
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(function() {});
-}
-if (navigator.storage && navigator.storage.persist) {
-  navigator.storage.persist().catch(function() {});
-}
-
-var DB_NAME = 'NotallyLocalDB';
-var DB_VERSION = 1;
-var db = null;
-var memoryNotes = [];
-var memoryImages = {};
-
-function initDB() {
-  return new Promise(function(resolve) {
-    try {
-      var req = indexedDB.open(DB_NAME, DB_VERSION);
-      req.onupgradeneeded = function(e) {
-        var database = e.target.result;
-        if (!database.objectStoreNames.contains('notes')) {
-          database.createObjectStore('notes', { keyPath: 'id' });
-        }
-        if (!database.objectStoreNames.contains('images')) {
-          database.createObjectStore('images', { keyPath: 'hash' });
-        }
-      };
-      req.onsuccess = function(e) { db = e.target.result; resolve(db); };
-      req.onerror = function() { resolve(null); };
-    } catch (e) {
-      resolve(null);
-    }
-  });
-}
-
-function dbOp(storeName, mode, callback) {
-  return new Promise(function(resolve) {
-    if (!db) return resolve(null);
-    try {
-      var tx = db.transaction(storeName, mode);
-      var store = tx.objectStore(storeName);
-      var req = callback(store);
-      req.onsuccess = function() { resolve(req.result); };
-      req.onerror = function() { resolve(null); };
-    } catch (e) {
-      resolve(null);
-    }
-  });
-}
-
-function getAllNotes() {
-  if (!db) return Promise.resolve(memoryNotes);
-  return dbOp('notes', 'readonly', function(s) { return s.getAll(); }).then(function(res) {
-    return res || [];
-  });
-}
-
-function saveLocalNote(note) {
-  if (!db) {
-    var idx = memoryNotes.findIndex(function(n) { return n.id === note.id; });
-    if (idx >= 0) memoryNotes[idx] = note; else memoryNotes.push(note);
-    return Promise.resolve();
-  }
-  return dbOp('notes', 'readwrite', function(s) { return s.put(note); });
-}
-
-function getLocalImage(hash) {
-  if (!db) return Promise.resolve(memoryImages[hash] || null);
-  return dbOp('images', 'readonly', function(s) { return s.get(hash); });
-}
-
-function saveLocalImage(imgObj) {
-  if (!db) {
-    memoryImages[imgObj.hash] = imgObj;
-    return Promise.resolve();
-  }
-  return dbOp('images', 'readwrite', function(s) { return s.put(imgObj); });
-}
-
-function compressImageToWebP(file) {
-  return new Promise(function(resolve) {
-    var reader = new FileReader();
-    reader.onload = function(e) {
-      var img = new Image();
-      img.onload = function() {
-        var width = img.width;
-        var height = img.height;
-        var maxWidth = 1280;
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-        var canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-        var dataUrl = canvas.toDataURL('image/webp', 0.8);
-        var base64 = dataUrl.split(',')[1];
-        var hash = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-        resolve({ hash: hash, dataUrl: dataUrl, base64: base64 });
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
-function b64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64))); }
-
-function getGHConfig() {
-  return {
-    owner: localStorage.getItem('gh_owner') || '',
-    repo: localStorage.getItem('gh_repo') || '',
-    token: localStorage.getItem('gh_token') || ''
-  };
-}
-
-function ghRequest(path, method, body) {
-  method = method || 'GET';
-  var cfg = getGHConfig();
-  if (!cfg.owner || !cfg.repo || !cfg.token) {
-    return Promise.reject(new Error('Не заданы настройки GitHub'));
-  }
-  var url = 'https://github.com' + cfg.owner + '/' + cfg.repo + '/contents/' + path;
-  
-  var headers = {
-    'Authorization': 'Bearer ' + cfg.token,
-    'Accept': 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28'
-  };
-  if (body) headers['Content-Type'] = 'application/json';
-  return fetch(url, {
-    method: method,
-    headers: headers,
-    body: body ? JSON.stringify(body) : null,
-    cache: 'no-store'
-  }).then(function(res) {
-    if (res.status === 404) return null;
-    if (!res.ok) throw new Error('GitHub API ' + res.status);
-    return res.json();
-  });
-}
-
-function setStatus(text) {
-  document.getElementById('statusText').textContent = text;
-}
-
-async function syncWithGitHub() {
-  var cfg = getGHConfig();
-  if (!cfg.owner || !cfg.repo || !cfg.token) {
-    setStatus('Локальный режим (без облака)');
-    return;
-  }
-  setStatus('Синхронизация...');
-  try {
-    var localNotes = await getAllNotes();
-    for (var i = 0; i < localNotes.length; i++) {
-      var note = localNotes[i];
-      if (note.deleted) continue;
-      var imgs = note.images || [];
-      for (var j = 0; j < imgs.length; j++) {
-        var hash = imgs[j];
-        var imgRecord = await getLocalImage(hash);
-        if (imgRecord && !imgRecord.synced) {
-          var existing = await ghRequest('images/' + hash + '.webp');
-          if (!existing) {
-            await ghRequest('images/' + hash + '.webp', 'PUT', {
-              message: 'Add image ' + hash,
-              content: imgRecord.base64
-            });
-          }
-          imgRecord.synced = true;
-          await saveLocalImage(imgRecord);
-        }
-      }
-    }
-
-    var remoteIndexFile = await ghRequest('notally_index.json');
-    var remoteMap = {};
-    var indexSha = null;
-    if (remoteIndexFile && remoteIndexFile.content) {
-      indexSha = remoteIndexFile.sha;
-      remoteMap = JSON.parse(b64ToUtf8(remoteIndexFile.content.replace(/\n/g, '')));
-    }
-
-    var localMap = {};
-    localNotes.forEach(function(n) { localMap[n.id] = n; });
-    var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-    var needPushIndex = false;
-
-    for (var k = 0; k < allIds.length; k++) {
-      var id = allIds[k];
-      var loc = localMap[id];
-      var rem = remoteMap[id];
-
-      if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
-        remoteMap[id] = loc;
-        needPushIndex = true;
-      } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
-        await saveLocalNote(rem);
-        var remImgs = rem.images || [];
-        for (var m = 0; m < remImgs.length; m++) {
-          var rHash = remImgs[m];
-          var cachedImg = await getLocalImage(rHash);
-          if (!cachedImg) {
-            var imgFile = await ghRequest('images/' + rHash + '.webp');
-            if (imgFile && imgFile.content) {
-              var cleanB64 = imgFile.content.replace(/\n/g, '');
-              await saveLocalImage({
-                hash: rHash,
-                base64: cleanB64,
-                dataUrl: 'data:image/webp;base64,' + cleanB64,
-                synced: true
-              });
-            }
-          }
-        }
-      }
-    }
-
-    if (needPushIndex) {
-      var payload = {
-        message: 'Sync notes ' + new Date().toISOString(),
-        content: utf8ToB64(JSON.stringify(remoteMap, null, 2))
-      };
-      if (indexSha) payload.sha = indexSha;
-      await ghRequest('notally_index.json', 'PUT', payload);
-    }
-
-    await renderNotes();
-    setStatus('Синхронизировано в ' + new Date().toLocaleTimeString().slice(0, 5));
-  } catch (err) {
-    console.error(err);
-    setStatus('Ошибка сети/API (данные локально)');
-  }
-}
-
-var COLORS = ['#ffffff', '#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#d7aefb'];
-var currentNote = null;
-var syncTimer = null;
-
-function scheduleSync() {
-  clearTimeout(syncTimer);
-  setStatus('Сохранено локально...');
-  syncTimer = setTimeout(syncWithGitHub, 3500);
-}
-
-async function renderNotes(filter) {
-  filter = filter || '';
-  var grid = document.getElementById('notesGrid');
-  grid.innerHTML = '';
-  var all = await getAllNotes();
-  var visible = all
-    .filter(function(n) { return !n.deleted; })
-    .filter(function(n) {
-      return ((n.title || '') + ' ' + (n.body || '')).toLowerCase().indexOf(filter.toLowerCase()) !== -1;
-    })
-    .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
-
-  document.getElementById('countText').textContent = visible.length + ' заметок';
-
-  for (var i = 0; i < visible.length; i++) {
-    (function(note) {
-      var card = document.createElement('div');
-      card.className = 'card';
-      card.style.backgroundColor = note.color || '#ffffff';
-      card.onclick = function() { openEditor(note); };
-
-      if (note.images && note.images.length > 0) {
-        getLocalImage(note.images[0]).then(function(imgData) {
-          if (imgData) {
-            var img = document.createElement('img');
-            img.src = imgData.dataUrl;
-            card.insertBefore(img, card.firstChild);
-          }
-        });
-      }
-      if (note.title) {
-        var t = document.createElement('div');
-        t.className = 'card-title';
-        t.textContent = note.title;
-        card.appendChild(t);
-      }
-      if (note.body) {
-        var b = document.createElement('div');
-        b.className = 'card-body';
-        b.textContent = note.body;
-        card.appendChild(b);
-      }
-      grid.appendChild(card);
-    })(visible[i]);
-  }
-}
-
-async function openEditor(note) {
-  currentNote = note ? {
-    id: note.id,
-    title: note.title || '',
-    body: note.body || '',
-    color: note.color || '#ffffff',
-    images: (note.images || []).slice(),
-    updatedAt: note.updatedAt,
-    deleted: !!note.deleted
-  } : {
-    id: 'note_' + Date.now(),
-    title: '',
-    body: '',
-    color: '#ffffff',
-    images: [],
-    updatedAt: Date.now(),
-    deleted: false
-  };
-
-  var modal = document.getElementById('editorModal');
-  modal.style.backgroundColor = currentNote.color;
-document.getElementById('noteTitle').value = currentNote.title;
-document.getElementById('noteBody').value = currentNote.body;
-renderColorPicker();
-await renderEditorImages();
-modal.classList.add('open');
-}
-function renderColorPicker() {
-var container = document.getElementById('colorPicker');
-container.innerHTML = '';
-COLORS.forEach(function(c) {
-var dot = document.createElement('div');
-dot.className = 'color-dot' + (currentNote.color === c ? ' active' : '');
-dot.style.backgroundColor = c;
-dot.onclick = function() {
-currentNote.color = c;
-document.getElementById('editorModal').style.backgroundColor = c;
-renderColorPicker();
-};
-container.appendChild(dot);
-});
-}
-async function renderEditorImages() {
-var box = document.getElementById('editorImages');
-box.innerHTML = '';
-for (var i = 0; i < currentNote.images.length; i++) {
-(function(hash) {
-getLocalImage(hash).then(function(imgData) {
-if (!imgData) return;
-var wrap = document.createElement('div');
-wrap.className = 'preview-item';
-var img = document.createElement('img');
-img.src = imgData.dataUrl;
-var btn = document.createElement('button');
-btn.className = 'del-img';
-btn.textContent = '×';
-btn.onclick = function() {
-currentNote.images = currentNote.images.filter(function(h) { return h !== hash; });
-renderEditorImages();
-};
-wrap.appendChild(img);
-wrap.appendChild(btn);
-box.appendChild(wrap);
-});
-})(currentNote.images[i]);
-}
-}
-async function saveAndCloseEditor() {
-var title = document.getElementById('noteTitle').value.trim();
-var body = document.getElementById('noteBody').value.trim();
-document.getElementById('editorModal').classList.remove('open');
-if (!title && !body && currentNote.images.length === 0) return;
-currentNote.title = title;
-currentNote.body = body;
-currentNote.updatedAt = Date.now();
-await saveLocalNote(currentNote);
-await renderNotes(document.getElementById('searchInput').value);
-scheduleSync();
-}
-document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
-document.getElementById('closeEditorBtn').onclick = saveAndCloseEditor;
-document.getElementById('deleteNoteBtn').onclick = async function() {
-if (!currentNote) return;
-currentNote.deleted = true;
-currentNote.updatedAt = Date.now();
-await saveLocalNote(currentNote);
-document.getElementById('editorModal').classList.remove('open');
-await renderNotes();
-scheduleSync();
-};
-document.getElementById('imageInput').onchange = async function(e) {
-var file = e.target.files[0];
-if (!file) return;
-var compressed = await compressImageToWebP(file);
-await saveLocalImage({ hash: compressed.hash, dataUrl: compressed.dataUrl, base64: compressed.base64, synced: false });
-currentNote.images.push(compressed.hash);
-await renderEditorImages();
-e.target.value = '';
-};
-document.getElementById('searchInput').oninput = function(e) { renderNotes(e.target.value); };
-document.getElementById('syncBtn').onclick = syncWithGitHub;
-document.getElementById('settingsBtn').onclick = function() {
-var cfg = getGHConfig();
-document.getElementById('ghOwner').value = cfg.owner;
-document.getElementById('ghRepo').value = cfg.repo;
-document.getElementById('ghToken').value = cfg.token;
-document.getElementById('settingsModal').classList.add('open');
-};
-document.getElementById('closeSettingsBtn').onclick = function() {
-document.getElementById('settingsModal').classList.remove('open');
-};
-document.getElementById('saveSettingsBtn').onclick = function() {
-localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
-localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
-localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
-document.getElementById('settingsModal').classList.remove('open');
-syncWithGitHub();
-};
-initDB().then(async function() {
-await renderNotes();
-syncWithGitHub();
-});
-
-  </script>
+<script src="./app.js"></script>
 </body>
 </html>
+
