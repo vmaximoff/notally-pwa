@@ -41,11 +41,12 @@
   <div class="preview-imgs" id="editorImages"></div>
   <input type="text" id="noteTitle" class="editor-title" placeholder="Заголовок" />
   <div class="format-bar">
+    <button type="button" class="fmt-btn" id="btnText">¶ Текст</button>
     <button type="button" class="fmt-btn" id="btnSubh">H Подзаголовок</button>
     <button type="button" class="fmt-btn" id="btnBullet">• Список</button>
     <button type="button" class="fmt-btn" id="btnCheck">☑ Чек-лист</button>
   </div>
-  <textarea id="noteBody" class="editor-body" placeholder="Текст заметки..."></textarea>
+  <div id="noteBlocks" class="editor-blocks"></div>
   <input type="text" id="noteTags" class="tags-input" placeholder="Теги через пробел или запятую (например: работа, идеи)" />
   <div class="colors" id="colorPicker"></div>
 </div>
@@ -68,6 +69,11 @@
     </label>
     <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
   </div>
+</div>
+
+<div class="lightbox" id="lightboxModal">
+  <button type="button" class="lightbox-close" id="closeLightboxBtn">✕</button>
+  <img id="lightboxImg" src="" alt="Просмотр" />
 </div>
 
 <script src="./app.js"></script>
