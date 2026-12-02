@@ -100,6 +100,20 @@
 </div>
 
 <script src="./app.js"></script>
+
+<!-- Диалог подтверждения удаления -->
+<div class="confirm-backdrop" id="confirmModal">
+  <div class="confirm-dialog">
+    <h4 class="confirm-title">Удалить заметку?</h4>
+    <p class="confirm-text" id="confirmNoteName">Заметка будет удалена без возможности восстановления.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn-cancel" id="cancelDeleteBtn">Отмена</button>
+      <button type="button" class="btn-danger" id="confirmDeleteBtn">Удалить</button>
+    </div>
+  </div>
+</div>
+
+
 </body>
 </html>
 
