@@ -701,3 +701,55 @@ header {
 .btn-danger:active {
   background: #b3261e;
 }
+
+
+
+
+/* Тёмная тема */
+body.dark {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --border: #333333;
+  --accent: #8ab4f8;
+}
+
+body.dark .card-subh,
+body.dark .block-row[data-type="subh"] .block-text {
+  color: #ffffff;
+}
+
+body.dark .block-text:empty::before {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+body.dark .mini-tag {
+  background: rgba(255, 255, 255, 0.1);
+  color: #bdc1c6;
+}
+
+body.dark .fmt-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+body.dark .format-bar,
+body.dark .tags-input {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark .color-dot {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+body.dark .color-dot.active {
+  border-color: #ffffff;
+}
+
+body.dark .fab,
+body.dark .btn-primary,
+body.dark .tag-chip.active {
+  color: #121212;
+  font-weight: 600;
+}
