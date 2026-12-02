@@ -777,3 +777,42 @@ body.dark .settings-form input {
 body.dark .search-box::placeholder {
   color: #9aa0a6;
 }
+
+
+/* Выравнивание карточек в ровную сетку */
+.grid:not(.list-view) {
+  column-count: unset;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .grid:not(.list-view) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.grid:not(.list-view) .card {
+  margin-bottom: 0;
+  height: 245px;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid:not(.list-view) .card-thumb-wrap {
+  height: 105px;
+  flex-shrink: 0;
+}
+
+.grid:not(.list-view) .card-body {
+  flex: 1;
+  max-height: none;
+  overflow: hidden;
+}
+
+.grid:not(.list-view) .card-date {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
