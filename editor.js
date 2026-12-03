@@ -239,6 +239,118 @@ function setActiveBlockType(newType) {
   focusBlockText(replacement.querySelector('.block-text'), true);
 }
 
+async function navigateToLinkedNote(targetId) {
+  var all = await getAllNotes();
+  var target = all.find(function(n) { return n.id === targetId && !n.deleted; });
+  if (!target) {
+    alert('Связанная заметка не найдена или была удалена.');
+    return;
+  }
+  await saveAndCloseEditor();
+  await openEditor(target);
+}
+
+async function renderBacklinks(noteId) {
+  var box = document.getElementById('backlinksBox');
+  if (!box) return;
+  box.innerHTML = '';
+  box.classList.remove('has-links');
+
+  var all = await getAllNotes();
+  var incoming = all.filter(function(n) {
+    return !n.deleted && n.id !== noteId && (n.body || '').indexOf('[[' + noteId + '|') !== -1;
+  });
+
+  if (incoming.length === 0) return;
+
+  box.classList.add('has-links');
+  var titleEl = document.createElement('div');
+  titleEl.className = 'backlinks-title';
+  titleEl.textContent = 'Упоминается в (' + incoming.length + '):';
+  box.appendChild(titleEl);
+
+  var listEl = document.createElement('div');
+  listEl.className = 'backlinks-list';
+
+  incoming.forEach(function(srcNote) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'backlink-item';
+    btn.textContent = '↖ ' + (srcNote.title || 'Без заголовка');
+    btn.onclick = function() { navigateToLinkedNote(srcNote.id); };
+    listEl.appendChild(btn);
+  });
+
+  box.appendChild(listEl);
+}
+
+function insertLinkChipAtCursor(targetNote) {
+  var container = document.getElementById('noteBlocks');
+  var row = getCurrentBlockRow() || container.lastElementChild;
+  if (!row) {
+    row = createBlockRow('text', '', false);
+    container.appendChild(row);
+  }
+  var ed = row.querySelector('.block-text');
+  var title = targetNote.title || 'Без заголовка';
+  notesTitleMap[targetNote.id] = title;
+
+  var chip = document.createElement('span');
+  chip.className = 'note-link-chip';
+  chip.contentEditable = 'false';
+  chip.dataset.noteId = targetNote.id;
+  chip.dataset.fallbackTitle = title;
+  chip.textContent = '↗ ' + title;
+  chip.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    navigateToLinkedNote(targetNote.id);
+  };
+
+  ed.appendChild(document.createTextNode(' '));
+  ed.appendChild(chip);
+  ed.appendChild(document.createTextNode(' '));
+  focusBlockText(ed, true);
+}
+
+async function openLinkPicker() {
+  var all = await getAllNotes();
+  var candidates = all.filter(function(n) {
+    return !n.deleted && (!currentNote || n.id !== currentNote.id);
+  }).sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+
+  var list = document.getElementById('linkPickerList');
+  var search = document.getElementById('linkSearchInput');
+  search.value = '';
+
+  function drawList(q) {
+    list.innerHTML = '';
+    var filtered = candidates.filter(function(n) {
+      return ((n.title || '') + ' ' + (n.body || '')).toLowerCase().indexOf(q.toLowerCase()) !== -1;
+    });
+    if (filtered.length === 0) {
+      list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:8px;">Нет подходящих заметок</div>';
+      return;
+    }
+    filtered.forEach(function(item) {
+      var row = document.createElement('div');
+      row.className = 'link-picker-row';
+      row.textContent = item.title || 'Без заголовка';
+      row.onclick = function() {
+        document.getElementById('linkPickerModal').classList.remove('open');
+        insertLinkChipAtCursor(item);
+      };
+      list.appendChild(row);
+    });
+  }
+
+  search.oninput = function(e) { drawList(e.target.value); };
+  drawList('');
+  document.getElementById('linkPickerModal').classList.add('open');
+}
+
+
+
 async function openEditor(note) {
   currentNote = note ? {
     id: note.id, title: note.title || '', body: note.body || '',
@@ -256,6 +368,15 @@ async function openEditor(note) {
     edDate.textContent = note ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
   }
   document.getElementById('noteTags').value = currentNote.tags.join(' ');
+    var allNotes = await getAllNotes();
+  notesTitleMap = {};
+  allNotes.forEach(function(n) {
+    if (!n.deleted) notesTitleMap[n.id] = n.title || 'Без заголовка';
+  });
+
+  renderEditorBlocks(currentNote.body);
+  await renderBacklinks(currentNote.id);
+
   renderEditorBlocks(currentNote.body);
   renderColorPicker();
   await renderEditorImages();
