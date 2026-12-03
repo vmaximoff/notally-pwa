@@ -8,20 +8,24 @@ function closeDrawer() {
   document.getElementById('drawerBackdrop').classList.remove('open');
 }
 
+var ICON_LIST_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"/><line x1="9" y1="6" x2="20" y2="6"/><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><line x1="9" y1="12" x2="20" y2="12"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/><line x1="9" y1="18" x2="20" y2="18"/></svg>';
+var ICON_GRID_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>';
+
 function applyViewMode() {
   var grid = document.getElementById('notesGrid');
   var btn = document.getElementById('viewToggleBtn');
   if (!grid || !btn) return;
   if (viewMode === 'list') {
     grid.classList.add('list-view');
-    btn.textContent = '⊞';
+    btn.innerHTML = ICON_GRID_SVG;
     btn.title = 'Вид: Карточки';
   } else {
     grid.classList.remove('list-view');
-    btn.textContent = '☰';
+    btn.innerHTML = ICON_LIST_SVG;
     btn.title = 'Вид: Список';
   }
 }
+
 
 function applyTheme() {
   var icon = document.getElementById('themeIcon');
