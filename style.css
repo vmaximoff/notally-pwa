@@ -586,10 +586,15 @@ header {
 }
 
 .drawer-icon {
-  font-size: 18px;
   width: 24px;
-  text-align: center;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  flex-shrink: 0;
 }
+
 
 /* Режим отображения: Простой список */
 .grid.list-view {
