@@ -1013,23 +1013,50 @@ body.dark .backlink-item {
 }
 
 .link-picker-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 6px;
   max-height: 45vh;
+  padding-right: 4px;
 }
 
 .link-picker-row {
-  padding: 10px 12px;
+  padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
   color: var(--text);
   background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
+
+.link-picker-row:hover,
+.link-picker-row:active {
+  border-color: var(--accent);
+}
+
+.link-picker-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link-picker-sub {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 
 
 /* Крестик удаления внутри чипа ссылки */
