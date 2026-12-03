@@ -45,23 +45,30 @@ function scheduleSync() {
 }
 
 // --- Драйвер GitHub API ---
+
 function ghRequest(path, method, body) {
   var cfg = getSyncConfig();
-  var url = 'https://github.com' + cfg.ghOwner + '/' + cfg.ghRepo + '/contents/' + path;
+  var cleanOwner = cfg.ghOwner.replace(/[^a-zA-Z0-9-]/g, '');
+  var cleanRepo = cfg.ghRepo.replace(/[^a-zA-Z0-9._-]/g, '');
+  var cleanToken = cfg.ghToken.replace(/[^\x21-\x7E]/g, '');
+
+  var url = 'https://github.com' + cleanOwner + '/' + cleanRepo + '/contents/' + path;
   var headers = {
-    'Authorization': 'Bearer ' + cfg.ghToken,
-    'Accept': 'application/vnd.github+json',
-    'X-GitHub-Api-Version': '2022-11-28'
+    'Authorization': 'Bearer ' + cleanToken,
+    'Accept': 'application/vnd.github+json'
   };
   if (body) headers['Content-Type'] = 'application/json';
   return fetch(url, {
-    method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : null, cache: 'no-store'
+    method: method || 'GET',
+    headers: headers,
+    body: body ? JSON.stringify(body) : null
   }).then(function(res) {
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('GitHub ' + res.status);
     return res.json();
   });
 }
+
 
 var ghDriver = {
   isConfigured: function(cfg) { return !!(cfg.ghOwner && cfg.ghRepo && cfg.ghToken); },
