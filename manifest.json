@@ -1,15 +1,15 @@
 {
-  "name": "Notally PWA",
-  "short_name": "Notally",
+  "name": "Jotally",
+  "short_name": "Jotally",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#69a5d9",
+  "theme_color": "#69a5d9",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%231a73e8'/%3E%3Cpath d='M140 160h232v36H140zm0 80h232v36H140zm0 80h150v36H140z' fill='%23fff'/%3E%3C/svg%3E",
-      "sizes": "512x512",
+      "src": "./icon.svg",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
