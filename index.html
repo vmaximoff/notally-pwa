@@ -133,7 +133,10 @@
   </div>
   <div id="noteBlocks" class="editor-blocks"></div>
   <input type="text" id="noteTags" class="tags-input" placeholder="Теги через пробел или запятую (например: работа, идеи)" />
+  
+  <div class="backlinks-box" id="backlinksBox"></div>
   <div class="colors" id="colorPicker"></div>
+  
 </div>
 
 <!-- Настройки облачной синхронизации -->
@@ -210,6 +213,20 @@
   </div>
 </div>
 
+<!-- Окно выбора заметки для вставки ссылки -->
+<div class="confirm-backdrop" id="linkPickerModal">
+  <div class="confirm-dialog" style="max-width:400px; max-height:70vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h4 class="confirm-title" style="margin:0;">Связать с заметкой</h4>
+      <button type="button" class="icon-btn" id="closeLinkPickerBtn" style="width:32px; height:32px;">✕</button>
+    </div>
+    <input type="search" id="linkSearchInput" class="search-box" placeholder="Найти заметку..." style="margin-bottom:10px; padding:8px 14px;" />
+    <div id="linkPickerList" class="link-picker-list"></div>
+  </div>
+</div>
+
+
+  
 <script src="./db.js"></script>
 <script src="./utils.js"></script>
 <script src="./sync.js"></script>
