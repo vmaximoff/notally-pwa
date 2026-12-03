@@ -1031,6 +1031,33 @@ body.dark .backlink-item {
   background: var(--bg);
 }
 
+
+/* Крестик удаления внутри чипа ссылки */
+.note-link-chip {
+  padding-right: 4px;
+}
+
+.chip-del-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: rgba(26, 115, 232, 0.18);
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip-del-btn:hover {
+  background: #d93025;
+  color: #fff;
+}
+
+
 .link-picker-row:hover {
   border-color: var(--accent);
 }
