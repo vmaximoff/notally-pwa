@@ -144,18 +144,23 @@ async function renderNotes(filter) {
         });
       }
 
+     
+      
+      var contentWrap = document.createElement('div');
+      contentWrap.className = 'card-content';
+
       if (note.title) {
         var t = document.createElement('div');
         t.className = 'card-title';
         t.textContent = note.title;
-        card.appendChild(t);
+        contentWrap.appendChild(t);
       }
 
       if (note.body) {
         var b = document.createElement('div');
         b.className = 'card-body';
         buildFormattedBody(note, b);
-        card.appendChild(b);
+        contentWrap.appendChild(b);
       }
 
       if (note.tags && note.tags.length > 0) {
@@ -167,17 +172,21 @@ async function renderNotes(filter) {
           chip.textContent = tg;
           tBox.appendChild(chip);
         });
-        card.appendChild(tBox);
+        contentWrap.appendChild(tBox);
       }
 
       if (note.updatedAt) {
         var dEl = document.createElement('div');
         dEl.className = 'card-date';
         dEl.textContent = formatEditDate(note.updatedAt);
-        card.appendChild(dEl);
+        contentWrap.appendChild(dEl);
       }
 
+      card.appendChild(contentWrap);
       grid.appendChild(card);
+
+
+      
     })(visible[i]);
   }
 }
