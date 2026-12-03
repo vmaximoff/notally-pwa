@@ -10,6 +10,7 @@ const ASSETS = [
   './feed.js',
   './ui.js',
   './app.js',
+  './icon.svg',
   './manifest.json'
 ];
 
