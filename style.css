@@ -670,31 +670,48 @@ header {
 .grid.list-view .card {
   margin-bottom: 0;
   display: flex;
-  flex-direction: column;
-  position: relative;
-  overflow: hidden;
-  min-height: 96px;
-}
-
-.grid.list-view .card.has-thumb {
-  padding-left: 124px;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 6px;
+  gap: 12px;
+  min-height: 112px;
 }
 
 .grid.list-view .card-thumb-wrap {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  height: 100%;
-  width: auto;
+  position: relative;
+  width: 108px;
+  height: auto;
+  min-height: 108px;
   aspect-ratio: 1 / 1;
-  border-radius: 0;
+  flex-shrink: 0;
+  border-radius: 10px;
   margin-bottom: 0;
+}
+
+.grid.list-view .card-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px 6px 2px;
+}
+
+.grid.list-view .card:not(.has-thumb) .card-content {
+  padding-left: 8px;
 }
 
 .grid.list-view .card-body {
   max-height: 64px;
 }
+
+.grid.list-view .card-date {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+
+
+
 
 
 /* Диалог подтверждения удаления */
