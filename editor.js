@@ -220,18 +220,68 @@ function openLightbox(dataUrl) {
   document.getElementById('lightboxModal').classList.add('open');
 }
 
+
 async function renderEditorImages() {
   var box = document.getElementById('editorImages');
   box.innerHTML = '';
+
+  if (!currentNote.images || currentNote.images.length === 0) {
+    box.classList.remove('has-images');
+    return;
+  }
+
+  box.classList.add('has-images');
+
+  // Загружаем все прикреплённые фото по порядку
+  var loaded = [];
   for (var i = 0; i < currentNote.images.length; i++) {
-    (function(hash) {
-      getLocalImage(hash).then(function(imgData) {
-        if (!imgData) return;
+    var hash = currentNote.images[i];
+    var imgData = await getLocalImage(hash);
+    if (imgData) loaded.push({ hash: hash, dataUrl: imgData.dataUrl });
+  }
+
+  if (loaded.length === 0) {
+    box.classList.remove('has-images');
+    return;
+  }
+
+  // 1. Первое фото — широкая Hero-обложка
+  var first = loaded[0];
+  var heroWrap = document.createElement('div');
+  heroWrap.className = 'hero-img-wrap';
+
+  var heroImg = document.createElement('img');
+  heroImg.src = first.dataUrl;
+  heroImg.onclick = function() { openLightbox(first.dataUrl); };
+
+  var heroDel = document.createElement('button');
+  heroDel.type = 'button';
+  heroDel.className = 'del-img';
+  heroDel.textContent = '×';
+  heroDel.title = 'Удалить фото';
+  heroDel.onclick = function(e) {
+    e.stopPropagation();
+    currentNote.images = currentNote.images.filter(function(h) { return h !== first.hash; });
+    renderEditorImages();
+  };
+
+  heroWrap.appendChild(heroImg);
+  heroWrap.appendChild(heroDel);
+  box.appendChild(heroWrap);
+
+  // 2. Остальные фото (если их больше одного) — аккуратный ряд миниатюр снизу
+  if (loaded.length > 1) {
+    var subRow = document.createElement('div');
+    subRow.className = 'sub-imgs-row';
+
+    for (var j = 1; j < loaded.length; j++) {
+      (function(item) {
         var wrap = document.createElement('div');
         wrap.className = 'preview-item';
+
         var img = document.createElement('img');
-        img.src = imgData.dataUrl;
-        img.onclick = function() { openLightbox(imgData.dataUrl); };
+        img.src = item.dataUrl;
+        img.onclick = function() { openLightbox(item.dataUrl); };
 
         var btn = document.createElement('button');
         btn.type = 'button';
@@ -239,16 +289,21 @@ async function renderEditorImages() {
         btn.textContent = '×';
         btn.onclick = function(e) {
           e.stopPropagation();
-          currentNote.images = currentNote.images.filter(function(h) { return h !== hash; });
+          currentNote.images = currentNote.images.filter(function(h) { return h !== item.hash; });
           renderEditorImages();
         };
+
         wrap.appendChild(img);
         wrap.appendChild(btn);
-        box.appendChild(wrap);
-      });
-    })(currentNote.images[i]);
+        subRow.appendChild(wrap);
+      })(loaded[j]);
+    }
+    box.appendChild(subRow);
   }
 }
+
+
+
 
 async function saveAndCloseEditor() {
   var title = document.getElementById('noteTitle').value.trim();
