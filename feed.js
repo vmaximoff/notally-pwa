@@ -1,3 +1,8 @@
+function formatCardLineText(rawText) {
+  return (rawText || '').replace(/\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, '↗ $2');
+}
+
+
 function renderTagsBar(allNotes) {
   var bar = document.getElementById('tagsBar');
   if (!bar) return;
