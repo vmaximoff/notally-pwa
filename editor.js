@@ -349,24 +349,56 @@ async function openLinkPicker() {
 
   function drawList(q) {
     list.innerHTML = '';
+    var query = q.trim().toLowerCase();
     var filtered = candidates.filter(function(n) {
-      return ((n.title || '') + ' ' + (n.body || '')).toLowerCase().indexOf(q.toLowerCase()) !== -1;
+      var tagsStr = (n.tags || []).join(' ');
+      return ((n.title || '') + ' ' + (n.body || '') + ' ' + tagsStr).toLowerCase().indexOf(query) !== -1;
     });
+
     if (filtered.length === 0) {
       list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:8px;">Нет доступных заметок для связи</div>';
       return;
     }
-    filtered.forEach(function(item) {
+
+    var LIMIT = 25;
+    var slice = filtered.slice(0, LIMIT);
+
+    slice.forEach(function(item) {
       var row = document.createElement('div');
       row.className = 'link-picker-row';
-      row.textContent = item.title || 'Без заголовка';
+
+      var t = document.createElement('div');
+      t.className = 'link-picker-title';
+      t.textContent = item.title || 'Без заголовка';
+      row.appendChild(t);
+
+      var cleanBody = (item.body || '').replace(/^##\s+/gm, '').replace(/^\[[ xX]\]\s+/gm, '').replace(/^-\s+/gm, '').replace(/\n+/g, ' ').trim();
+      var subText = cleanBody || (item.tags || []).join(' ');
+      if (subText) {
+        var sub = document.createElement('div');
+        sub.className = 'link-picker-sub';
+        sub.textContent = subText;
+        row.appendChild(sub);
+      }
+
       row.onclick = function() {
         document.getElementById('linkPickerModal').classList.remove('open');
         insertLinkChipAtCursor(item);
       };
       list.appendChild(row);
     });
+
+    if (filtered.length > LIMIT) {
+      var hint = document.createElement('div');
+      hint.style.color = 'var(--muted)';
+      hint.style.fontSize = '12px';
+      hint.style.textAlign = 'center';
+      hint.style.padding = '6px 0';
+      hint.textContent = 'Показаны ' + LIMIT + ' из ' + filtered.length + '. Уточните запрос в поиске';
+      list.appendChild(hint);
+    }
   }
+
 
   search.oninput = function(e) { drawList(e.target.value); };
   drawList('');
