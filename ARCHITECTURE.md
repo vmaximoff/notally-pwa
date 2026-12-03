@@ -1,6 +1,6 @@
-# Notally PWA Project Architecture
+# Jotally Project Architecture
 
-**Notally PWA** is a lightweight, cross-platform note-taking web application (iOS, iPadOS, Android, Desktop) built on a **Local-First** architecture with serverless background synchronization via a private GitHub repository.
+**Jotally** is a lightweight, cross-platform note-taking web application (iOS, iPadOS, Android, Desktop) built on a **Local-First** architecture with serverless background synchronization via a private GitHub repository.
 
 ---
 
@@ -81,9 +81,9 @@ notally-pwa/
 * `images/img_*.webp` — Binary compressed WebP image files.
 
 
-# Архитектура проекта Notally PWA
+# Архитектура проекта Jotally
 
-**Notally PWA** — лёгкое кроссплатформенное веб-приложение для заметок (iOS, iPadOS, Android, Desktop), работающее по принципу **Local-First** с фоновой бессерверной синхронизацией через приватный репозиторий GitHub.
+**Jotally** — лёгкое кроссплатформенное веб-приложение для заметок (iOS, iPadOS, Android, Desktop), работающее по принципу **Local-First** с фоновой бессерверной синхронизацией через приватный репозиторий GitHub.
 
 ---
 
