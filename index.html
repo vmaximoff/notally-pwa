@@ -7,6 +7,40 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Jotally</title>
   <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" id="appleTouchIcon" href="./icon.svg" />
+  <script>
+    (function() {
+      var c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#69a5d9';
+      ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#f2f5f8';
+      ctx.lineWidth = 18;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(188, 124); ctx.lineTo(290, 124); ctx.lineTo(342, 176);
+      ctx.lineTo(342, 372); ctx.quadraticCurveTo(342, 388, 326, 388);
+      ctx.lineTo(188, 388); ctx.quadraticCurveTo(172, 388, 172, 372);
+      ctx.lineTo(172, 140); ctx.quadraticCurveTo(172, 124, 188, 124);
+      ctx.stroke();
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.moveTo(290, 124); ctx.lineTo(290, 176); ctx.lineTo(342, 176);
+      ctx.stroke();
+      ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.moveTo(212, 232); ctx.lineTo(298, 232); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(212, 278); ctx.lineTo(274, 278); ctx.stroke();
+      ctx.strokeStyle = '#e85d12';
+      ctx.lineWidth = 16;
+      ctx.beginPath(); ctx.moveTo(304, 254); ctx.lineTo(304, 306); ctx.stroke();
+      var pngUrl = c.toDataURL('image/png');
+      document.getElementById('appleTouchIcon').href = pngUrl;
+    })();
+  </script>
+
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
