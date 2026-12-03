@@ -832,3 +832,28 @@ body.dark .search-box::placeholder {
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
 }
+
+
+
+/* Индикатор статистики внизу бокового меню */
+.drawer-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-row strong {
+  color: var(--text);
+  font-weight: 600;
+}
