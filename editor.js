@@ -19,6 +19,44 @@ function focusBlockText(editable, toEnd) {
   sel.addRange(range);
 }
 
+
+
+var notesTitleMap = {};
+
+function renderTextWithLinks(container, rawText) {
+  container.innerHTML = '';
+  var regex = /\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g;
+  var lastIndex = 0;
+  var match;
+
+  while ((match = regex.exec(rawText)) !== null) {
+    if (match.index > lastIndex) {
+      container.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
+    }
+    var targetId = match[1];
+    var fallbackTitle = match[2];
+    var actualTitle = notesTitleMap[targetId] || fallbackTitle;
+
+    var chip = document.createElement('span');
+    chip.className = 'note-link-chip';
+    chip.contentEditable = 'false';
+    chip.dataset.noteId = targetId;
+    chip.dataset.fallbackTitle = actualTitle;
+    chip.textContent = '↗ ' + actualTitle;
+    chip.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateToLinkedNote(targetId);
+    };
+    container.appendChild(chip);
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < rawText.length) {
+    container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
+  }
+}
+
 function createBlockRow(type, text, done) {
   var row = document.createElement('div');
   row.className = 'block-row' + (done ? ' done' : '');
@@ -43,7 +81,7 @@ function createBlockRow(type, text, done) {
 
   var editable = document.createElement('div');
   editable.className = 'block-text';
-  editable.textContent = text || '';
+  renderTextWithLinks(editable, text || '');
 
   if (type === 'subh') editable.dataset.placeholder = 'Подзаголовок';
   else if (type === 'check') editable.dataset.placeholder = 'Пункт списка';
@@ -53,6 +91,10 @@ function createBlockRow(type, text, done) {
   row.appendChild(editable);
   return row;
 }
+
+
+
+
 
 function renderEditorBlocks(bodyText) {
   var container = document.getElementById('noteBlocks');
