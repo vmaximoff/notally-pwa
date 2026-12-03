@@ -1,4 +1,4 @@
-# Notally PWA
+# Jotally (ex Notally PWA)
 
 [English](#english) | [Русский](#русский)
 
@@ -7,12 +7,12 @@
 <a name="english"></a>
 ## English
 
-**Notally PWA** is a lightweight, minimalist, cross-platform note-taking Progressive Web App inspired by [Notally](https://github.com). Built with zero external dependencies using vanilla HTML, CSS, and JavaScript.
+**Jotally** is a lightweight, minimalist, cross-platform note-taking Progressive Web App inspired by [Notally](https://github.com). Built with zero external dependencies using vanilla HTML, CSS, and JavaScript.
 
 It follows a **Local-First** architecture: all notes and images are stored locally in `IndexedDB` for instant offline access on iOS, iPadOS, Android, and Desktop, with optional serverless two-way synchronization via a private GitHub repository.
 
 ### Live App
-👉 **[Open Notally PWA](https://github.io)**
+👉 **[Open Jotally](https://github.io)**
 
 ### Key Features
 * **100% Offline Support:** Works seamlessly without an internet connection via Service Worker and `IndexedDB` (with persistent storage protection for iOS Safari).
@@ -40,12 +40,12 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for technical details and module struct
 <a name="русский"></a>
 ## Русский
 
-**Notally PWA** — лёгкое минималистичное кроссплатформенное веб-приложение для заметок, вдохновлённое [Notally](https://github.com). Написано на чистом HTML, CSS и JavaScript без сторонних библиотек и фреймворков.
+**Jotally** — лёгкое минималистичное кроссплатформенное веб-приложение для заметок, вдохновлённое [Notally](https://github.com). Написано на чистом HTML, CSS и JavaScript без сторонних библиотек и фреймворков.
 
 Приложение работает по принципу **Local-First**: все заметки и фотографии хранятся локально в `IndexedDB` и мгновенно открываются без интернета на iOS, iPadOS, Android и ПК, а для обмена данными между устройствами используется бессерверная двусторонняя синхронизация через приватный репозиторий GitHub.
 
 ### Ссылка на приложение
-👉 **[Открыть Notally PWA](https://github.io)**
+👉 **[Открыть Jotally](https://github.io)**
 
 ### Основные возможности
 * **Полная автономность (Офлайн):** Мгновенный запуск и работа без сети благодаря Service Worker и `IndexedDB` (с запросом постоянного хранилища для защиты данных в iOS Safari).
