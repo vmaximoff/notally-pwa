@@ -1,5 +1,6 @@
 # Jotally (ex Notally PWA)
-
+### Open. Jot. Done. 
+### Everything jotted, nothing lost!
 [English](#english) | [Русский](#русский)
 
 ---
