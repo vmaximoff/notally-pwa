@@ -182,6 +182,24 @@ function renderEditorBlocks(bodyText) {
   };
 }
 
+
+
+function serializeEditableNode(editable) {
+  var out = '';
+  editable.childNodes.forEach(function(node) {
+    if (node.nodeType === 3) {
+      out += node.nodeValue;
+    } else if (node.classList && node.classList.contains('note-link-chip')) {
+      var nid = node.dataset.noteId;
+      var title = notesTitleMap[nid] || node.dataset.fallbackTitle || 'Заметка';
+      out += '[[' + nid + '|' + title + ']]';
+    } else {
+      out += node.textContent;
+    }
+  });
+  return out.replace(/\n/g, ' ');
+}
+
 function serializeEditorBlocks() {
   var rows = document.querySelectorAll('#noteBlocks .block-row');
   if (rows.length === 0) {
@@ -191,7 +209,7 @@ function serializeEditorBlocks() {
   rows.forEach(function(row) {
     var type = row.dataset.type || 'text';
     var ed = row.querySelector('.block-text');
-    var text = (ed ? ed.textContent : row.textContent).replace(/\n/g, ' ');
+    var text = ed ? serializeEditableNode(ed) : row.textContent.replace(/\n/g, ' ');
     if (type === 'subh') lines.push('## ' + text);
     else if (type === 'check') {
       var cb = row.querySelector('input[type="checkbox"]');
@@ -201,6 +219,9 @@ function serializeEditorBlocks() {
   });
   return lines.join('\n').trim();
 }
+
+
+
 
 function setActiveBlockType(newType) {
   var container = document.getElementById('noteBlocks');
