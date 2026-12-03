@@ -37,6 +37,7 @@ function renderTagsBar(allNotes) {
   });
 }
 
+
 function buildFormattedBody(note, container) {
   var allLines = (note.body || '').split('\n');
   var nonEmpty = [];
@@ -54,7 +55,7 @@ function buildFormattedBody(note, container) {
     if (line.indexOf('## ') === 0) {
       var h = document.createElement('div');
       h.className = 'card-subh';
-      h.textContent = line.slice(3);
+      h.textContent = formatCardLineText(line.slice(3));
       container.appendChild(h);
     } else if (line.indexOf('[ ] ') === 0 || line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) {
       var isDone = line.charAt(1).toLowerCase() === 'x';
@@ -75,18 +76,18 @@ function buildFormattedBody(note, container) {
         scheduleSync();
       };
       var span = document.createElement('span');
-      span.textContent = line.slice(4);
+      span.textContent = formatCardLineText(line.slice(4));
       row.appendChild(cb);
       row.appendChild(span);
       container.appendChild(row);
     } else if (line.indexOf('- ') === 0) {
       var brow = document.createElement('div');
       brow.className = 'card-li';
-      brow.textContent = '• ' + line.slice(2);
+      brow.textContent = '• ' + formatCardLineText(line.slice(2));
       container.appendChild(brow);
     } else {
       var p = document.createElement('div');
-      p.textContent = line;
+      p.textContent = formatCardLineText(line);
       container.appendChild(p);
     }
   });
@@ -100,6 +101,10 @@ function buildFormattedBody(note, container) {
     container.appendChild(more);
   }
 }
+
+
+
+
 
 async function renderNotes(filter) {
   filter = (filter !== undefined) ? filter : document.getElementById('searchInput').value;
