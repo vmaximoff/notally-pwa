@@ -1,7 +1,20 @@
 function openDrawer() {
   document.getElementById('sideDrawer').classList.add('open');
   document.getElementById('drawerBackdrop').classList.add('open');
+  if (typeof getStorageStats === 'function') {
+    getStorageStats().then(function(stats) {
+      var elN = document.getElementById('statNotes');
+      var elI = document.getElementById('statImages');
+      var elS = document.getElementById('statSize');
+      if (elN) elN.textContent = stats.notesCount;
+      if (elI) elI.textContent = stats.imagesCount;
+      if (elS) elS.textContent = stats.sizeFormatted;
+    });
+  }
 }
+
+
+
 
 function closeDrawer() {
   document.getElementById('sideDrawer').classList.remove('open');
