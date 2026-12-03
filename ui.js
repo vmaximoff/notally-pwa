@@ -69,6 +69,15 @@ function bindUIEvents() {
   document.getElementById('btnBullet').onclick = function() { setActiveBlockType('bullet'); };
   document.getElementById('btnCheck').onclick = function() { setActiveBlockType('check'); };
 
+  document.getElementById('btnLink').onclick = function() { openLinkPicker(); };
+  document.getElementById('closeLinkPickerBtn').onclick = function() {
+    document.getElementById('linkPickerModal').classList.remove('open');
+  };
+  document.getElementById('linkPickerModal').onclick = function(e) {
+    if (e.target.id === 'linkPickerModal') document.getElementById('linkPickerModal').classList.remove('open');
+  };
+
+  
   document.getElementById('closeLightboxBtn').onclick = function() {
     document.getElementById('lightboxModal').classList.remove('open');
   };
