@@ -672,25 +672,30 @@ header {
   display: flex;
   flex-direction: column;
   position: relative;
+  overflow: hidden;
+  min-height: 96px;
 }
 
 .grid.list-view .card.has-thumb {
-  padding-right: 92px;
-  min-height: 88px;
+  padding-left: 124px;
 }
 
 .grid.list-view .card-thumb-wrap {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 68px;
-  height: 68px;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 0;
   margin-bottom: 0;
 }
 
 .grid.list-view .card-body {
-  max-height: 64px; /* В списке показываем компактнее (до 3 строк) */
+  max-height: 64px;
 }
+
 
 /* Диалог подтверждения удаления */
 .confirm-backdrop {
