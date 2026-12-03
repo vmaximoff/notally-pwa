@@ -83,3 +83,37 @@ function compressImageToWebP(file) {
     reader.readAsDataURL(file);
   });
 }
+
+
+
+async function getStorageStats() {
+  var allNotes = await getAllNotes();
+  var activeNotes = allNotes.filter(function(n) { return !n.deleted; });
+  var notesBytes = new Blob([JSON.stringify(activeNotes)]).size;
+
+  var uniqueHashes = {};
+  activeNotes.forEach(function(n) {
+    (n.images || []).forEach(function(h) { uniqueHashes[h] = true; });
+  });
+
+  var imageKeys = Object.keys(uniqueHashes);
+  var imagesBytes = 0;
+
+  for (var i = 0; i < imageKeys.length; i++) {
+    var imgObj = await getLocalImage(imageKeys[i]);
+    if (imgObj && imgObj.base64) {
+      imagesBytes += Math.round((imgObj.base64.length * 3) / 4);
+    }
+  }
+
+  var totalBytes = notesBytes + imagesBytes;
+  var sizeStr = totalBytes < 1048576
+    ? Math.max(1, Math.round(totalBytes / 1024)) + ' КБ'
+    : (totalBytes / 1048576).toFixed(1) + ' МБ';
+
+  return {
+    notesCount: activeNotes.length,
+    imagesCount: imageKeys.length,
+    sizeFormatted: sizeStr
+  };
+}
