@@ -225,10 +225,11 @@ async function syncWithCloud() {
 
     if (typeof renderNotes === 'function') await renderNotes();
     setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
-  } catch (err) {
+    } catch (err) {
     console.error(err);
-    setStatus('Ошибка ' + label + ' (данные локально)');
+    setStatus('Ошибка ' + label + ': ' + (err.message || err));
   }
+
 }
 
 // Совместимость со старым именем вызова
