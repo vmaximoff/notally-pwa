@@ -23,6 +23,37 @@ function focusBlockText(editable, toEnd) {
 
 var notesTitleMap = {};
 
+
+function buildLinkChipElement(targetId, titleText) {
+  var chip = document.createElement('span');
+  chip.className = 'note-link-chip';
+  chip.contentEditable = 'false';
+  chip.dataset.noteId = targetId;
+  chip.dataset.fallbackTitle = titleText;
+
+  var label = document.createElement('span');
+  label.textContent = '↗ ' + titleText;
+  label.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    navigateToLinkedNote(targetId);
+  };
+
+  var del = document.createElement('span');
+  del.className = 'chip-del-btn';
+  del.textContent = '×';
+  del.title = 'Удалить ссылку';
+  del.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    chip.remove();
+  };
+
+  chip.appendChild(label);
+  chip.appendChild(del);
+  return chip;
+}
+
 function renderTextWithLinks(container, rawText) {
   container.innerHTML = '';
   var regex = /\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g;
@@ -37,18 +68,7 @@ function renderTextWithLinks(container, rawText) {
     var fallbackTitle = match[2];
     var actualTitle = notesTitleMap[targetId] || fallbackTitle;
 
-    var chip = document.createElement('span');
-    chip.className = 'note-link-chip';
-    chip.contentEditable = 'false';
-    chip.dataset.noteId = targetId;
-    chip.dataset.fallbackTitle = actualTitle;
-    chip.textContent = '↗ ' + actualTitle;
-    chip.onclick = function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      navigateToLinkedNote(targetId);
-    };
-    container.appendChild(chip);
+    container.appendChild(buildLinkChipElement(targetId, actualTitle));
     lastIndex = regex.lastIndex;
   }
 
@@ -56,6 +76,10 @@ function renderTextWithLinks(container, rawText) {
     container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
   }
 }
+
+
+
+
 
 function createBlockRow(type, text, done) {
   var row = document.createElement('div');
@@ -284,6 +308,7 @@ async function renderBacklinks(noteId) {
   box.appendChild(listEl);
 }
 
+
 function insertLinkChipAtCursor(targetNote) {
   var container = document.getElementById('noteBlocks');
   var row = getCurrentBlockRow() || container.lastElementChild;
@@ -295,17 +320,7 @@ function insertLinkChipAtCursor(targetNote) {
   var title = targetNote.title || 'Без заголовка';
   notesTitleMap[targetNote.id] = title;
 
-  var chip = document.createElement('span');
-  chip.className = 'note-link-chip';
-  chip.contentEditable = 'false';
-  chip.dataset.noteId = targetNote.id;
-  chip.dataset.fallbackTitle = title;
-  chip.textContent = '↗ ' + title;
-  chip.onclick = function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    navigateToLinkedNote(targetNote.id);
-  };
+  var chip = buildLinkChipElement(targetNote.id, title);
 
   ed.appendChild(document.createTextNode(' '));
   ed.appendChild(chip);
@@ -313,10 +328,19 @@ function insertLinkChipAtCursor(targetNote) {
   focusBlockText(ed, true);
 }
 
+
+
+
 async function openLinkPicker() {
+  var existingChips = document.querySelectorAll('#noteBlocks .note-link-chip');
+  var alreadyLinkedIds = {};
+  existingChips.forEach(function(ch) {
+    if (ch.dataset.noteId) alreadyLinkedIds[ch.dataset.noteId] = true;
+  });
+
   var all = await getAllNotes();
   var candidates = all.filter(function(n) {
-    return !n.deleted && (!currentNote || n.id !== currentNote.id);
+    return !n.deleted && (!currentNote || n.id !== currentNote.id) && !alreadyLinkedIds[n.id];
   }).sort(function(a, b) { return b.updatedAt - a.updatedAt; });
 
   var list = document.getElementById('linkPickerList');
@@ -329,7 +353,7 @@ async function openLinkPicker() {
       return ((n.title || '') + ' ' + (n.body || '')).toLowerCase().indexOf(q.toLowerCase()) !== -1;
     });
     if (filtered.length === 0) {
-      list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:8px;">Нет подходящих заметок</div>';
+      list.innerHTML = '<div style="color:var(--muted); font-size:13px; padding:8px;">Нет доступных заметок для связи</div>';
       return;
     }
     filtered.forEach(function(item) {
@@ -348,6 +372,7 @@ async function openLinkPicker() {
   drawList('');
   document.getElementById('linkPickerModal').classList.add('open');
 }
+
 
 
 
