@@ -52,7 +52,9 @@ function ghRequest(path, method, body) {
   var cleanRepo = cfg.ghRepo.replace(/[^a-zA-Z0-9._-]/g, '');
   var cleanToken = cfg.ghToken.replace(/[^\x21-\x7E]/g, '');
 
-  var url = 'https://github.com' + cleanOwner + '/' + cleanRepo + '/contents/' + path;
+   var host = 'https://' + '://github.com';
+  var url = host + '/repos/' + cleanOwner + '/' + cleanRepo + '/contents/' + path;
+
   var headers = {
     'Authorization': 'Bearer ' + cleanToken,
     'Accept': 'application/vnd.github+json'
