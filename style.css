@@ -1470,3 +1470,24 @@ body.dark #editorModal.eink-pastel .icon-btn {
   display: none !important;
 }
 
+
+
+/* Блок входящих связей в одну строку */
+.backlinks-box.has-links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.backlinks-title {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.backlinks-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
