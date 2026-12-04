@@ -560,6 +560,14 @@ header {
 } 
  
 
+/* Возвращаем светлые иконки для тёмной шапки модального окна на цветных карточках */
+body.dark #editorModal.eink-pastel .modal-header .icon-btn {
+  color: #e8eaed;
+  background: #252526;
+  border-color: #3c4043;
+}
+
+
 .tags-input {
   width: 100%;
   flex-shrink: 0;
