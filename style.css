@@ -1286,3 +1286,16 @@ body.dark .readonly-tags-box:not(:empty) {
   color: var(--accent);
 }
 
+
+/* Внешние веб-ссылки в режиме чтения */
+.external-url {
+  color: var(--accent);
+  text-decoration: underline;
+  word-break: break-all;
+  cursor: pointer;
+}
+
+.external-url:hover {
+  opacity: 0.8;
+}
+
