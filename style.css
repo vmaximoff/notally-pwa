@@ -1328,6 +1328,38 @@ body.dark header {
   border-bottom: 1px solid #2c2e33;
 }
 
+
+/* Фиксированная нижняя панель статуса */
+.status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  background: #eceef1;
+  border-top: 1px solid #dcdfe4;
+  padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+body.dark .status-bar {
+  background: #1a1b1e;
+  border-top: 1px solid #2c2e33;
+}
+
+/* Приподнимаем кнопку создания заметки над нижней панелью */
+.fab {
+  bottom: calc(48px + env(safe-area-inset-bottom));
+}
+
+body {
+  padding-bottom: 108px;
+}
+
 .tags-bar {
   padding-top: 10px;
 }
