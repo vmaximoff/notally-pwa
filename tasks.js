@@ -68,9 +68,11 @@ async function renderTasksScreen() {
   openTasks.sort(function(a, b) { return b.updatedAt - a.updatedAt; });
 
   var countEl = document.getElementById('countText');
-  if (countEl && currentScreen === 'tasks') {
-    countEl.textContent = openTasks.length + ' задач';
+    if (countEl && currentScreen === 'tasks') {
+    countEl.textContent = 'Задач: ' + openTasks.length;
   }
+
+  
 
   if (openTasks.length === 0) {
     container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:36px 16px; font-size:15px;">Нет открытых задач</div>';
