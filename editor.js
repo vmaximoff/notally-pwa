@@ -489,6 +489,8 @@ async function openEditor(note) {
 
   var modal = document.getElementById('editorModal');
   modal.style.backgroundColor = resolveCardColor(currentNote.color);
+  modal.classList.toggle('eink-pastel', isPastelDarkCard(currentNote.color));
+
   document.getElementById('noteTitle').value = currentNote.title;
 
   var edDate = document.getElementById('editorDate');
