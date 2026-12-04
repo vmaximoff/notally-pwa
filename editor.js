@@ -542,7 +542,9 @@ function renderColorPicker() {
     dot.style.backgroundColor = resolveCardColor(c);
     dot.onclick = function() {
       currentNote.color = c;
-      document.getElementById('editorModal').style.backgroundColor = resolveCardColor(c);
+    document.getElementById('editorModal').style.backgroundColor = resolveCardColor(c);
+     document.getElementById('editorModal').classList.toggle('eink-pastel', isPastelDarkCard(c));
+
       renderColorPicker();
     };
     container.appendChild(dot);
