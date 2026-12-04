@@ -106,10 +106,22 @@ function bindUIEvents() {
     }
   };
 
-document.getElementById('colorPaletteBtn').onclick = function() {
-  var picker = document.getElementById('colorPicker');
-  if (picker) picker.classList.toggle('open');
-};
+
+
+
+
+    document.getElementById('colorPaletteBtn').onclick = function(e) {
+    e.stopPropagation();
+    var picker = document.getElementById('colorPicker');
+    if (picker) picker.classList.toggle('open');
+  };
+
+  document.getElementById('editorModal').onclick = function(e) {
+    var picker = document.getElementById('colorPicker');
+    if (picker && picker.classList.contains('open') && !picker.contains(e.target) && e.target.id !== 'colorPaletteBtn') {
+      picker.classList.remove('open');
+    }
+  };
 
   
   document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
