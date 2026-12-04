@@ -1145,3 +1145,99 @@ body.dark .outlinks-box:not(:empty) {
 .link-picker-row:hover {
   border-color: var(--accent);
 }
+
+
+
+/* Единый экран задач */
+.drawer-item.active {
+  background: rgba(26, 115, 232, 0.12);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.tasks-nav-badge {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(26, 115, 232, 0.14);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.tasks-nav-badge:empty {
+  display: none;
+}
+
+.tasks-view {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 4px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.task-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  padding: 4px 4px 2px;
+}
+
+.task-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: opacity 0.25s ease;
+}
+
+.task-item input[type="checkbox"] {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-item-body {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-item-text {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.task-item.done .task-item-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.task-item-source {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
