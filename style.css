@@ -679,14 +679,15 @@ header {
 
 .grid.list-view .card-thumb-wrap {
   position: relative;
-  width: 108px;
+  width: 144px;
   height: auto;
   min-height: 108px;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
   flex-shrink: 0;
   border-radius: 10px;
   margin-bottom: 0;
 }
+
 
 .grid.list-view .card-content {
   flex: 1;
