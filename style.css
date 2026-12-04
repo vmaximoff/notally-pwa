@@ -920,10 +920,6 @@ body.dark .search-box::placeholder {
   padding-top: 6px;
 }
 
-.grid:not(.list-view) .card-date {
-  margin-top: auto;
-  padding-top: 6px;
-}
 
 /* Ограничение ширины сетки карточек на широких экранах */
 .grid:not(.list-view) {
