@@ -1,0 +1,297 @@
+/* Сетка карточек (плитка по умолчанию) */
+.grid {
+  padding: 4px 16px;
+}
+
+.grid:not(.list-view) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .grid:not(.list-view) {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+}
+
+.card {
+  break-inside: avoid;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.grid:not(.list-view) .card {
+  margin-bottom: 0;
+  height: 245px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.grid:not(.list-view) .card-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card-thumb-wrap {
+  position: relative;
+  width: 100%;
+  height: 130px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.grid:not(.list-view) .card-thumb-wrap {
+  height: 105px;
+  flex-shrink: 0;
+}
+
+.card-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.img-badge {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.card-body {
+  font-size: 14px;
+  color: var(--text);
+  word-break: break-word;
+  max-height: 112px;
+  overflow: hidden;
+  position: relative;
+}
+
+.grid:not(.list-view) .card-body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
+.card-subh {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 6px 0 3px;
+  color: #000;
+}
+
+.card-li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 3px 0;
+  font-size: 13.5px;
+}
+
+.card-li input[type="checkbox"] {
+  margin-top: 3px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.card-li.done span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.mini-tag {
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--muted);
+  padding: 2px 7px;
+  border-radius: 8px;
+}
+
+.card-date {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.grid:not(.list-view) .card-tags,
+.grid:not(.list-view) .card-date {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.grid:not(.list-view) .card-date {
+  padding-top: 6px;
+}
+
+/* Вид отображения: простой список */
+.grid.list-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.grid.list-view .card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  padding: 6px;
+  gap: 12px;
+  min-height: 112px;
+}
+
+.grid.list-view .card-thumb-wrap {
+  width: 144px;
+  height: auto;
+  min-height: 108px;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  border-radius: 10px;
+  margin-bottom: 0;
+}
+
+.grid.list-view .card-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px 6px 2px;
+}
+
+.grid.list-view .card:not(.has-thumb) .card-content {
+  padding-left: 8px;
+}
+
+.grid.list-view .card-body {
+  max-height: 64px;
+}
+
+.grid.list-view .card-date {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Задачи (To-Do) */
+.tasks-nav-badge {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(26, 115, 232, 0.14);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.tasks-nav-badge:empty {
+  display: none;
+}
+
+.tasks-view {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 4px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.task-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  padding: 4px 4px 2px;
+}
+
+.task-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: opacity 0.25s ease;
+}
+
+.task-item input[type="checkbox"] {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-item-body {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-item-text {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.task-item.done .task-item-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.task-item-source {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
