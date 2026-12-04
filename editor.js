@@ -410,7 +410,7 @@ async function renderBacklinks(noteId) {
 }
 
 
-###
+
 
 async function openLinkPicker() {
   var alreadyLinkedIds = {};
