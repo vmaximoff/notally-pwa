@@ -87,6 +87,25 @@ function bindUIEvents() {
   };
 
   // Создание, закрытие и удаление заметки
+    document.getElementById('toggleEditModeBtn').onclick = async function() {
+    if (isEditorReadMode) {
+      applyEditorMode(false);
+      var firstBlock = document.querySelector('#noteBlocks .block-text');
+      if (firstBlock) focusBlockText(firstBlock, true);
+    } else {
+      // Сохраняем текущие правки и переводим в режим чтения
+      currentNote.title = document.getElementById('noteTitle').value.trim();
+      currentNote.body = serializeEditorBlocks();
+      currentNote.tags = parseTags(document.getElementById('noteTags').value);
+      currentNote.updatedAt = Date.now();
+      await saveLocalNote(currentNote);
+      await renderNotes();
+      if (currentScreen === 'tasks') await renderTasksScreen();
+      scheduleSync();
+      applyEditorMode(true);
+    }
+  };
+
   document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
   document.getElementById('closeEditorBtn').onclick = saveAndCloseEditor;
 
