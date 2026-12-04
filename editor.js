@@ -318,12 +318,28 @@ async function navigateToLinkedNote(targetId) {
   await openEditor(target);
 }
 
+
+####
+
+var ICON_CLIP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
+
+var ICON_BOOKMARK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>';
+
 function renderOutlinks() {
   var box = document.getElementById('outlinksBox');
   if (!box) return;
   box.innerHTML = '';
 
-  (currentNote.links || []).forEach(function(targetId) {
+  var links = currentNote.links || [];
+  if (links.length === 0) return;
+
+  var iconBadge = document.createElement('span');
+  iconBadge.className = 'link-meta-badge';
+  iconBadge.title = 'Исходящие ссылки';
+  iconBadge.innerHTML = ICON_CLIP_SVG;
+  box.appendChild(iconBadge);
+
+  links.forEach(function(targetId) {
     var titleText = notesTitleMap[targetId] || 'Заметка';
     var chip = document.createElement('span');
     chip.className = 'note-link-chip';
@@ -365,11 +381,18 @@ async function renderBacklinks(noteId) {
   if (incoming.length === 0) return;
 
   box.classList.add('has-links');
-  var titleEl = document.createElement('div');
-  titleEl.className = 'backlinks-title';
-    titleEl.textContent = 'Связи (' + incoming.length + '):';
 
-  box.appendChild(titleEl);
+  var iconBadge = document.createElement('span');
+  iconBadge.className = 'link-meta-badge';
+  iconBadge.title = 'Упоминается в заметках';
+  iconBadge.innerHTML = ICON_BOOKMARK_SVG;
+  box.appendChild(iconBadge);
+
+  var countBadge = document.createElement('span');
+  countBadge.className = 'link-count-badge';
+  countBadge.title = 'Количество упоминаний';
+  countBadge.textContent = incoming.length;
+  box.appendChild(countBadge);
 
   var listEl = document.createElement('div');
   listEl.className = 'backlinks-list';
@@ -385,6 +408,9 @@ async function renderBacklinks(noteId) {
 
   box.appendChild(listEl);
 }
+
+
+###
 
 async function openLinkPicker() {
   var alreadyLinkedIds = {};
