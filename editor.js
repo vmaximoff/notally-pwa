@@ -364,35 +364,64 @@ async function openLinkPicker() {
 
 async function openEditor(note) {
   currentNote = note ? {
-    id: note.id, title: note.title || '', body: note.body || '',
-    tags: (note.tags || []).slice(), color: note.color || '#ffffff',
-    images: (note.images || []).slice(), updatedAt: note.updatedAt, deleted: !!note.deleted
+    id: note.id,
+    title: note.title || '',
+    body: note.body || '',
+    tags: (note.tags || []).slice(),
+    links: (note.links || []).slice(),
+    color: note.color || '#ffffff',
+    images: (note.images || []).slice(),
+    updatedAt: note.updatedAt,
+    deleted: !!note.deleted
   } : {
-    id: 'note_' + Date.now(), title: '', body: '', tags: [], color: '#ffffff', images: [], updatedAt: Date.now(), deleted: false
+    id: 'note_' + Date.now(),
+    title: '',
+    body: '',
+    tags: [],
+    links: [],
+    color: '#ffffff',
+    images: [],
+    updatedAt: Date.now(),
+    deleted: false
   };
 
   var modal = document.getElementById('editorModal');
   modal.style.backgroundColor = resolveCardColor(currentNote.color);
   document.getElementById('noteTitle').value = currentNote.title;
+
   var edDate = document.getElementById('editorDate');
   if (edDate) {
     edDate.textContent = note ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
   }
+
   document.getElementById('noteTags').value = currentNote.tags.join(' ');
-    var allNotes = await getAllNotes();
+
+  var allNotes = await getAllNotes();
   notesTitleMap = {};
   allNotes.forEach(function(n) {
     if (!n.deleted) notesTitleMap[n.id] = n.title || 'Без заголовка';
   });
 
-  renderEditorBlocks(currentNote.body);
-  await renderBacklinks(currentNote.id);
+  // Автоперенос старых встроенных ссылок из текста в панель чипов
+  var legacyRegex = /\[\[(note_[a-zA-Z0-9_]+)\|[^\]]+\]\]/g;
+  var m;
+  while ((m = legacyRegex.exec(currentNote.body)) !== null) {
+    if (currentNote.links.indexOf(m[1]) === -1) {
+      currentNote.links.push(m[1]);
+    }
+  }
+  currentNote.body = currentNote.body.replace(legacyRegex, '').trim();
 
   renderEditorBlocks(currentNote.body);
+  renderOutlinks();
+  await renderBacklinks(currentNote.id);
   renderColorPicker();
   await renderEditorImages();
   modal.classList.add('open');
 }
+
+
+
 
 function renderColorPicker() {
   var container = document.getElementById('colorPicker');
@@ -504,9 +533,12 @@ async function saveAndCloseEditor() {
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
+  var hasImages = currentNote.images && currentNote.images.length > 0;
+  var hasLinks = currentNote.links && currentNote.links.length > 0;
+
   document.getElementById('editorModal').classList.remove('open');
 
-  if (!title && !body && currentNote.images.length === 0) return;
+  if (!title && !body && !hasImages && !hasLinks) return;
 
   currentNote.title = title;
   currentNote.body = body;
@@ -516,3 +548,4 @@ async function saveAndCloseEditor() {
   await renderNotes();
   scheduleSync();
 }
+
