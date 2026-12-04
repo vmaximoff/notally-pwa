@@ -1491,3 +1491,32 @@ body.dark #editorModal.eink-pastel .icon-btn {
   align-items: center;
   gap: 6px;
 }
+
+
+/* Квадратные бейджи иконок и счётчика связей */
+.link-meta-badge,
+.link-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.link-count-badge {
+  color: var(--text);
+}
+
+body.dark .link-meta-badge,
+body.dark .link-count-badge,
+body.dark #editorModal.eink-pastel .meta-footer .link-meta-badge,
+body.dark #editorModal.eink-pastel .meta-footer .link-count-badge {
+  background: rgba(255, 255, 255, 0.12);
+}
