@@ -1088,11 +1088,11 @@ body.dark .backlink-item {
 /* Нижняя панель тегов и ссылок в редакторе */
 .meta-footer {
   flex-shrink: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  padding-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 body.dark .meta-footer {
@@ -1102,28 +1102,44 @@ body.dark .meta-footer {
 .tags-links-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
 }
 
 .tags-links-row .tags-input {
   flex: 1;
   min-width: 180px;
-  border-top: none;
-  padding: 6px 0;
+  border: none;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
 }
 
-.outlinks-box {
+.outlinks-box:not(:empty) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.outlinks-box:empty {
+  display: none;
+}
+
+body.dark .tags-links-row .tags-input,
+body.dark .outlinks-box:not(:empty) {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .backlinks-box {
   border-top: none;
   padding: 2px 0 4px;
 }
+
 
 
 .link-picker-row:hover {
