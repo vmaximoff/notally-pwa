@@ -1363,3 +1363,32 @@ body {
 .tags-bar {
   padding-top: 10px;
 }
+
+
+/* Читаемый тёмный текст на пастельных E-Ink карточках в тёмной теме */
+body.dark .card.eink-pastel,
+body.dark #editorModal.eink-pastel {
+  --text: #1f2024;
+  --muted: #4a4d55;
+  color: #1f2024;
+}
+
+body.dark .card.eink-pastel .card-subh,
+body.dark #editorModal.eink-pastel .block-row[data-type="subh"] .block-text {
+  color: #111215;
+}
+
+body.dark .card.eink-pastel .mini-tag,
+body.dark #editorModal.eink-pastel .fmt-btn,
+body.dark #editorModal.eink-pastel .tags-links-row .tags-input,
+body.dark #editorModal.eink-pastel .outlinks-box:not(:empty),
+body.dark #editorModal.eink-pastel .readonly-tags-box:not(:empty) {
+  background: rgba(0, 0, 0, 0.08);
+  color: #1f2024;
+}
+
+body.dark #editorModal.eink-pastel .icon-btn {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #1f2024;
+}
