@@ -184,7 +184,12 @@ function bindUIEvents() {
     document.getElementById('settingsModal').classList.add('open');
   };
 
-  document.getElementById('searchInput').oninput = function(e) { renderNotes(e.target.value); };
+document.getElementById('searchInput').oninput = function(e) {
+  if (currentScreen === 'tasks') renderTasksScreen();
+  else renderNotes(e.target.value);
+};
+
+  
   document.getElementById('closeSettingsBtn').onclick = function() {
     document.getElementById('settingsModal').classList.remove('open');
   };
