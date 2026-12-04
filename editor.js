@@ -1,5 +1,50 @@
 var currentNote = null;
 
+var isEditorReadMode = false;
+
+var ICON_EDIT_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>';
+var ICON_DONE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function renderReadonlyTags(tags) {
+  var box = document.getElementById('readonlyTagsBox');
+  if (!box) return;
+  box.innerHTML = '';
+  (tags || []).forEach(function(t) {
+    var span = document.createElement('span');
+    span.className = 'readonly-tag-pill';
+    span.textContent = t;
+    box.appendChild(span);
+  });
+}
+
+function applyEditorMode(readMode) {
+  isEditorReadMode = !!readMode;
+  var modal = document.getElementById('editorModal');
+  var titleInput = document.getElementById('noteTitle');
+  var blocksBox = document.getElementById('noteBlocks');
+  var toggleBtn = document.getElementById('toggleEditModeBtn');
+
+  if (isEditorReadMode) {
+    modal.classList.add('read-mode');
+    titleInput.readOnly = true;
+    blocksBox.contentEditable = 'false';
+    renderReadonlyTags(parseTags(document.getElementById('noteTags').value));
+    if (toggleBtn) {
+      toggleBtn.innerHTML = ICON_EDIT_SVG;
+      toggleBtn.title = 'Редактировать';
+    }
+  } else {
+    modal.classList.remove('read-mode');
+    titleInput.readOnly = false;
+    blocksBox.contentEditable = 'true';
+    if (toggleBtn) {
+      toggleBtn.innerHTML = ICON_DONE_SVG;
+      toggleBtn.title = 'Режим чтения';
+    }
+  }
+}
+
+
 function getCurrentBlockRow() {
   var sel = window.getSelection();
   if (!sel || !sel.rangeCount) return null;
@@ -363,6 +408,7 @@ async function openLinkPicker() {
 
 
 async function openEditor(note) {
+  var isExisting = !!note;
   currentNote = note ? {
     id: note.id,
     title: note.title || '',
@@ -391,7 +437,7 @@ async function openEditor(note) {
 
   var edDate = document.getElementById('editorDate');
   if (edDate) {
-    edDate.textContent = note ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
+    edDate.textContent = isExisting ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
   }
 
   document.getElementById('noteTags').value = currentNote.tags.join(' ');
@@ -402,7 +448,6 @@ async function openEditor(note) {
     if (!n.deleted) notesTitleMap[n.id] = n.title || 'Без заголовка';
   });
 
-  // Автоперенос старых встроенных ссылок из текста в панель чипов
   var legacyRegex = /\[\[(note_[a-zA-Z0-9_]+)\|[^\]]+\]\]/g;
   var m;
   while ((m = legacyRegex.exec(currentNote.body)) !== null) {
@@ -417,8 +462,15 @@ async function openEditor(note) {
   await renderBacklinks(currentNote.id);
   renderColorPicker();
   await renderEditorImages();
+
+  applyEditorMode(isExisting);
   modal.classList.add('open');
+
+  if (!isExisting) {
+    document.getElementById('noteTitle').focus();
+  }
 }
+
 
 
 
