@@ -1241,3 +1241,48 @@ body.dark .outlinks-box:not(:empty) {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+
+/* Режим чтения в окне заметки */
+#editorModal.read-mode .format-bar,
+#editorModal.read-mode #addImageLabel,
+#editorModal.read-mode .del-img,
+#editorModal.read-mode .chip-del-btn,
+#editorModal.read-mode #noteTags,
+#editorModal.read-mode #colorPicker {
+  display: none !important;
+}
+
+#editorModal.read-mode .note-link-chip {
+  padding-right: 8px;
+}
+
+#editorModal:not(.read-mode) .readonly-tags-box {
+  display: none;
+}
+
+.readonly-tags-box:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.readonly-tags-box:empty {
+  display: none;
+}
+
+body.dark .readonly-tags-box:not(:empty) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.readonly-tag-pill {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
