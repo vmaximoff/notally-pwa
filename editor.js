@@ -23,64 +23,6 @@ function focusBlockText(editable, toEnd) {
 
 var notesTitleMap = {};
 
-
-function buildLinkChipElement(targetId, titleText) {
-  var chip = document.createElement('span');
-  chip.className = 'note-link-chip';
-  chip.contentEditable = 'false';
-  chip.dataset.noteId = targetId;
-  chip.dataset.fallbackTitle = titleText;
-
-  var label = document.createElement('span');
-  label.textContent = '↗ ' + titleText;
-  label.onclick = function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    navigateToLinkedNote(targetId);
-  };
-
-  var del = document.createElement('span');
-  del.className = 'chip-del-btn';
-  del.textContent = '×';
-  del.title = 'Удалить ссылку';
-  del.onclick = function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    chip.remove();
-  };
-
-  chip.appendChild(label);
-  chip.appendChild(del);
-  return chip;
-}
-
-function renderTextWithLinks(container, rawText) {
-  container.innerHTML = '';
-  var regex = /\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g;
-  var lastIndex = 0;
-  var match;
-
-  while ((match = regex.exec(rawText)) !== null) {
-    if (match.index > lastIndex) {
-      container.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
-    }
-    var targetId = match[1];
-    var fallbackTitle = match[2];
-    var actualTitle = notesTitleMap[targetId] || fallbackTitle;
-
-    container.appendChild(buildLinkChipElement(targetId, actualTitle));
-    lastIndex = regex.lastIndex;
-  }
-
-  if (lastIndex < rawText.length) {
-    container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
-  }
-}
-
-
-
-
-
 function createBlockRow(type, text, done) {
   var row = document.createElement('div');
   row.className = 'block-row' + (done ? ' done' : '');
@@ -105,7 +47,7 @@ function createBlockRow(type, text, done) {
 
   var editable = document.createElement('div');
   editable.className = 'block-text';
-  renderTextWithLinks(editable, text || '');
+  editable.textContent = text || '';
 
   if (type === 'subh') editable.dataset.placeholder = 'Подзаголовок';
   else if (type === 'check') editable.dataset.placeholder = 'Пункт списка';
@@ -115,6 +57,31 @@ function createBlockRow(type, text, done) {
   row.appendChild(editable);
   return row;
 }
+
+function serializeEditorBlocks() {
+  var rows = document.querySelectorAll('#noteBlocks .block-row');
+  if (rows.length === 0) {
+    return document.getElementById('noteBlocks').textContent.trim();
+  }
+  var lines = [];
+  rows.forEach(function(row) {
+    var type = row.dataset.type || 'text';
+    var ed = row.querySelector('.block-text');
+    var text = (ed ? ed.textContent : row.textContent).replace(/\n/g, ' ');
+    if (type === 'subh') lines.push('## ' + text);
+    else if (type === 'check') {
+      var cb = row.querySelector('input[type="checkbox"]');
+      lines.push((cb && cb.checked ? '[x] ' : '[ ] ') + text);
+    } else if (type === 'bullet') lines.push('- ' + text);
+    else lines.push(text);
+  });
+  return lines.join('\n').trim();
+}
+
+
+
+
+
 
 
 
@@ -208,41 +175,9 @@ function renderEditorBlocks(bodyText) {
 
 
 
-function serializeEditableNode(editable) {
-  var out = '';
-  editable.childNodes.forEach(function(node) {
-    if (node.nodeType === 3) {
-      out += node.nodeValue;
-    } else if (node.classList && node.classList.contains('note-link-chip')) {
-      var nid = node.dataset.noteId;
-      var title = notesTitleMap[nid] || node.dataset.fallbackTitle || 'Заметка';
-      out += '[[' + nid + '|' + title + ']]';
-    } else {
-      out += node.textContent;
-    }
-  });
-  return out.replace(/\n/g, ' ');
-}
 
-function serializeEditorBlocks() {
-  var rows = document.querySelectorAll('#noteBlocks .block-row');
-  if (rows.length === 0) {
-    return document.getElementById('noteBlocks').textContent.trim();
-  }
-  var lines = [];
-  rows.forEach(function(row) {
-    var type = row.dataset.type || 'text';
-    var ed = row.querySelector('.block-text');
-    var text = ed ? serializeEditableNode(ed) : row.textContent.replace(/\n/g, ' ');
-    if (type === 'subh') lines.push('## ' + text);
-    else if (type === 'check') {
-      var cb = row.querySelector('input[type="checkbox"]');
-      lines.push((cb && cb.checked ? '[x] ' : '[ ] ') + text);
-    } else if (type === 'bullet') lines.push('- ' + text);
-    else lines.push(text);
-  });
-  return lines.join('\n').trim();
-}
+
+
 
 
 
@@ -263,6 +198,11 @@ function setActiveBlockType(newType) {
   focusBlockText(replacement.querySelector('.block-text'), true);
 }
 
+
+
+
+
+
 async function navigateToLinkedNote(targetId) {
   var all = await getAllNotes();
   var target = all.find(function(n) { return n.id === targetId && !n.deleted; });
@@ -274,6 +214,36 @@ async function navigateToLinkedNote(targetId) {
   await openEditor(target);
 }
 
+function renderOutlinks() {
+  var box = document.getElementById('outlinksBox');
+  if (!box) return;
+  box.innerHTML = '';
+
+  (currentNote.links || []).forEach(function(targetId) {
+    var titleText = notesTitleMap[targetId] || 'Заметка';
+    var chip = document.createElement('span');
+    chip.className = 'note-link-chip';
+
+    var label = document.createElement('span');
+    label.textContent = '↗ ' + titleText;
+    label.onclick = function() { navigateToLinkedNote(targetId); };
+
+    var del = document.createElement('span');
+    del.className = 'chip-del-btn';
+    del.textContent = '×';
+    del.title = 'Удалить связь';
+    del.onclick = function(e) {
+      e.stopPropagation();
+      currentNote.links = currentNote.links.filter(function(id) { return id !== targetId; });
+      renderOutlinks();
+    };
+
+    chip.appendChild(label);
+    chip.appendChild(del);
+    box.appendChild(chip);
+  });
+}
+
 async function renderBacklinks(noteId) {
   var box = document.getElementById('backlinksBox');
   if (!box) return;
@@ -282,7 +252,10 @@ async function renderBacklinks(noteId) {
 
   var all = await getAllNotes();
   var incoming = all.filter(function(n) {
-    return !n.deleted && n.id !== noteId && (n.body || '').indexOf('[[' + noteId + '|') !== -1;
+    if (n.deleted || n.id === noteId) return false;
+    var inArray = (n.links || []).indexOf(noteId) !== -1;
+    var inLegacyBody = (n.body || '').indexOf('[[' + noteId + '|') !== -1;
+    return inArray || inLegacyBody;
   });
 
   if (incoming.length === 0) return;
@@ -308,35 +281,9 @@ async function renderBacklinks(noteId) {
   box.appendChild(listEl);
 }
 
-
-function insertLinkChipAtCursor(targetNote) {
-  var container = document.getElementById('noteBlocks');
-  var row = getCurrentBlockRow() || container.lastElementChild;
-  if (!row) {
-    row = createBlockRow('text', '', false);
-    container.appendChild(row);
-  }
-  var ed = row.querySelector('.block-text');
-  var title = targetNote.title || 'Без заголовка';
-  notesTitleMap[targetNote.id] = title;
-
-  var chip = buildLinkChipElement(targetNote.id, title);
-
-  ed.appendChild(document.createTextNode(' '));
-  ed.appendChild(chip);
-  ed.appendChild(document.createTextNode(' '));
-  focusBlockText(ed, true);
-}
-
-
-
-
 async function openLinkPicker() {
-  var existingChips = document.querySelectorAll('#noteBlocks .note-link-chip');
   var alreadyLinkedIds = {};
-  existingChips.forEach(function(ch) {
-    if (ch.dataset.noteId) alreadyLinkedIds[ch.dataset.noteId] = true;
-  });
+  (currentNote.links || []).forEach(function(id) { alreadyLinkedIds[id] = true; });
 
   var all = await getAllNotes();
   var candidates = all.filter(function(n) {
@@ -361,9 +308,7 @@ async function openLinkPicker() {
     }
 
     var LIMIT = 25;
-    var slice = filtered.slice(0, LIMIT);
-
-    slice.forEach(function(item) {
+    filtered.slice(0, LIMIT).forEach(function(item) {
       var row = document.createElement('div');
       row.className = 'link-picker-row';
 
@@ -383,7 +328,12 @@ async function openLinkPicker() {
 
       row.onclick = function() {
         document.getElementById('linkPickerModal').classList.remove('open');
-        insertLinkChipAtCursor(item);
+        notesTitleMap[item.id] = item.title || 'Без заголовка';
+        if (!currentNote.links) currentNote.links = [];
+        if (currentNote.links.indexOf(item.id) === -1) {
+          currentNote.links.push(item.id);
+        }
+        renderOutlinks();
       };
       list.appendChild(row);
     });
@@ -399,11 +349,15 @@ async function openLinkPicker() {
     }
   }
 
-
   search.oninput = function(e) { drawList(e.target.value); };
   drawList('');
   document.getElementById('linkPickerModal').classList.add('open');
 }
+
+
+
+
+
 
 
 
