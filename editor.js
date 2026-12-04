@@ -81,6 +81,9 @@ function applyEditorMode(readMode) {
     modal.classList.add('read-mode');
     titleInput.readOnly = true;
     blocksBox.contentEditable = 'false';
+    var picker = document.getElementById('colorPicker');
+if (picker) picker.classList.remove('open');
+
     linkifyEditorBlocks(true);
     renderReadonlyTags(parseTags(document.getElementById('noteTags').value));
     if (toggleBtn) {
@@ -522,6 +525,10 @@ async function openEditor(note) {
   await renderEditorImages();
 
   applyEditorMode(isExisting);
+
+  var picker = document.getElementById('colorPicker');
+if (picker) picker.classList.remove('open');
+
   modal.classList.add('open');
 
   if (!isExisting) {
