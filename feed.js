@@ -207,14 +207,22 @@ async function renderNotes(filter) {
       if (note.tags && note.tags.length > 0) {
         var tBox = document.createElement('div');
         tBox.className = 'card-tags';
-        note.tags.forEach(function(tg) {
+        var maxCardTags = 4;
+        note.tags.slice(0, maxCardTags).forEach(function(tg) {
           var chip = document.createElement('span');
           chip.className = 'mini-tag';
           chip.textContent = tg;
           tBox.appendChild(chip);
         });
+        if (note.tags.length > maxCardTags) {
+          var moreTag = document.createElement('span');
+          moreTag.className = 'mini-tag';
+          moreTag.textContent = '+' + (note.tags.length - maxCardTags);
+          tBox.appendChild(moreTag);
+        }
         contentWrap.appendChild(tBox);
       }
+
 
       if (note.updatedAt) {
         var dEl = document.createElement('div');
