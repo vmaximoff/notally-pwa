@@ -17,6 +17,59 @@ function renderReadonlyTags(tags) {
   });
 }
 
+
+function linkifyEditorBlocks(enableLinks) {
+  var editables = document.querySelectorAll('#noteBlocks .block-text');
+  var urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+
+  editables.forEach(function(ed) {
+    if (!enableLinks) {
+      // Возвращаем чистый текст для удобного редактирования
+      ed.textContent = ed.textContent;
+      return;
+    }
+
+    var rawText = ed.textContent;
+    if (rawText.indexOf('http://') === -1 && rawText.indexOf('https://') === -1) return;
+
+    ed.innerHTML = '';
+    var lastIndex = 0;
+    var match;
+    urlRegex.lastIndex = 0;
+
+    while ((match = urlRegex.exec(rawText)) !== null) {
+      if (match.index > lastIndex) {
+        ed.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
+      }
+      var url = match[1];
+      // Отсекаем случайные знаки препинания в самом конце URL (точку, запятую, скобку)
+      var cleanUrl = url.replace(/[.,;:!?)]+$/, '');
+      var trailing = url.slice(cleanUrl.length);
+
+      var a = document.createElement('a');
+      a.className = 'external-url';
+      a.href = cleanUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = cleanUrl;
+      a.onclick = function(e) { e.stopPropagation(); };
+
+      ed.appendChild(a);
+      if (trailing) {
+        ed.appendChild(document.createTextNode(trailing));
+      }
+      lastIndex = urlRegex.lastIndex;
+    }
+
+    if (lastIndex < rawText.length) {
+      ed.appendChild(document.createTextNode(rawText.slice(lastIndex)));
+    }
+  });
+}
+
+
+
+
 function applyEditorMode(readMode) {
   isEditorReadMode = !!readMode;
   var modal = document.getElementById('editorModal');
@@ -28,6 +81,7 @@ function applyEditorMode(readMode) {
     modal.classList.add('read-mode');
     titleInput.readOnly = true;
     blocksBox.contentEditable = 'false';
+    linkifyEditorBlocks(true);
     renderReadonlyTags(parseTags(document.getElementById('noteTags').value));
     if (toggleBtn) {
       toggleBtn.innerHTML = ICON_EDIT_SVG;
@@ -36,6 +90,7 @@ function applyEditorMode(readMode) {
   } else {
     modal.classList.remove('read-mode');
     titleInput.readOnly = false;
+    linkifyEditorBlocks(false);
     blocksBox.contentEditable = 'true';
     if (toggleBtn) {
       toggleBtn.innerHTML = ICON_DONE_SVG;
@@ -43,6 +98,7 @@ function applyEditorMode(readMode) {
     }
   }
 }
+
 
 
 function getCurrentBlockRow() {
