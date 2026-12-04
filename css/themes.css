@@ -1,0 +1,131 @@
+/* Тёмная тема */
+body.dark {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --border: #333333;
+  --accent: #8ab4f8;
+}
+
+body.dark header,
+body.dark .modal-header,
+body.dark .meta-footer,
+body.dark .status-bar {
+  background: #1a1b1e;
+  border-color: #2c2e33;
+}
+
+body.dark .icon-btn,
+body.dark .search-box,
+body.dark .settings-form input {
+  color: #e8eaed;
+  background: #252526;
+  border-color: #3c4043;
+}
+
+body.dark .search-box::placeholder {
+  color: #9aa0a6;
+}
+
+body.dark .card-subh,
+body.dark .block-row[data-type="subh"] .block-text {
+  color: #ffffff;
+}
+
+body.dark .block-text:empty::before {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+body.dark .mini-tag {
+  background: rgba(255, 255, 255, 0.1);
+  color: #bdc1c6;
+}
+
+body.dark .fmt-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+body.dark .format-bar {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark .color-dot {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+body.dark .color-dot.active {
+  border-color: #ffffff;
+}
+
+body.dark .fab,
+body.dark .btn-primary,
+body.dark .tag-chip.active {
+  color: #121212;
+  font-weight: 600;
+}
+
+body.dark .backlink-item {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+body.dark .tags-input,
+body.dark .outlinks-box:not(:empty),
+body.dark .readonly-tags-box:not(:empty),
+body.dark .backlinks-box.has-links,
+body.dark #editorModal.eink-pastel .meta-footer .backlinks-box.has-links {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.dark .link-meta-badge,
+body.dark .link-count-badge,
+body.dark #editorModal.eink-pastel .meta-footer .link-meta-badge,
+body.dark #editorModal.eink-pastel .meta-footer .link-count-badge {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Тёмный текст на пастельных E-Ink карточках в тёмной теме */
+body.dark .card.eink-pastel,
+body.dark #editorModal.eink-pastel {
+  --text: #1f2024;
+  --muted: #4a4d55;
+  color: #1f2024;
+}
+
+body.dark .card.eink-pastel .card-subh,
+body.dark #editorModal.eink-pastel .block-row[data-type="subh"] .block-text {
+  color: #111215;
+}
+
+body.dark .card.eink-pastel .mini-tag,
+body.dark #editorModal.eink-pastel .fmt-btn {
+  background: rgba(0, 0, 0, 0.08);
+  color: #1f2024;
+}
+
+body.dark #editorModal.eink-pastel .icon-btn {
+  background: rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #1f2024;
+}
+
+body.dark #editorModal.eink-pastel .meta-footer {
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  color: #e8eaed;
+}
+
+body.dark #editorModal.eink-pastel .meta-footer .tags-input,
+body.dark #editorModal.eink-pastel .meta-footer .outlinks-box:not(:empty),
+body.dark #editorModal.eink-pastel .meta-footer .readonly-tags-box:not(:empty) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eaed;
+}
+
+/* Возвращаем светлые иконки для тёмной шапки модального окна на цветных карточках */
+body.dark #editorModal.eink-pastel .modal-header .icon-btn {
+  color: #e8eaed;
+  background: #252526;
+  border-color: #3c4043;
+}
