@@ -2,23 +2,44 @@ var activeTagFilter = '';
 var viewMode = localStorage.getItem('notally_view') || 'grid';
 var themeMode = localStorage.getItem('notally_theme') || 'light';
 
-var COLORS = ['#ffffff', '#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#d7aefb'];
+var COLORS = [
+  '#ffffff', // Белый
+  '#e8eaed', // Светло-серый (второй слева)
+  '#f28b82', // Коралловый
+  '#fbbc04', // Тёплый янтарный
+  '#fff475', // Лимонный
+  '#ccff90', // Мятный
+  '#a7ffeb', // Бирюзовый
+  '#cbf0f8', // Небесный
+  '#d7aefb'  // Лавандовый
+];
+
+// Мягкие пастельные оттенки в стиле цветного E-Ink для тёмной темы
 var DARK_COLOR_MAP = {
-  '#ffffff': '#1e1e1e',
-  '#f28b82': '#5c2b29',
-  '#fbbc04': '#614a19',
-  '#fff475': '#635d19',
-  '#ccff90': '#345920',
-  '#a7ffeb': '#16504b',
-  '#cbf0f8': '#2d555e',
-  '#d7aefb': '#42275e'
+  '#ffffff': '#1e1e1e', // Базовая тёмная карточка
+  '#e8eaed': '#2c2e33', // Графитово-серый (второй слева)
+  '#f28b82': '#d99b96', // Матовый пастельно-розовый E-Ink
+  '#fbbc04': '#d9b87c', // Матовый песочно-охристый E-Ink
+  '#fff475': '#d6cf8b', // Матовый пастельно-лимонный E-Ink
+  '#ccff90': '#a8cfa0', // Матовый шалфейно-мятный E-Ink
+  '#a7ffeb': '#96cfc4', // Матовый аквамариновый E-Ink
+  '#cbf0f8': '#a3c4d1', // Матовый серо-голубой E-Ink
+  '#d7aefb': '#bfa6d9'  // Матовый пыльно-лавандовый E-Ink
 };
+
+function isPastelDarkCard(hex) {
+  var c = (hex || '#ffffff').toLowerCase();
+  return themeMode === 'dark' && c !== '#ffffff' && c !== '#e8eaed';
+}
 
 function resolveCardColor(hex) {
   var c = (hex || '#ffffff').toLowerCase();
   if (themeMode === 'dark') return DARK_COLOR_MAP[c] || '#1e1e1e';
   return c;
 }
+
+
+
 
 function formatEditDate(timestamp) {
   if (!timestamp) return '';
