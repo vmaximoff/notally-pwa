@@ -1,8 +1,13 @@
-const CACHE_NAME = 'notally-pwa-v62';
+const CACHE_NAME = 'notally-pwa-v63';
 const ASSETS = [
   './',
   './index.html',
-  './style.css',
+  './main.css',
+'./css/base.css',
+'./css/cards.css',
+'./css/editor.css',
+'./css/navigation.css',
+'./css/themes.css',
   './db.js',
   './utils.js',
   './sync.js',
