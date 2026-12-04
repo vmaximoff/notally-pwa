@@ -546,6 +546,8 @@ async function saveAndCloseEditor() {
   currentNote.updatedAt = Date.now();
   await saveLocalNote(currentNote);
   await renderNotes();
+  if (currentScreen === 'tasks') await renderTasksScreen();
+
   scheduleSync();
 }
 
