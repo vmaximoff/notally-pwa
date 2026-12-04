@@ -3,18 +3,30 @@ function formatCardLineText(rawText) {
 }
 
 
+var isTagsExpanded = false;
+
 function renderTagsBar(allNotes) {
   var bar = document.getElementById('tagsBar');
   if (!bar) return;
   bar.innerHTML = '';
-  var tagSet = [];
+
+  var tagCounts = {};
   allNotes.forEach(function(n) {
     if (n.deleted) return;
     (n.tags || []).forEach(function(t) {
-      if (tagSet.indexOf(t) === -1) tagSet.push(t);
+      tagCounts[t] = (tagCounts[t] || 0) + 1;
     });
   });
+
+  var tagSet = Object.keys(tagCounts);
   if (tagSet.length === 0) return;
+
+  // Сортируем по популярности, а выбранный тег ставим первым
+  tagSet.sort(function(a, b) {
+    if (a === activeTagFilter) return -1;
+    if (b === activeTagFilter) return 1;
+    return tagCounts[b] - tagCounts[a];
+  });
 
   var allChip = document.createElement('div');
   allChip.className = 'tag-chip' + (activeTagFilter === '' ? ' active' : '');
@@ -25,7 +37,10 @@ function renderTagsBar(allNotes) {
   };
   bar.appendChild(allChip);
 
-  tagSet.sort().forEach(function(tag) {
+  var LIMIT = 12;
+  var visibleTags = isTagsExpanded ? tagSet : tagSet.slice(0, LIMIT);
+
+  visibleTags.forEach(function(tag) {
     var chip = document.createElement('div');
     chip.className = 'tag-chip' + (activeTagFilter === tag ? ' active' : '');
     chip.textContent = tag;
@@ -35,7 +50,23 @@ function renderTagsBar(allNotes) {
     };
     bar.appendChild(chip);
   });
+
+  if (tagSet.length > LIMIT) {
+    var moreBtn = document.createElement('div');
+    moreBtn.className = 'tag-chip';
+    moreBtn.style.fontWeight = '600';
+    moreBtn.textContent = isTagsExpanded ? 'Свернуть' : '+' + (tagSet.length - LIMIT) + ' ещё';
+    moreBtn.onclick = function() {
+      isTagsExpanded = !isTagsExpanded;
+      renderTagsBar(allNotes);
+    };
+    bar.appendChild(moreBtn);
+  }
 }
+
+
+
+
 
 
 function buildFormattedBody(note, container) {
