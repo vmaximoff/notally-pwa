@@ -1316,3 +1316,18 @@ body.dark .readonly-tags-box:not(:empty) {
   opacity: 0.8;
 }
 
+/* Выделение верхней шапки */
+header {
+  background: #eceef1;
+  border-bottom: 1px solid #dcdfe4;
+  padding: 12px 16px;
+}
+
+body.dark header {
+  background: #1a1b1e;
+  border-bottom: 1px solid #2c2e33;
+}
+
+.tags-bar {
+  padding-top: 10px;
+}
