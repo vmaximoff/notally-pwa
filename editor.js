@@ -367,7 +367,8 @@ async function renderBacklinks(noteId) {
   box.classList.add('has-links');
   var titleEl = document.createElement('div');
   titleEl.className = 'backlinks-title';
-  titleEl.textContent = 'Упоминается в (' + incoming.length + '):';
+    titleEl.textContent = 'Связи (' + incoming.length + '):';
+
   box.appendChild(titleEl);
 
   var listEl = document.createElement('div');
