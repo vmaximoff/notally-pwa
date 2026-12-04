@@ -1,6 +1,7 @@
 function openDrawer() {
   document.getElementById('sideDrawer').classList.add('open');
   document.getElementById('drawerBackdrop').classList.add('open');
+  if (typeof updateTasksBadge === 'function') updateTasksBadge();
   if (typeof getStorageStats === 'function') {
     getStorageStats().then(function(stats) {
       var elN = document.getElementById('statNotes');
@@ -199,6 +200,18 @@ function bindUIEvents() {
     syncWithCloud();
   };
 
+
+document.getElementById('menuNotesBtn').onclick = function() {
+  closeDrawer();
+  switchScreen('notes');
+};
+document.getElementById('menuTasksBtn').onclick = function() {
+  closeDrawer();
+  switchScreen('tasks');
+};
+
+
+  
   if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
     var match = window.location.hash.match(/access_token=([^&]+)/);
     if (match && match[1]) {
