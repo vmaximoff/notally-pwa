@@ -1,0 +1,187 @@
+var currentScreen = 'notes'; // 'notes' | 'tasks'
+
+var MONTH_NAMES_RU = [
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+];
+
+function getTaskGroupInfo(timestamp) {
+  var now = new Date();
+  var date = new Date(timestamp || Date.now());
+
+  var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var startTarget = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  var diffDays = Math.floor((startToday - startTarget) / 86400000);
+
+  if (diffDays <= 0) {
+    return { key: '0_today', label: 'Сегодня', order: 0 };
+  }
+  if (diffDays === 1) {
+    return { key: '1_yesterday', label: 'Вчера', order: 1 };
+  }
+  if (diffDays <= 7) {
+    return { key: '2_week', label: 'Неделя', order: 2 };
+  }
+  if (date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()) {
+    return { key: '3_month', label: 'Месяц', order: 3 };
+  }
+
+  var ymKey = '4_' + date.getFullYear() + '_' + ('0' + (date.getMonth() + 1)).slice(-2);
+  var ymLabel = MONTH_NAMES_RU[date.getMonth()] + '-' + date.getFullYear();
+  var sortOrder = 100000 - (date.getFullYear() * 12 + date.getMonth());
+  return { key: ymKey, label: ymLabel, order: sortOrder };
+}
+
+async function renderTasksScreen() {
+  var container = document.getElementById('tasksView');
+  if (!container) return;
+  container.innerHTML = '';
+
+  var searchEl = document.getElementById('searchInput');
+  var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+
+  var allNotes = await getAllNotes();
+  var openTasks = [];
+
+  allNotes.forEach(function(note) {
+    if (note.deleted || !note.body) return;
+    var lines = note.body.split('\n');
+    lines.forEach(function(line, lineIdx) {
+      if (line.indexOf('[ ] ') === 0) {
+        var rawTask = line.slice(4).trim();
+        var cleanTask = formatCardLineText(rawTask);
+        if (!cleanTask) return;
+        if (query) {
+          var hay = (cleanTask + ' ' + (note.title || '') + ' ' + (note.tags || []).join(' ')).toLowerCase();
+          if (hay.indexOf(query) === -1) return;
+        }
+        openTasks.push({
+          note: note,
+          lineIdx: lineIdx,
+          text: cleanTask,
+          updatedAt: note.updatedAt || 0
+        });
+      }
+    });
+  });
+
+  openTasks.sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+
+  var countEl = document.getElementById('countText');
+  if (countEl && currentScreen === 'tasks') {
+    countEl.textContent = openTasks.length + ' задач';
+  }
+
+  if (openTasks.length === 0) {
+    container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:36px 16px; font-size:15px;">Нет открытых задач</div>';
+    return;
+  }
+
+  var groupsMap = {};
+  openTasks.forEach(function(task) {
+    var info = getTaskGroupInfo(task.updatedAt);
+    if (!groupsMap[info.key]) {
+      groupsMap[info.key] = { label: info.label, order: info.order, items: [] };
+    }
+    groupsMap[info.key].items.push(task);
+  });
+
+  var sortedGroups = Object.keys(groupsMap)
+    .map(function(k) { return groupsMap[k]; })
+    .sort(function(a, b) { return a.order - b.order; });
+
+  sortedGroups.forEach(function(grp) {
+    var sec = document.createElement('div');
+    sec.className = 'task-group';
+
+    var title = document.createElement('div');
+    title.className = 'task-group-title';
+    title.textContent = grp.label + ' (' + grp.items.length + ')';
+    sec.appendChild(title);
+
+    grp.items.forEach(function(task) {
+      var row = document.createElement('div');
+      row.className = 'task-item';
+
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.onchange = async function() {
+        row.classList.add('done');
+        var lines = task.note.body.split('\n');
+        if (lines[task.lineIdx] && lines[task.lineIdx].indexOf('[ ] ') === 0) {
+          lines[task.lineIdx] = '[x] ' + lines[task.lineIdx].slice(4);
+          task.note.body = lines.join('\n');
+          task.note.updatedAt = Date.now();
+          await saveLocalNote(task.note);
+          scheduleSync();
+        }
+        setTimeout(function() {
+          renderTasksScreen();
+          updateTasksBadge();
+        }, 350);
+      };
+
+      var bodyBox = document.createElement('div');
+      bodyBox.className = 'task-item-body';
+      bodyBox.onclick = function() { openEditor(task.note); };
+
+      var textEl = document.createElement('div');
+      textEl.className = 'task-item-text';
+      textEl.textContent = task.text;
+      bodyBox.appendChild(textEl);
+
+      var srcEl = document.createElement('div');
+      srcEl.className = 'task-item-source';
+      srcEl.textContent = '↗ ' + (task.note.title || 'Без заголовка');
+      bodyBox.appendChild(srcEl);
+
+      row.appendChild(cb);
+      row.appendChild(bodyBox);
+      sec.appendChild(row);
+    });
+
+    container.appendChild(sec);
+  });
+}
+
+async function updateTasksBadge() {
+  var badge = document.getElementById('tasksBadge');
+  if (!badge) return;
+  var allNotes = await getAllNotes();
+  var total = 0;
+  allNotes.forEach(function(n) {
+    if (n.deleted || !n.body) return;
+    n.body.split('\n').forEach(function(line) {
+      if (line.indexOf('[ ] ') === 0 && line.slice(4).trim() !== '') total++;
+    });
+  });
+  badge.textContent = total > 0 ? total : '';
+}
+
+function switchScreen(screen) {
+  currentScreen = screen;
+  var notesGrid = document.getElementById('notesGrid');
+  var tagsBar = document.getElementById('tagsBar');
+  var tasksView = document.getElementById('tasksView');
+  var viewBtn = document.getElementById('viewToggleBtn');
+  var mNotes = document.getElementById('menuNotesBtn');
+  var mTasks = document.getElementById('menuTasksBtn');
+
+  if (screen === 'tasks') {
+    if (notesGrid) notesGrid.style.display = 'none';
+    if (tagsBar) tagsBar.style.display = 'none';
+    if (viewBtn) viewBtn.style.display = 'none';
+    if (tasksView) tasksView.style.display = 'flex';
+    if (mNotes) mNotes.classList.remove('active');
+    if (mTasks) mTasks.classList.add('active');
+    renderTasksScreen();
+  } else {
+    if (tasksView) tasksView.style.display = 'none';
+    if (notesGrid) notesGrid.style.display = '';
+    if (tagsBar) tagsBar.style.display = '';
+    if (viewBtn) viewBtn.style.display = '';
+    if (mTasks) mTasks.classList.remove('active');
+    if (mNotes) mNotes.classList.add('active');
+    renderNotes();
+  }
+}
