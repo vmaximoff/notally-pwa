@@ -887,6 +887,15 @@ body.dark .search-box::placeholder {
   height: 245px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.grid:not(.list-view) .card-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .grid:not(.list-view) .card-thumb-wrap {
@@ -896,8 +905,19 @@ body.dark .search-box::placeholder {
 
 .grid:not(.list-view) .card-body {
   flex: 1;
+  min-height: 0;
   max-height: none;
   overflow: hidden;
+}
+
+.grid:not(.list-view) .card-tags,
+.grid:not(.list-view) .card-date {
+  flex-shrink: 0;
+}
+
+.grid:not(.list-view) .card-date {
+  margin-top: auto;
+  padding-top: 6px;
 }
 
 .grid:not(.list-view) .card-date {
