@@ -1115,18 +1115,46 @@ body.dark .backlink-item {
 }
 
 
-/* Нижняя панель тегов и ссылок в редакторе */
+/* Исправление наложения длинных абзацев внутри редактора */
+.block-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 24px;
+  flex-shrink: 0;
+}
+
+/* Нижняя серая панель тегов и ссылок от края до края */
 .meta-footer {
   flex-shrink: 0;
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  padding-top: 10px;
+  margin: 0 -16px -14px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: #eceef1;
+  border-top: 1px solid #dcdfe4;
   display: flex;
   flex-direction: column;
   gap: 8px;
+  position: relative;
+  z-index: 15;
 }
 
 body.dark .meta-footer {
-  border-color: rgba(255, 255, 255, 0.12);
+  background: #1a1b1e;
+  border-top: 1px solid #2c2e33;
+}
+
+/* На тёмных пастельных карточках сохраняем светлый текст внутри тёмной нижней панели */
+body.dark #editorModal.eink-pastel .meta-footer {
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  color: #e8eaed;
+}
+
+body.dark #editorModal.eink-pastel .meta-footer .tags-input,
+body.dark #editorModal.eink-pastel .meta-footer .outlinks-box:not(:empty),
+body.dark #editorModal.eink-pastel .meta-footer .readonly-tags-box:not(:empty) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eaed;
 }
 
 .tags-links-row {
@@ -1140,7 +1168,7 @@ body.dark .meta-footer {
   flex: 1;
   min-width: 180px;
   border: none;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.06);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 14px;
@@ -1151,7 +1179,7 @@ body.dark .meta-footer {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.05);
+  background: rgba(0, 0, 0, 0.06);
   border-radius: 10px;
   padding: 6px 10px;
 }
@@ -1169,6 +1197,10 @@ body.dark .outlinks-box:not(:empty) {
   border-top: none;
   padding: 2px 0 4px;
 }
+
+
+
+
 
 
 
