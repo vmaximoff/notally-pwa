@@ -106,6 +106,12 @@ function bindUIEvents() {
     }
   };
 
+document.getElementById('colorPaletteBtn').onclick = function() {
+  var picker = document.getElementById('colorPicker');
+  if (picker) picker.classList.toggle('open');
+};
+
+  
   document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
   document.getElementById('closeEditorBtn').onclick = saveAndCloseEditor;
 
