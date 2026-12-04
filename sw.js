@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notally-pwa-v38';
+const CACHE_NAME = 'notally-pwa-v39';
 const ASSETS = [
   './',
   './index.html',
