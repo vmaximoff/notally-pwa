@@ -1085,6 +1085,47 @@ body.dark .backlink-item {
 }
 
 
+/* Нижняя панель тегов и ссылок в редакторе */
+.meta-footer {
+  flex-shrink: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+body.dark .meta-footer {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tags-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tags-links-row .tags-input {
+  flex: 1;
+  min-width: 180px;
+  border-top: none;
+  padding: 6px 0;
+}
+
+.outlinks-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.backlinks-box {
+  border-top: none;
+  padding: 2px 0 4px;
+}
+
+
 .link-picker-row:hover {
   border-color: var(--accent);
 }
