@@ -1520,3 +1520,48 @@ body.dark #editorModal.eink-pastel .meta-footer .link-meta-badge,
 body.dark #editorModal.eink-pastel .meta-footer .link-count-badge {
   background: rgba(255, 255, 255, 0.12);
 }
+
+
+/* Верхний ряд связей (исходящие + входящие) и нижний ряд тегов */
+.links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.links-row:empty {
+  display: none;
+}
+
+.tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.tags-row .tags-input {
+  flex: 1;
+  min-width: 180px;
+  border: none;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+body.dark .tags-row .tags-input {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.backlinks-box.has-links {
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+body.dark .backlinks-box.has-links,
+body.dark #editorModal.eink-pastel .meta-footer .backlinks-box.has-links {
+  background: rgba(255, 255, 255, 0.08);
+}
