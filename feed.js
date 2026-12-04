@@ -156,13 +156,17 @@ async function renderNotes(filter) {
     })
     .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
 
-  document.getElementById('countText').textContent = visible.length + ' заметок';
+    document.getElementById('countText').textContent = 'Заметок: ' + visible.length;
+
+ 
 
   for (var i = 0; i < visible.length; i++) {
     (function(note) {
       var card = document.createElement('div');
       card.className = 'card';
       card.style.backgroundColor = resolveCardColor(note.color);
+            if (isPastelDarkCard(note.color)) card.classList.add('eink-pastel');
+
       card.onclick = function() { openEditor(note); };
 
       if (note.images && note.images.length > 0) {
