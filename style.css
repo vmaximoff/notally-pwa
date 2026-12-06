@@ -128,28 +128,49 @@ header {
 } 
  
 
-/* Сетка карточек (плитка по умолчанию) */
-.grid {
-  padding: 4px 16px;
-} 
- 
 
-.grid:not(.list-view) {
+
+
+/* Сетка карточек и группы по датам */
+.grid {
+  padding: 4px 16px 24px;
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.grid.list-view {
+  max-width: 760px;
+}
+
+.notes-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notes-group-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  padding: 2px 4px;
+}
+
+.grid:not(.list-view) .notes-group-items {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  max-width: 960px;
-  margin: 0 auto;
-} 
- 
+}
 
 @media (min-width: 768px) {
-  .grid:not(.list-view) {
+  .grid:not(.list-view) .notes-group-items {
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  } 
- 
-} 
- 
+  }
+}
 
 .card {
   break-inside: avoid;
@@ -159,8 +180,7 @@ header {
   padding: 12px;
   margin-bottom: 12px;
   cursor: pointer;
-} 
- 
+}
 
 .grid:not(.list-view) .card {
   margin-bottom: 0;
@@ -168,8 +188,7 @@ header {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-} 
- 
+}
 
 .grid:not(.list-view) .card-content {
   flex: 1;
@@ -177,8 +196,7 @@ header {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-} 
- 
+}
 
 .card-thumb-wrap {
   position: relative;
@@ -188,14 +206,12 @@ header {
   overflow: hidden;
   margin-bottom: 8px;
   background: rgba(0, 0, 0, 0.04);
-} 
- 
+}
 
 .grid:not(.list-view) .card-thumb-wrap {
   height: 105px;
   flex-shrink: 0;
-} 
- 
+}
 
 .card-thumb-wrap img {
   width: 100%;
@@ -203,8 +219,7 @@ header {
   object-fit: cover;
   object-position: center;
   display: block;
-} 
- 
+}
 
 .img-badge {
   position: absolute;
@@ -215,16 +230,14 @@ header {
   font-size: 11px;
   padding: 2px 6px;
   border-radius: 6px;
-} 
- 
+}
 
 .card-title {
   font-weight: 600;
   font-size: 16px;
   margin-bottom: 6px;
   word-break: break-word;
-} 
- 
+}
 
 .card-body {
   font-size: 14px;
@@ -233,24 +246,21 @@ header {
   max-height: 112px;
   overflow: hidden;
   position: relative;
-} 
- 
+}
 
 .grid:not(.list-view) .card-body {
   flex: 1;
   min-height: 0;
   max-height: none;
   overflow: hidden;
-} 
- 
+}
 
 .card-subh {
   font-weight: 700;
   font-size: 15px;
   margin: 6px 0 3px;
   color: #000;
-} 
- 
+}
 
 .card-li {
   display: flex;
@@ -258,29 +268,25 @@ header {
   gap: 6px;
   margin: 3px 0;
   font-size: 13.5px;
-} 
- 
+}
 
 .card-li input[type="checkbox"] {
   margin-top: 3px;
   accent-color: var(--accent);
   cursor: pointer;
-} 
- 
+}
 
 .card-li.done span {
   text-decoration: line-through;
   color: var(--muted);
-} 
- 
+}
 
 .card-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 8px;
-} 
- 
+}
 
 .mini-tag {
   font-size: 11px;
@@ -288,39 +294,31 @@ header {
   color: var(--muted);
   padding: 2px 7px;
   border-radius: 8px;
-} 
- 
+}
 
 .card-date {
   margin-top: 8px;
   font-size: 11px;
   color: var(--muted);
   text-align: right;
-} 
- 
+}
 
 .grid:not(.list-view) .card-tags,
 .grid:not(.list-view) .card-date {
   flex-shrink: 0;
   margin-top: auto;
-} 
- 
+}
 
 .grid:not(.list-view) .card-date {
   padding-top: 6px;
-} 
- 
+}
 
 /* Вид отображения: простой список */
-.grid.list-view {
-  column-count: 1;
+.grid.list-view .notes-group-items {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-width: 760px;
-  margin: 0 auto;
-} 
- 
+}
 
 .grid.list-view .card {
   margin-bottom: 0;
@@ -330,11 +328,9 @@ header {
   padding: 6px;
   gap: 12px;
   min-height: 112px;
-} 
- 
+}
 
 .grid.list-view .card-thumb-wrap {
-  position: relative;
   width: 144px;
   height: auto;
   min-height: 108px;
@@ -342,8 +338,7 @@ header {
   flex-shrink: 0;
   border-radius: 10px;
   margin-bottom: 0;
-} 
- 
+}
 
 .grid.list-view .card-content {
   flex: 1;
@@ -351,24 +346,25 @@ header {
   display: flex;
   flex-direction: column;
   padding: 6px 8px 6px 2px;
-} 
- 
+}
 
 .grid.list-view .card:not(.has-thumb) .card-content {
   padding-left: 8px;
-} 
- 
+}
 
 .grid.list-view .card-body {
   max-height: 64px;
-} 
- 
+}
 
 .grid.list-view .card-date {
   margin-top: auto;
   padding-top: 4px;
-} 
- 
+}
+
+
+
+
+
 
 /* Плавающая кнопка создания */
 .fab {
