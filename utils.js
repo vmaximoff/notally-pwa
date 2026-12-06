@@ -74,3 +74,38 @@ function parseTags(str) {
   });
   return result;
 }
+
+
+
+
+var MONTH_NAMES_RU = [
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+];
+
+function getDateGroupInfo(timestamp) {
+  var now = new Date();
+  var date = new Date(timestamp || Date.now());
+
+  var startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var startTarget = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  var diffDays = Math.floor((startToday - startTarget) / 86400000);
+
+  if (diffDays <= 0) {
+    return { key: '0_today', label: 'Сегодня', order: 0 };
+  }
+  if (diffDays === 1) {
+    return { key: '1_yesterday', label: 'Вчера', order: 1 };
+  }
+  if (diffDays <= 7) {
+    return { key: '2_week', label: 'Неделя', order: 2 };
+  }
+  if (date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()) {
+    return { key: '3_month', label: 'Месяц', order: 3 };
+  }
+
+  var ymKey = '4_' + date.getFullYear() + '_' + ('0' + (date.getMonth() + 1)).slice(-2);
+  var ymLabel = MONTH_NAMES_RU[date.getMonth()] + '-' + date.getFullYear();
+  var sortOrder = 100000 - (date.getFullYear() * 12 + date.getMonth());
+  return { key: ymKey, label: ymLabel, order: sortOrder };
+}
