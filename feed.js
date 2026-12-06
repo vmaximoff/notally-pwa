@@ -137,6 +137,81 @@ function buildFormattedBody(note, container) {
 
 
 
+function createNoteCard(note) {
+  var card = document.createElement('div');
+  card.className = 'card';
+  card.style.backgroundColor = resolveCardColor(note.color);
+  if (isPastelDarkCard(note.color)) card.classList.add('eink-pastel');
+
+  card.onclick = function() { openEditor(note); };
+
+  if (note.images && note.images.length > 0) {
+    card.classList.add('has-thumb');
+    var thumbWrap = document.createElement('div');
+    thumbWrap.className = 'card-thumb-wrap';
+    if (note.images.length > 1) {
+      var badge = document.createElement('span');
+      badge.className = 'img-badge';
+      badge.textContent = '+' + (note.images.length - 1);
+      thumbWrap.appendChild(badge);
+    }
+    card.appendChild(thumbWrap);
+    getLocalImage(note.images[0]).then(function(imgData) {
+      if (imgData) {
+        var img = document.createElement('img');
+        img.src = imgData.dataUrl;
+        thumbWrap.insertBefore(img, thumbWrap.firstChild);
+      }
+    });
+  }
+
+  var contentWrap = document.createElement('div');
+  contentWrap.className = 'card-content';
+
+  if (note.title) {
+    var t = document.createElement('div');
+    t.className = 'card-title';
+    t.textContent = note.title;
+    contentWrap.appendChild(t);
+  }
+
+  if (note.body) {
+    var b = document.createElement('div');
+    b.className = 'card-body';
+    buildFormattedBody(note, b);
+    contentWrap.appendChild(b);
+  }
+
+  if (note.tags && note.tags.length > 0) {
+    var tBox = document.createElement('div');
+    tBox.className = 'card-tags';
+    var maxCardTags = 4;
+    note.tags.slice(0, maxCardTags).forEach(function(tg) {
+      var chip = document.createElement('span');
+      chip.className = 'mini-tag';
+      chip.textContent = tg;
+      tBox.appendChild(chip);
+    });
+    if (note.tags.length > maxCardTags) {
+      var moreTag = document.createElement('span');
+      moreTag.className = 'mini-tag';
+      moreTag.textContent = '+' + (note.tags.length - maxCardTags);
+      tBox.appendChild(moreTag);
+    }
+    contentWrap.appendChild(tBox);
+  }
+
+  if (note.updatedAt) {
+    var dEl = document.createElement('div');
+    dEl.className = 'card-date';
+    dEl.textContent = formatEditDate(note.updatedAt);
+    contentWrap.appendChild(dEl);
+  }
+
+  card.appendChild(contentWrap);
+  return card;
+}
+
 async function renderNotes(filter) {
   filter = (filter !== undefined) ? filter : document.getElementById('searchInput').value;
   var grid = document.getElementById('notesGrid');
@@ -156,90 +231,39 @@ async function renderNotes(filter) {
     })
     .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
 
-    document.getElementById('countText').textContent = 'Заметок: ' + visible.length;
+  document.getElementById('countText').textContent = 'Заметок: ' + visible.length;
 
- 
+  var groupsMap = {};
+  visible.forEach(function(note) {
+    var info = getDateGroupInfo(note.updatedAt);
+    if (!groupsMap[info.key]) {
+      groupsMap[info.key] = { label: info.label, order: info.order, items: [] };
+    }
+    groupsMap[info.key].items.push(note);
+  });
 
-  for (var i = 0; i < visible.length; i++) {
-    (function(note) {
-      var card = document.createElement('div');
-      card.className = 'card';
-      card.style.backgroundColor = resolveCardColor(note.color);
-            if (isPastelDarkCard(note.color)) card.classList.add('eink-pastel');
+  var sortedGroups = Object.keys(groupsMap)
+    .map(function(k) { return groupsMap[k]; })
+    .sort(function(a, b) { return a.order - b.order; });
 
-      card.onclick = function() { openEditor(note); };
+  sortedGroups.forEach(function(grp) {
+    var sec = document.createElement('div');
+    sec.className = 'notes-group';
 
-      if (note.images && note.images.length > 0) {
-        card.classList.add('has-thumb');
-        var thumbWrap = document.createElement('div');
-        thumbWrap.className = 'card-thumb-wrap';
-        if (note.images.length > 1) {
-          var badge = document.createElement('span');
-          badge.className = 'img-badge';
-          badge.textContent = '+' + (note.images.length - 1);
-          thumbWrap.appendChild(badge);
-        }
-        card.appendChild(thumbWrap);
-        getLocalImage(note.images[0]).then(function(imgData) {
-          if (imgData) {
-            var img = document.createElement('img');
-            img.src = imgData.dataUrl;
-            thumbWrap.insertBefore(img, thumbWrap.firstChild);
-          }
-        });
-      }
+    var header = document.createElement('div');
+    header.className = 'notes-group-title';
+    header.textContent = grp.label;
+    sec.appendChild(header);
 
-     
-      
-      var contentWrap = document.createElement('div');
-      contentWrap.className = 'card-content';
+    var itemsWrap = document.createElement('div');
+    itemsWrap.className = 'notes-group-items';
 
-      if (note.title) {
-        var t = document.createElement('div');
-        t.className = 'card-title';
-        t.textContent = note.title;
-        contentWrap.appendChild(t);
-      }
+    grp.items.forEach(function(note) {
+      itemsWrap.appendChild(createNoteCard(note));
+    });
 
-      if (note.body) {
-        var b = document.createElement('div');
-        b.className = 'card-body';
-        buildFormattedBody(note, b);
-        contentWrap.appendChild(b);
-      }
-
-      if (note.tags && note.tags.length > 0) {
-        var tBox = document.createElement('div');
-        tBox.className = 'card-tags';
-        var maxCardTags = 4;
-        note.tags.slice(0, maxCardTags).forEach(function(tg) {
-          var chip = document.createElement('span');
-          chip.className = 'mini-tag';
-          chip.textContent = tg;
-          tBox.appendChild(chip);
-        });
-        if (note.tags.length > maxCardTags) {
-          var moreTag = document.createElement('span');
-          moreTag.className = 'mini-tag';
-          moreTag.textContent = '+' + (note.tags.length - maxCardTags);
-          tBox.appendChild(moreTag);
-        }
-        contentWrap.appendChild(tBox);
-      }
-
-
-      if (note.updatedAt) {
-        var dEl = document.createElement('div');
-        dEl.className = 'card-date';
-        dEl.textContent = formatEditDate(note.updatedAt);
-        contentWrap.appendChild(dEl);
-      }
-
-      card.appendChild(contentWrap);
-      grid.appendChild(card);
-
-
-      
-    })(visible[i]);
-  }
+    sec.appendChild(itemsWrap);
+    grid.appendChild(sec);
+  });
 }
+
