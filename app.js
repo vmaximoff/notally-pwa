@@ -12,6 +12,7 @@ bindUIEvents();
 
 initDB().then(async function() {
   await renderNotes();
+   if (typeof updateMenuBadges === 'function') await updateMenuBadges();
   syncWithGitHub();
 });
 
