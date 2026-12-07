@@ -71,6 +71,13 @@ function bindUIEvents() {
     switchScreen('trash');
   };
 
+    var noteTagsEl = document.getElementById('noteTags');
+  if (noteTagsEl) {
+    noteTagsEl.oninput = function() { renderTagSuggestions(); };
+    noteTagsEl.onfocus = function() { renderTagSuggestions(); };
+  }
+
+
   document.getElementById('restoreNoteBtn').onclick = async function() {
     if (!currentNote) return;
     currentNote.deleted = false;
