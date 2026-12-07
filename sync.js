@@ -163,6 +163,19 @@ async function ydUploadRaw(diskPath, bodyData, contentType) {
   if (!putRes.ok) throw new Error('YD put ' + putRes.status);
 }
 
+
+function ydFetchDownload(rawHref) {
+  var cfg = getSyncConfig();
+  if (cfg.ydProxy) {
+    return fetch(cfg.ydProxy + '/?url=' + encodeURIComponent(rawHref));
+  }
+  var sep = rawHref.indexOf('?') === -1 ? '?' : '&';
+  return fetch(rawHref + sep + '_t=' + Date.now());
+}
+
+
+
+
 var ydDriver = {
   isConfigured: function(cfg) { return !!cfg.ydToken; },
   ensureFolder: async function() {
@@ -175,11 +188,9 @@ var ydDriver = {
     if (res.status === 404) return { map: {}, meta: null };
     if (!res.ok) throw new Error('YD index ' + res.status);
     var data = await res.json();
-    // Убираем cache: 'no-store' на CDN downloader.disk.yandex.ru, чтобы избежать CORS preflight
-    var sep = data.href.indexOf('?') === -1 ? '?' : '&';
     var fileRes;
     try {
-      fileRes = await fetch(data.href + sep + '_t=' + Date.now());
+      fileRes = await ydFetchDownload(data.href);
     } catch (e) {
       throw new Error('YD download fetch error: ' + (e.message || e));
     }
@@ -187,6 +198,7 @@ var ydDriver = {
     var map = await fileRes.json();
     return { map: map, meta: null };
   },
+
   uploadIndex: async function(map) {
     await this.ensureFolder();
     await ydUploadRaw('app:/notally_index.json', JSON.stringify(map, null, 2), 'application/json');
