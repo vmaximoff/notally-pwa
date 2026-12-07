@@ -188,6 +188,13 @@ function switchScreen(screen) {
   var mNotes = document.getElementById('menuNotesBtn');
   var mImp = document.getElementById('menuImportantBtn');
   var mTasks = document.getElementById('menuTasksBtn');
+  var headerTitle = document.getElementById('headerTitle');
+
+  if (headerTitle) {
+    if (screen === 'tasks') headerTitle.textContent = 'Мои задачи';
+    else if (screen === 'important') headerTitle.textContent = 'Важное';
+    else headerTitle.textContent = 'Все заметки';
+  }
 
   if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
   if (mImp) mImp.classList.toggle('active', screen === 'important');
@@ -207,3 +214,4 @@ function switchScreen(screen) {
     renderNotes();
   }
 }
+
