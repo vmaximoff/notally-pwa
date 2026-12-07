@@ -36,13 +36,30 @@ header {
 
 .search-box {
   flex: 1;
+  min-width: 0;
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 24px;
-  padding: 10px 16px;
+  padding: 9px 10px;
   font-size: 16px;
   outline: none;
+}
+
+.search-box::placeholder {
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+
+@media (min-width: 900px) {
+  .workspace-left .search-box {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .workspace-left .search-box::placeholder {
+    font-size: 11px;
+  }
 }
 
 .icon-btn {
