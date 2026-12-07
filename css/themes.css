@@ -129,3 +129,13 @@ body.dark #editorModal.eink-pastel .modal-header .icon-btn {
   background: #252526;
   border-color: #3c4043;
 }
+
+/* Активная кнопка Pin в шапке редактора */
+#pinNoteBtn.pinned,
+body.dark #pinNoteBtn.pinned,
+body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
+  color: #f59e0b;
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
+
