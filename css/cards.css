@@ -1,12 +1,14 @@
 /* Сетка карточек и группы по датам */
+
 .grid {
-  padding: 4px 16px 24px;
+  padding: 14px 16px 24px;
   max-width: 960px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
+
 
 .notes-group {
   width: 100%;
