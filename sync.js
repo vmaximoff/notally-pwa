@@ -30,8 +30,6 @@ function getSyncConfig() {
     ghToken: localStorage.getItem('gh_token') || '',
     ydClientId: localStorage.getItem('yd_client_id') || '',
     ydToken: localStorage.getItem('yd_token') || '',
-        ydClientId: localStorage.getItem('yd_client_id') || '',
-    ydToken: localStorage.getItem('yd_token') || '',
     ydProxy: localStorage.getItem('yd_proxy') || ''
 
   };
