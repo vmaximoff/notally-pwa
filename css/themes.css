@@ -139,4 +139,8 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
   color: #ffffff;
 }
 
+body.dark #editorModal.eink-pastel .image-source-popover .popover-action-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8eaed;
+}
 
