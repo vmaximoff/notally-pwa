@@ -230,6 +230,40 @@ header {
   cursor: pointer;
 }
 
+
+
+
+.header-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0 2px;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 10px 16px;
+  font-size: 16px;
+  outline: none;
+}
+
+@media (max-width: 420px) {
+  .header-title {
+    font-size: 15px;
+  }
+  .search-box {
+    padding: 9px 12px;
+    font-size: 15px;
+  }
+}
+
 .btn-danger:active {
   background: #b3261e;
 }
