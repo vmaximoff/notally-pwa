@@ -393,6 +393,9 @@ function bindUIEvents() {
     localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
     localStorage.setItem('yd_client_id', document.getElementById('ydClientId').value.trim());
     localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
+        localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
+    localStorage.setItem('yd_proxy', document.getElementById('ydProxy').value.trim().replace(/\/+$/, ''));
+
     document.getElementById('settingsModal').classList.remove('open');
     syncWithCloud();
   };
