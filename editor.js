@@ -18,6 +18,83 @@ function renderReadonlyTags(tags) {
 }
 
 
+var allKnownTags = [];
+var isTagCloudExpanded = false;
+
+function renderTagSuggestions() {
+  var box = document.getElementById('tagSuggestionsBox');
+  var input = document.getElementById('noteTags');
+  if (!box || !input) return;
+  box.innerHTML = '';
+
+  if (isEditorReadMode || (currentNote && currentNote.deleted)) {
+    box.classList.remove('expanded');
+    return;
+  }
+
+  var rawVal = input.value;
+  var existingTags = parseTags(rawVal);
+
+  // Определяем последнее недописанное слово (после последнего пробела или запятой)
+  var parts = rawVal.split(/[\s,]+/);
+  var currentWord = (parts[parts.length - 1] || '').replace(/^#+/, '').toLowerCase();
+
+  var candidates = allKnownTags.filter(function(tag) {
+    // Исключаем теги, которые уже целиком введены в заметку
+    if (existingTags.indexOf(tag) !== -1 && tag.slice(1) !== currentWord) return false;
+    if (!currentWord) return true;
+    return tag.slice(1).indexOf(currentWord) !== -1;
+  });
+
+  if (candidates.length === 0) {
+    box.classList.remove('expanded');
+    return;
+  }
+
+  // В развёрнутом облаке сортируем по алфавиту, в компактной ленте — по популярности
+  var listToRender = isTagCloudExpanded
+    ? candidates.slice().sort()
+    : candidates.slice(0, 10);
+
+  box.classList.toggle('expanded', isTagCloudExpanded);
+
+  listToRender.forEach(function(tag) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tag-suggest-chip';
+    btn.textContent = tag;
+    // onmousedown с preventDefault, чтобы поле #noteTags не теряло фокус при тапе на телефоне
+    btn.onmousedown = function(e) {
+      e.preventDefault();
+      var prefix = rawVal.replace(/[^\s,]*$/, '');
+      if (prefix && !/[\s,]$/.test(prefix)) prefix += ' ';
+      input.value = prefix + tag + ' ';
+      renderTagSuggestions();
+      input.focus();
+    };
+    box.appendChild(btn);
+  });
+
+  // Если тегов больше 10 — добавляем кнопку разворота/сворачивания облака
+  if (candidates.length > 10) {
+    var toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'tag-suggest-chip tag-suggest-more';
+    toggleBtn.textContent = isTagCloudExpanded
+      ? 'Свернуть'
+      : '+' + (candidates.length - 10) + ' ещё';
+    toggleBtn.onmousedown = function(e) {
+      e.preventDefault();
+      isTagCloudExpanded = !isTagCloudExpanded;
+      renderTagSuggestions();
+      input.focus();
+    };
+    box.appendChild(toggleBtn);
+  }
+}
+
+
+
 function linkifyEditorBlocks(enableLinks) {
   var editables = document.querySelectorAll('#noteBlocks .block-text');
   var urlRegex = /(https?:\/\/[^\s<>"']+)/g;
@@ -545,9 +622,19 @@ async function openEditor(note) {
 
   var allNotes = await getAllNotes();
   notesTitleMap = {};
+  var tagFreq = {};
   allNotes.forEach(function(n) {
-    if (!n.deleted) notesTitleMap[n.id] = n.title || 'Без заголовка';
+    if (!n.deleted) {
+      notesTitleMap[n.id] = n.title || 'Без заголовка';
+      (n.tags || []).forEach(function(t) {
+        tagFreq[t] = (tagFreq[t] || 0) + 1;
+      });
+    }
   });
+  allKnownTags = Object.keys(tagFreq).sort(function(a, b) {
+    return tagFreq[b] - tagFreq[a];
+  });
+
 
   var legacyRegex = /\[\[(note_[a-zA-Z0-9_]+)\|[^\]]+\]\]/g;
   var m;
