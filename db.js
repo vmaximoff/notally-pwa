@@ -134,3 +134,44 @@ function hardDeleteLocalNote(id) {
   }
   return dbOp('notes', 'readwrite', function(s) { return s.delete(id); });
 }
+
+
+function getAllLocalImageKeys() {
+  if (!db) return Promise.resolve(Object.keys(memoryImages));
+  return dbOp('images', 'readonly', function(s) {
+    return s.getAllKeys ? s.getAllKeys() : s.getAll();
+  }).then(function(res) {
+    if (!res) return [];
+    if (res.length > 0 && typeof res[0] === 'object') {
+      return res.map(function(item) { return item.hash; });
+    }
+    return res;
+  });
+}
+
+async function cleanupOrphanLocalImages() {
+  var allNotes = await getAllNotes();
+  var usedHashes = {};
+
+  allNotes.forEach(function(n) {
+    if (n.purged) return;
+    (n.images || []).forEach(function(h) { usedHashes[h] = true; });
+  });
+
+  // Защищаем картинки текущей открытой в редакторе заметки (если она ещё не сохранена)
+  if (typeof currentNote !== 'undefined' && currentNote && currentNote.images) {
+    currentNote.images.forEach(function(h) { usedHashes[h] = true; });
+  }
+
+  var storedKeys = await getAllLocalImageKeys();
+  var removedCount = 0;
+
+  for (var i = 0; i < storedKeys.length; i++) {
+    var hash = storedKeys[i];
+    if (!usedHashes[hash]) {
+      await deleteLocalImage(hash);
+      removedCount++;
+    }
+  }
+  return removedCount;
+}
