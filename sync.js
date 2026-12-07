@@ -100,7 +100,7 @@ var ghDriver = {
   downloadImage: async function(hash) {
     var file = await ghRequest('images/' + hash + '.webp');
     return (file && file.content) ? file.content.replace(/\n/g, '') : null;
-  }
+  },
 
   listImages: async function() {
     var list = await ghRequest('images');
