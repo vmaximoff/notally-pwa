@@ -251,11 +251,12 @@
 .tasks-view {
   max-width: 760px;
   margin: 0 auto;
-  padding: 4px 16px 24px;
+  padding: 14px 16px 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
+
 
 .task-group {
   display: flex;
@@ -336,6 +337,7 @@
 
 
 /* Каталог тегов */
+
 .tags-directory-view {
   max-width: 760px;
   margin: 0 auto;
@@ -344,6 +346,7 @@
   flex-direction: column;
   gap: 16px;
 }
+
 
 .tags-sort-bar {
   display: flex;
