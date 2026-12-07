@@ -260,6 +260,7 @@ async function syncWithCloud() {
     }
 
     if (typeof renderNotes === 'function') await renderNotes();
+    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
     setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
     } catch (err) {
     console.error(err);
