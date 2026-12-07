@@ -166,8 +166,12 @@ async function ydUploadRaw(diskPath, bodyData, contentType) {
 
 function ydFetchDownload(rawHref) {
   var cfg = getSyncConfig();
-  if (cfg.ydProxy) {
-    return fetch(cfg.ydProxy + '/?url=' + encodeURIComponent(rawHref));
+  var proxy = (cfg.ydProxy || '').trim().replace(/\/+$/, '');
+  if (proxy) {
+    if (proxy.indexOf('http://') !== 0 && proxy.indexOf('https://') !== 0) {
+      proxy = 'https://' + proxy;
+    }
+    return fetch(proxy + '/?url=' + encodeURIComponent(rawHref), { cache: 'no-store' });
   }
   var sep = rawHref.indexOf('?') === -1 ? '?' : '&';
   return fetch(rawHref + sep + '_t=' + Date.now());
