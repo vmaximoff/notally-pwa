@@ -57,15 +57,16 @@
 <body>
 
 
-  <header>
+<header>
   <button type="button" class="icon-btn" id="menuBtn" title="Меню">☰</button>
+  <button type="button" class="icon-btn" id="backToTagsBtn" title="Ко всем тегам" style="display:none;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
   <span class="header-title" id="headerTitle">Все заметки</span>
   <input type="search" id="searchInput" class="search-box" placeholder="Поиск по тексту и #тегам..." />
   <button type="button" class="icon-btn" id="viewToggleBtn" title="Переключить вид">☰</button>
 </header>
 
-
-<div class="tags-bar" id="tagsBar"></div>
 
 <div class="status-bar">
   <span id="statusText">Локальный режим (без облака)</span>
