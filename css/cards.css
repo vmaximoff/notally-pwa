@@ -318,3 +318,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* Оранжевая звёздочка у важных заметок и задач */
+.pin-star {
+  color: #f59e0b;
+  font-size: 13px;
+  line-height: 1;
+  vertical-align: baseline;
+}
+
+.card-date .pin-star {
+  margin-right: 5px;
+}
+
+.task-item-source .pin-star {
+  margin-left: 5px;
+}
