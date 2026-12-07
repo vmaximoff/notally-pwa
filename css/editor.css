@@ -360,4 +360,32 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
   color: #fff;
 }
 
+/* Цитата и моноширинный код */
+.block-row[data-type="quote"] {
+  border-left: 3px solid var(--accent);
+  background: rgba(26, 115, 232, 0.06);
+  padding: 6px 10px;
+  border-radius: 0 8px 8px 0;
+  margin: 2px 0;
+}
+
+.block-row[data-type="quote"] .block-text {
+  font-style: italic;
+  color: var(--muted);
+}
+
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: rgba(0, 0, 0, 0.07);
+  padding: 1px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.inline-code.copied {
+  background: rgba(26, 115, 232, 0.22);
+  color: var(--accent);
+}
 
