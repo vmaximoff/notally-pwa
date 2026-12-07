@@ -83,6 +83,11 @@ function buildFormattedBody(note, container) {
 
 
 function createNoteCard(note) {
+    card.dataset.noteId = note.id;
+  if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === note.id) {
+    card.classList.add('active-card');
+  }
+
   var card = document.createElement('div');
   card.className = 'card';
   card.style.backgroundColor = resolveCardColor(note.color);
