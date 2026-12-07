@@ -295,6 +295,30 @@ async function syncWithCloud() {
       await driver.uploadIndex(remoteMap, remoteData.meta);
     }
 
+    // 1. Локальная очистка осиротевших картинок в IndexedDB
+    if (typeof cleanupOrphanLocalImages === 'function') {
+      await cleanupOrphanLocalImages();
+    }
+
+    // 2. Облачная очистка осиротевших картинок (на которые не ссылается ни одна заметка в remoteMap)
+    if (driver.listImages && driver.deleteImage) {
+      var usedCloudHashes = {};
+      Object.keys(remoteMap).forEach(function(id) {
+        var rNote = remoteMap[id];
+        if (!rNote || rNote.purged) return;
+        (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
+      });
+
+      var cloudImages = await driver.listImages();
+      for (var c = 0; c < cloudImages.length; c++) {
+        if (!usedCloudHashes[cloudImages[c].hash]) {
+          await driver.deleteImage(cloudImages[c]);
+        }
+      }
+    }
+
+    
+
     if (typeof renderNotes === 'function') await renderNotes();
     if (typeof updateMenuBadges === 'function') await updateMenuBadges();
     setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
