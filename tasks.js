@@ -155,9 +155,158 @@ async function renderTasksScreen() {
 }
 
 
+var tagsSortMode = 'alpha'; // 'alpha' | 'count'
+
+async function renderTagsScreen() {
+  var container = document.getElementById('tagsView');
+  if (!container) return;
+  container.innerHTML = '';
+
+  var searchEl = document.getElementById('searchInput');
+  var query = searchEl ? searchEl.value.trim().toLowerCase().replace(/^#+/, '') : '';
+
+  var allNotes = await getAllNotes();
+  var tagCounts = {};
+
+  allNotes.forEach(function(n) {
+    if (n.deleted) return;
+    (n.tags || []).forEach(function(t) {
+      tagCounts[t] = (tagCounts[t] || 0) + 1;
+    });
+  });
+
+  var allTags = Object.keys(tagCounts);
+  var filtered = allTags.filter(function(t) {
+    if (!query) return true;
+    return t.slice(1).toLowerCase().indexOf(query) !== -1;
+  });
+
+  var countEl = document.getElementById('countText');
+  if (countEl && currentScreen === 'tags' && !activeTagFilter) {
+    countEl.textContent = 'Тегов: ' + filtered.length;
+  }
+
+  if (allTags.length === 0) {
+    container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:36px 16px; font-size:15px;">Пока нет ни одного тега</div>';
+    return;
+  }
+
+  // Панель переключения сортировки
+  var controls = document.createElement('div');
+  controls.className = 'tags-sort-bar';
+
+  var btnAlpha = document.createElement('button');
+  btnAlpha.type = 'button';
+  btnAlpha.className = 'tag-chip' + (tagsSortMode === 'alpha' ? ' active' : '');
+  btnAlpha.textContent = 'По алфавиту';
+  btnAlpha.onclick = function() {
+    tagsSortMode = 'alpha';
+    renderTagsScreen();
+  };
+
+  var btnCount = document.createElement('button');
+  btnCount.type = 'button';
+  btnCount.className = 'tag-chip' + (tagsSortMode === 'count' ? ' active' : '');
+  btnCount.textContent = 'По популярности';
+  btnCount.onclick = function() {
+    tagsSortMode = 'count';
+    renderTagsScreen();
+  };
+
+  controls.appendChild(btnAlpha);
+  controls.appendChild(btnCount);
+  container.appendChild(controls);
+
+  if (filtered.length === 0) {
+    var empty = document.createElement('div');
+    empty.style.cssText = 'text-align:center; color:var(--muted); padding:24px 16px; font-size:15px;';
+    empty.textContent = 'Теги не найдены';
+    container.appendChild(empty);
+    return;
+  }
+
+  function createTagCard(tag) {
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'tag-dir-item';
+
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'tag-dir-name';
+    nameSpan.textContent = tag;
+
+    var cntSpan = document.createElement('span');
+    cntSpan.className = 'tag-dir-count';
+    cntSpan.textContent = tagCounts[tag];
+
+    item.appendChild(nameSpan);
+    item.appendChild(cntSpan);
+
+    item.onclick = function() {
+      activeTagFilter = tag;
+      var sInput = document.getElementById('searchInput');
+      if (sInput) sInput.value = '';
+      switchScreen('tags');
+    };
+    return item;
+  }
+
+  if (tagsSortMode === 'count') {
+    filtered.sort(function(a, b) {
+      return (tagCounts[b] - tagCounts[a]) || a.localeCompare(b, 'ru');
+    });
+    var listWrap = document.createElement('div');
+    listWrap.className = 'tags-dir-grid';
+    filtered.forEach(function(tag) {
+      listWrap.appendChild(createTagCard(tag));
+    });
+    container.appendChild(listWrap);
+  } else {
+    filtered.sort(function(a, b) { return a.localeCompare(b, 'ru'); });
+    var groups = {};
+    filtered.forEach(function(tag) {
+      var firstChar = (tag.slice(1).charAt(0) || '#').toUpperCase();
+      if (!groups[firstChar]) groups[firstChar] = [];
+      groups[firstChar].push(tag);
+    });
+
+    Object.keys(groups).sort(function(a, b) { return a.localeCompare(b, 'ru'); }).forEach(function(letter) {
+      var sec = document.createElement('div');
+      sec.className = 'task-group';
+
+      var title = document.createElement('div');
+      title.className = 'task-group-title';
+      title.textContent = letter;
+      sec.appendChild(title);
+
+      var grid = document.createElement('div');
+      grid.className = 'tags-dir-grid';
+      groups[letter].forEach(function(tag) {
+        grid.appendChild(createTagCard(tag));
+      });
+
+      sec.appendChild(grid);
+      container.appendChild(sec);
+    });
+  }
+}
+
+
 async function updateMenuBadges() {
   var allNotes = await getAllNotes();
 
+  var tagsBadge = document.getElementById('tagsCountBadge');
+  if (tagsBadge) {
+    var uniqueTags = {};
+    allNotes.forEach(function(n) {
+      if (n.deleted) return;
+      (n.tags || []).forEach(function(t) { uniqueTags[t] = true; });
+    });
+    var totalTags = Object.keys(uniqueTags).length;
+    tagsBadge.textContent = totalTags > 0 ? totalTags : '';
+  }
+
+
+  
   var tasksBadge = document.getElementById('tasksBadge');
   if (tasksBadge) {
     var totalTasks = 0;
@@ -186,46 +335,64 @@ async function updateMenuBadges() {
 var updateTasksBadge = updateMenuBadges;
 
 function switchScreen(screen) {
+  if (screen !== 'tags') {
+    activeTagFilter = '';
+  }
   currentScreen = screen;
+
   var notesGrid = document.getElementById('notesGrid');
-  var tagsBar = document.getElementById('tagsBar');
   var tasksView = document.getElementById('tasksView');
+  var tagsView = document.getElementById('tagsView');
   var viewBtn = document.getElementById('viewToggleBtn');
+  var backTagsBtn = document.getElementById('backToTagsBtn');
   var fabBtn = document.getElementById('addNoteBtn');
+
   var mNotes = document.getElementById('menuNotesBtn');
   var mImp = document.getElementById('menuImportantBtn');
   var mTasks = document.getElementById('menuTasksBtn');
+  var mTags = document.getElementById('menuTagsBtn');
   var mTrash = document.getElementById('menuTrashBtn');
   var headerTitle = document.getElementById('headerTitle');
+
+  if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
+  if (mImp) mImp.classList.toggle('active', screen === 'important');
+  if (mTasks) mTasks.classList.toggle('active', screen === 'tasks');
+  if (mTags) mTags.classList.toggle('active', screen === 'tags');
+  if (mTrash) mTrash.classList.toggle('active', screen === 'trash');
+
+  var isTagSelected = (screen === 'tags' && !!activeTagFilter);
+  if (backTagsBtn) backTagsBtn.style.display = isTagSelected ? '' : 'none';
+  if (fabBtn) fabBtn.style.display = (screen === 'trash') ? 'none' : '';
 
   if (headerTitle) {
     if (screen === 'tasks') headerTitle.textContent = 'Мои задачи';
     else if (screen === 'important') headerTitle.textContent = 'Важное';
     else if (screen === 'trash') headerTitle.textContent = 'Корзина';
+    else if (screen === 'tags') headerTitle.textContent = isTagSelected ? activeTagFilter : 'Теги';
     else headerTitle.textContent = 'Все заметки';
   }
 
-  if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
-  if (mImp) mImp.classList.toggle('active', screen === 'important');
-  if (mTasks) mTasks.classList.toggle('active', screen === 'tasks');
-  if (mTrash) mTrash.classList.toggle('active', screen === 'trash');
-
-  if (fabBtn) fabBtn.style.display = (screen === 'trash') ? 'none' : '';
-
   if (screen === 'tasks') {
     if (notesGrid) notesGrid.style.display = 'none';
-    if (tagsBar) tagsBar.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
     if (viewBtn) viewBtn.style.display = 'none';
     if (tasksView) tasksView.style.display = 'flex';
     renderTasksScreen();
+  } else if (screen === 'tags' && !activeTagFilter) {
+    if (notesGrid) notesGrid.style.display = 'none';
+    if (tasksView) tasksView.style.display = 'none';
+    if (viewBtn) viewBtn.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'flex';
+    renderTagsScreen();
   } else {
     if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
     if (notesGrid) notesGrid.style.display = '';
-    if (tagsBar) tagsBar.style.display = (screen === 'trash') ? 'none' : '';
     if (viewBtn) viewBtn.style.display = '';
     renderNotes();
   }
 }
+
 
 
 var updateTasksBadge = updateMenuBadges;
