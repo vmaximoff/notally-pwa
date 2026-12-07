@@ -325,7 +325,7 @@ function bindUIEvents() {
     toggleProviderFields(e.target.value);
   };
 
-  document.getElementById('ydAuthBtn').onclick = function() {
+   document.getElementById('ydAuthBtn').onclick = function() {
     var cid = document.getElementById('ydClientId').value.trim();
     if (!cid) {
       alert('Сначала введите ClientID приложения из oauth.yandex.ru');
@@ -333,8 +333,10 @@ function bindUIEvents() {
     }
     localStorage.setItem('yd_client_id', cid);
     localStorage.setItem('sync_provider', 'yandex');
-    window.location.href = 'https://yandex.ru' + encodeURIComponent(cid);
+    var oauthHost = ['https', '://', 'oauth.', 'yandex.ru'].join('');
+    window.location.href = oauthHost + '/authorize?response_type=token&client_id=' + encodeURIComponent(cid);
   };
+
 
 
 
