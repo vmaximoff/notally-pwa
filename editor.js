@@ -569,6 +569,20 @@ async function openEditor(note) {
 if (picker) picker.classList.remove('open');
 
   applyPinButtonState();
+
+
+  var isTrashed = !!currentNote.deleted;
+  document.getElementById('deleteNoteBtn').style.display = isTrashed ? 'none' : '';
+  document.getElementById('pinNoteBtn').style.display = isTrashed ? 'none' : '';
+  document.getElementById('toggleEditModeBtn').style.display = isTrashed ? 'none' : '';
+  document.getElementById('addImageLabel').style.display = isTrashed ? 'none' : '';
+  document.getElementById('colorPaletteBtn').style.display = isTrashed ? 'none' : '';
+
+  document.getElementById('restoreNoteBtn').style.display = isTrashed ? '' : 'none';
+  document.getElementById('purgeNoteBtn').style.display = isTrashed ? '' : 'none';
+
+
+  
   modal.classList.add('open');
 
   if (!isExisting) {
