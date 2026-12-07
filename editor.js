@@ -671,7 +671,12 @@ async function openEditor(note) {
   var imgPicker = document.getElementById('imageSourcePicker');
   if (imgPicker) imgPicker.classList.remove('open');
 
+    isTagCloudExpanded = false;
+  renderTagSuggestions();
+
   modal.classList.add('open');
+
+
 
   if (!isExisting) {
     document.getElementById('noteTitle').focus();
