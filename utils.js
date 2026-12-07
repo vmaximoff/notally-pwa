@@ -109,3 +109,69 @@ function getDateGroupInfo(timestamp) {
   var sortOrder = 100000 - (date.getFullYear() * 12 + date.getMonth());
   return { key: ymKey, label: ymLabel, order: sortOrder };
 }
+
+
+function renderRichInline(container, rawText, interactive) {
+  container.innerHTML = '';
+  if (!rawText) return;
+
+  // Ищем ссылки, **жирный** или `код`
+  var tokenRegex = /(https?:\/\/[^\s<>"']+|\*\*[^*\n]+?\*\*|`[^`\n]+?`)/g;
+  var lastIndex = 0;
+  var match;
+
+  while ((match = tokenRegex.exec(rawText)) !== null) {
+    if (match.index > lastIndex) {
+      container.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
+    }
+
+    var token = match[1];
+
+    if (token.indexOf('http://') === 0 || token.indexOf('https://') === 0) {
+      var cleanUrl = token.replace(/[.,;:!?)]+$/, '');
+      var trailing = token.slice(cleanUrl.length);
+      if (interactive) {
+        var a = document.createElement('a');
+        a.className = 'external-url';
+        a.href = cleanUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = cleanUrl;
+        a.onclick = function(e) { e.stopPropagation(); };
+        container.appendChild(a);
+      } else {
+        container.appendChild(document.createTextNode(cleanUrl));
+      }
+      if (trailing) {
+        container.appendChild(document.createTextNode(trailing));
+      }
+    } else if (token.indexOf('**') === 0 && token.slice(-2) === '**') {
+      var strong = document.createElement('strong');
+      strong.textContent = token.slice(2, -2);
+      container.appendChild(strong);
+    } else if (token.charAt(0) === '`' && token.slice(-1) === '`') {
+      var code = document.createElement('code');
+      code.className = 'inline-code';
+      code.textContent = token.slice(1, -1);
+      if (interactive && navigator.clipboard) {
+        code.title = 'Нажмите, чтобы скопировать';
+        (function(codeEl, val) {
+          codeEl.onclick = function(e) {
+            e.stopPropagation();
+            navigator.clipboard.writeText(val).then(function() {
+              codeEl.classList.add('copied');
+              setTimeout(function() { codeEl.classList.remove('copied'); }, 900);
+            }).catch(function() {});
+          };
+        })(code, token.slice(1, -1));
+      }
+      container.appendChild(code);
+    }
+
+    lastIndex = tokenRegex.lastIndex;
+  }
+
+  if (lastIndex < rawText.length) {
+    container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
+  }
+}
