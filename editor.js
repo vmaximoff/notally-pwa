@@ -103,6 +103,14 @@ if (picker) picker.classList.remove('open');
 }
 
 
+function applyPinButtonState() {
+  var btn = document.getElementById('pinNoteBtn');
+  if (!btn || !currentNote) return;
+  btn.classList.toggle('pinned', !!currentNote.pinned);
+}
+
+
+
 
 function getCurrentBlockRow() {
   var sel = window.getSelection();
@@ -495,7 +503,8 @@ async function openLinkPicker() {
 
 async function openEditor(note) {
   var isExisting = !!note;
-  currentNote = note ? {
+
+    currentNote = note ? {
     id: note.id,
     title: note.title || '',
     body: note.body || '',
@@ -503,6 +512,7 @@ async function openEditor(note) {
     links: (note.links || []).slice(),
     color: note.color || '#ffffff',
     images: (note.images || []).slice(),
+    pinned: !!note.pinned,
     updatedAt: note.updatedAt,
     deleted: !!note.deleted
   } : {
@@ -513,9 +523,11 @@ async function openEditor(note) {
     links: [],
     color: '#ffffff',
     images: [],
+    pinned: false,
     updatedAt: Date.now(),
     deleted: false
   };
+
 
   var modal = document.getElementById('editorModal');
   modal.style.backgroundColor = resolveCardColor(currentNote.color);
@@ -556,6 +568,7 @@ async function openEditor(note) {
   var picker = document.getElementById('colorPicker');
 if (picker) picker.classList.remove('open');
 
+  applyPinButtonState();
   modal.classList.add('open');
 
   if (!isExisting) {
@@ -679,12 +692,13 @@ async function saveAndCloseEditor() {
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
-  var hasImages = currentNote.images && currentNote.images.length > 0;
+ 
+    var hasImages = currentNote.images && currentNote.images.length > 0;
   var hasLinks = currentNote.links && currentNote.links.length > 0;
 
   document.getElementById('editorModal').classList.remove('open');
 
-  if (!title && !body && !hasImages && !hasLinks) return;
+  if (!title && !body && !hasImages && !hasLinks && !currentNote.pinned) return;
 
   currentNote.title = title;
   currentNote.body = body;
@@ -693,7 +707,9 @@ async function saveAndCloseEditor() {
   await saveLocalNote(currentNote);
   await renderNotes();
   if (currentScreen === 'tasks') await renderTasksScreen();
+  if (typeof updateMenuBadges === 'function') await updateMenuBadges();
 
   scheduleSync();
+
 }
 
