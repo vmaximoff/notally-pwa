@@ -331,8 +331,11 @@ function bindUIEvents() {
     }
     localStorage.setItem('yd_client_id', cid);
     localStorage.setItem('sync_provider', 'yandex');
-    window.location.href = 'https://yandex.ru' + encodeURIComponent(cid);
+    var redirectUri = window.location.origin + window.location.pathname;
+    window.location.href = 'https://yandex.ru' +
+      encodeURIComponent(cid) + '&redirect_uri=' + encodeURIComponent(redirectUri);
   };
+
 
   document.getElementById('menuSettingsBtn').onclick = function() {
     closeDrawer();
