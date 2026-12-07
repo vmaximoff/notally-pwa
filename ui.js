@@ -65,6 +65,21 @@ function applyTheme() {
 
 function bindUIEvents() {
 
+  var btnBold = document.getElementById('btnBold');
+  if (btnBold) {
+    btnBold.onmousedown = function(e) {
+      e.preventDefault();
+      toggleInlineMarker('**');
+    };
+  }
+
+  var btnCode = document.getElementById('btnCode');
+  if (btnCode) {
+    btnCode.onmousedown = function(e) {
+      e.preventDefault();
+      toggleInlineMarker('`');
+    };
+  }
 
   document.getElementById('menuTagsBtn').onclick = function() {
     closeDrawer();
