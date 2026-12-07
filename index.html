@@ -74,9 +74,9 @@
 </div>
 
 <main class="grid" id="notesGrid"></main>
+  
 <section class="tasks-view" id="tasksView" style="display:none;"></section>
-
-
+<section class="tags-directory-view" id="tagsView" style="display:none;"></section>
   
 <button type="button" class="fab" id="addNoteBtn">+</button>
 
@@ -113,6 +113,14 @@
       <span>Задачи</span>
       <span id="tasksBadge" class="tasks-nav-badge"></span>
     </button>
+        <button type="button" class="drawer-item" id="menuTagsBtn">
+      <span class="drawer-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+      </span>
+      <span>Теги</span>
+      <span id="tagsCountBadge" class="tasks-nav-badge"></span>
+    </button>
+
 
    
 
