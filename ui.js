@@ -64,6 +64,58 @@ function applyTheme() {
 
 
 function bindUIEvents() {
+
+//переход в корзину, восстановление заметки и её полное стирание с удалением WebP-картинок 
+    document.getElementById('menuTrashBtn').onclick = function() {
+    closeDrawer();
+    switchScreen('trash');
+  };
+
+  document.getElementById('restoreNoteBtn').onclick = async function() {
+    if (!currentNote) return;
+    currentNote.deleted = false;
+    currentNote.purged = false;
+    currentNote.updatedAt = Date.now();
+    await saveLocalNote(currentNote);
+    document.getElementById('editorModal').classList.remove('open');
+    await renderNotes();
+    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+    scheduleSync();
+  };
+
+  document.getElementById('purgeNoteBtn').onclick = async function() {
+    if (!currentNote) return;
+    if (!confirm('Стереть заметку и её фото навсегда без возможности восстановления?')) return;
+
+    // 1. Удаляем прикреплённые WebP-картинки из локальной базы
+    var imgsToRemove = (currentNote.images || []).slice();
+    for (var i = 0; i < imgsToRemove.length; i++) {
+      await deleteLocalImage(imgsToRemove[i]);
+    }
+
+    // 2. Оставляем лёгкое «надгробие» для синхронизации удаления между устройствами
+    var tombstone = {
+      id: currentNote.id,
+      title: '',
+      body: '',
+      tags: [],
+      links: [],
+      images: [],
+      color: '#ffffff',
+      pinned: false,
+      deleted: true,
+      purged: true,
+      updatedAt: Date.now()
+    };
+
+    await saveLocalNote(tombstone);
+    document.getElementById('editorModal').classList.remove('open');
+    await renderNotes();
+    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+    scheduleSync();
+  };
+
+  
   // Форматирование и лайтбокс
   document.getElementById('btnText').onclick = function() { setActiveBlockType('text'); };
   document.getElementById('btnSubh').onclick = function() { setActiveBlockType('subh'); };
