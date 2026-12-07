@@ -236,7 +236,8 @@
 
 /* Режим чтения */
 #editorModal.read-mode .format-bar,
-#editorModal.read-mode #addImageLabel,
+#editorModal.read-mode #addImageBtn,
+#editorModal.read-mode #imageSourcePicker,
 #editorModal.read-mode .del-img,
 #editorModal.read-mode .chip-del-btn,
 #editorModal.read-mode #noteTags,
@@ -244,6 +245,22 @@
 #editorModal.read-mode #colorPicker {
   display: none !important;
 }
+
+.image-source-popover {
+  border-radius: 18px;
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+.popover-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
 
 #editorModal.read-mode .note-link-chip {
   padding-right: 8px;
