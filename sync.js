@@ -29,7 +29,11 @@ function getSyncConfig() {
     ghRepo: localStorage.getItem('gh_repo') || '',
     ghToken: localStorage.getItem('gh_token') || '',
     ydClientId: localStorage.getItem('yd_client_id') || '',
-    ydToken: localStorage.getItem('yd_token') || ''
+    ydToken: localStorage.getItem('yd_token') || '',
+        ydClientId: localStorage.getItem('yd_client_id') || '',
+    ydToken: localStorage.getItem('yd_token') || '',
+    ydProxy: localStorage.getItem('yd_proxy') || ''
+
   };
 }
 
