@@ -61,25 +61,8 @@ header {
 }
 
 /* Панель тегов */
-.tags-bar {
-  display: flex;
-  gap: 6px;
-  padding: 10px 16px 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
 
-.tags-bar::-webkit-scrollbar {
-  display: none;
-}
 
-@media (min-width: 768px) {
-  .tags-bar {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-}
 
 .tag-chip {
   background: var(--surface);
