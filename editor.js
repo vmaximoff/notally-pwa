@@ -502,10 +502,6 @@ async function openLinkPicker() {
 
 
 
-
-
-
-
 async function openEditor(note) {
   var isExisting = !!note;
 
@@ -562,38 +558,39 @@ async function openEditor(note) {
   }
   currentNote.body = currentNote.body.replace(legacyRegex, '').trim();
 
-  renderEditorBlocks(currentNote.body);
+    renderEditorBlocks(currentNote.body);
   renderOutlinks();
   await renderBacklinks(currentNote.id);
   renderColorPicker();
   await renderEditorImages();
 
   applyEditorMode(isExisting);
-
-  var picker = document.getElementById('colorPicker');
-if (picker) picker.classList.remove('open');
-
   applyPinButtonState();
-
 
   var isTrashed = !!currentNote.deleted;
   document.getElementById('deleteNoteBtn').style.display = isTrashed ? 'none' : '';
   document.getElementById('pinNoteBtn').style.display = isTrashed ? 'none' : '';
   document.getElementById('toggleEditModeBtn').style.display = isTrashed ? 'none' : '';
-  document.getElementById('addImageLabel').style.display = isTrashed ? 'none' : '';
+  document.getElementById('addImageBtn').style.display = isTrashed ? 'none' : ''; // <-- заменили addImageLabel на addImageBtn
   document.getElementById('colorPaletteBtn').style.display = isTrashed ? 'none' : '';
 
   document.getElementById('restoreNoteBtn').style.display = isTrashed ? '' : 'none';
   document.getElementById('purgeNoteBtn').style.display = isTrashed ? '' : 'none';
 
+  var picker = document.getElementById('colorPicker');
+  if (picker) picker.classList.remove('open');
 
-  
+  // <-- добавили сброс состояния поповера фото
+  var imgPicker = document.getElementById('imageSourcePicker');
+  if (imgPicker) imgPicker.classList.remove('open');
+
   modal.classList.add('open');
 
   if (!isExisting) {
     document.getElementById('noteTitle').focus();
   }
 }
+
 
 
 
