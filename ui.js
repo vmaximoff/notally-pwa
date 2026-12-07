@@ -349,10 +349,12 @@ function bindUIEvents() {
 
   
 
-document.getElementById('searchInput').oninput = function(e) {
-  if (currentScreen === 'tasks') renderTasksScreen();
-  else renderNotes(e.target.value);
-};
+  document.getElementById('searchInput').oninput = function(e) {
+    if (currentScreen === 'tasks') renderTasksScreen();
+    else if (currentScreen === 'tags' && !activeTagFilter) renderTagsScreen();
+    else renderNotes(e.target.value);
+  };
+
 
   
   document.getElementById('closeSettingsBtn').onclick = function() {
