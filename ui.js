@@ -107,6 +107,11 @@ function bindUIEvents() {
   };
 
 
+  document.getElementById('pinNoteBtn').onclick = function() {
+    if (!currentNote) return;
+    currentNote.pinned = !currentNote.pinned;
+    applyPinButtonState();
+  };
 
 
 
@@ -252,7 +257,13 @@ document.getElementById('menuTasksBtn').onclick = function() {
   switchScreen('tasks');
 };
 
+  document.getElementById('menuImportantBtn').onclick = function() {
+    closeDrawer();
+    switchScreen('important');
+  };
 
+
+  
   
   if (window.location.hash && window.location.hash.indexOf('access_token=') !== -1) {
     var match = window.location.hash.match(/access_token=([^&]+)/);
