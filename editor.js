@@ -856,33 +856,36 @@ async function renderEditorImages() {
 
 
 async function saveAndCloseEditor() {
-   if (currentNote && currentNote.deleted) {
-    document.getElementById('editorModal').classList.remove('open');
-    return;
-  }
+  var noteToSave = currentNote;
+  currentNote = null;
+
+  document.getElementById('editorModal').classList.remove('open');
+  if (typeof highlightActiveCard === 'function') highlightActiveCard();
+
+  if (!noteToSave || noteToSave.deleted) return;
+
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
- 
-    var hasImages = currentNote.images && currentNote.images.length > 0;
-  var hasLinks = currentNote.links && currentNote.links.length > 0;
 
-  document.getElementById('editorModal').classList.remove('open');
+  var hasImages = noteToSave.images && noteToSave.images.length > 0;
+  var hasLinks = noteToSave.links && noteToSave.links.length > 0;
 
-  if (!title && !body && !hasImages && !hasLinks && !currentNote.pinned) return;
+  if (!title && !body && !hasImages && !hasLinks && !noteToSave.pinned) return;
 
-  currentNote.title = title;
-  currentNote.body = body;
-  currentNote.tags = tags;
-  currentNote.updatedAt = Date.now();
-  await saveLocalNote(currentNote);
+  noteToSave.title = title;
+  noteToSave.body = body;
+  noteToSave.tags = tags;
+  noteToSave.updatedAt = Date.now();
+
+  await saveLocalNote(noteToSave);
   await renderNotes();
   if (currentScreen === 'tasks') await renderTasksScreen();
   if (typeof updateMenuBadges === 'function') await updateMenuBadges();
 
   scheduleSync();
-
 }
+
 
 
 async function saveCurrentNoteSilently() {
