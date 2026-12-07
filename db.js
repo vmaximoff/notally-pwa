@@ -117,3 +117,20 @@ async function getStorageStats() {
     sizeFormatted: sizeStr
   };
 }
+
+
+function deleteLocalImage(hash) {
+  if (!db) {
+    delete memoryImages[hash];
+    return Promise.resolve();
+  }
+  return dbOp('images', 'readwrite', function(s) { return s.delete(hash); });
+}
+
+function hardDeleteLocalNote(id) {
+  if (!db) {
+    memoryNotes = memoryNotes.filter(function(n) { return n.id !== id; });
+    return Promise.resolve();
+  }
+  return dbOp('notes', 'readwrite', function(s) { return s.delete(id); });
+}
