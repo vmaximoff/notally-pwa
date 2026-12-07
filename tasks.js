@@ -175,7 +175,58 @@ async function updateMenuBadges() {
     var totalImp = allNotes.filter(function(n) { return !n.deleted && n.pinned; }).length;
     impBadge.textContent = totalImp > 0 ? totalImp : '';
   }
+
+  var trashBadge = document.getElementById('trashBadge');
+  if (trashBadge) {
+    var totalTrash = allNotes.filter(function(n) { return !!n.deleted && !n.purged; }).length;
+    trashBadge.textContent = totalTrash > 0 ? totalTrash : '';
+  }
 }
+
+var updateTasksBadge = updateMenuBadges;
+
+function switchScreen(screen) {
+  currentScreen = screen;
+  var notesGrid = document.getElementById('notesGrid');
+  var tagsBar = document.getElementById('tagsBar');
+  var tasksView = document.getElementById('tasksView');
+  var viewBtn = document.getElementById('viewToggleBtn');
+  var fabBtn = document.getElementById('addNoteBtn');
+  var mNotes = document.getElementById('menuNotesBtn');
+  var mImp = document.getElementById('menuImportantBtn');
+  var mTasks = document.getElementById('menuTasksBtn');
+  var mTrash = document.getElementById('menuTrashBtn');
+  var headerTitle = document.getElementById('headerTitle');
+
+  if (headerTitle) {
+    if (screen === 'tasks') headerTitle.textContent = 'Мои задачи';
+    else if (screen === 'important') headerTitle.textContent = 'Важное';
+    else if (screen === 'trash') headerTitle.textContent = 'Корзина';
+    else headerTitle.textContent = 'Все заметки';
+  }
+
+  if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
+  if (mImp) mImp.classList.toggle('active', screen === 'important');
+  if (mTasks) mTasks.classList.toggle('active', screen === 'tasks');
+  if (mTrash) mTrash.classList.toggle('active', screen === 'trash');
+
+  if (fabBtn) fabBtn.style.display = (screen === 'trash') ? 'none' : '';
+
+  if (screen === 'tasks') {
+    if (notesGrid) notesGrid.style.display = 'none';
+    if (tagsBar) tagsBar.style.display = 'none';
+    if (viewBtn) viewBtn.style.display = 'none';
+    if (tasksView) tasksView.style.display = 'flex';
+    renderTasksScreen();
+  } else {
+    if (tasksView) tasksView.style.display = 'none';
+    if (notesGrid) notesGrid.style.display = '';
+    if (tagsBar) tagsBar.style.display = (screen === 'trash') ? 'none' : '';
+    if (viewBtn) viewBtn.style.display = '';
+    renderNotes();
+  }
+}
+
 
 var updateTasksBadge = updateMenuBadges;
 
