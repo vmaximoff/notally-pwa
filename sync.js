@@ -101,6 +101,25 @@ var ghDriver = {
     var file = await ghRequest('images/' + hash + '.webp');
     return (file && file.content) ? file.content.replace(/\n/g, '') : null;
   }
+
+  listImages: async function() {
+    var list = await ghRequest('images');
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter(function(item) { return item && item.name && item.name.endsWith('.webp'); })
+      .map(function(item) {
+        return { hash: item.name.replace(/\.webp$/, ''), sha: item.sha };
+      });
+  },
+  deleteImage: async function(imgInfo) {
+    if (!imgInfo || !imgInfo.sha) return;
+    await ghRequest('images/' + imgInfo.hash + '.webp', 'DELETE', {
+      message: 'cleanup orphan ' + imgInfo.hash,
+      sha: imgInfo.sha
+    });
+  }
+
+  
 };
 
 // --- Драйвер Яндекс Диск REST API ---
