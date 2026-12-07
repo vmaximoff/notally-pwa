@@ -100,12 +100,21 @@ function linkifyEditorBlocks(enableLinks) {
 
   editables.forEach(function(ed) {
     if (!enableLinks) {
-      ed.textContent = ed.textContent;
+      if (ed.dataset.rawText !== undefined) {
+        ed.textContent = ed.dataset.rawText;
+        delete ed.dataset.rawText;
+      } else {
+        ed.textContent = ed.textContent;
+      }
       return;
     }
-    renderRichInline(ed, ed.textContent, true);
+
+    var raw = ed.textContent;
+    ed.dataset.rawText = raw;
+    renderRichInline(ed, raw, true);
   });
 }
+
 
 
 
