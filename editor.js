@@ -210,7 +210,9 @@ function createBlockRow(type, text, done) {
   if (type === 'subh') editable.dataset.placeholder = 'Подзаголовок';
   else if (type === 'check') editable.dataset.placeholder = 'Пункт списка';
   else if (type === 'bullet') editable.dataset.placeholder = 'Элемент списка';
+  else if (type === 'quote') editable.dataset.placeholder = 'Цитата или выноска...';
   else editable.dataset.placeholder = 'Текст заметки...';
+
 
   row.appendChild(editable);
   return row;
@@ -226,22 +228,20 @@ function serializeEditorBlocks() {
     var type = row.dataset.type || 'text';
     var ed = row.querySelector('.block-text');
     var text = (ed ? ed.textContent : row.textContent).replace(/\n/g, ' ');
+
+
+    
     if (type === 'subh') lines.push('## ' + text);
+    else if (type === 'quote') lines.push('> ' + text);
     else if (type === 'check') {
       var cb = row.querySelector('input[type="checkbox"]');
       lines.push((cb && cb.checked ? '[x] ' : '[ ] ') + text);
     } else if (type === 'bullet') lines.push('- ' + text);
     else lines.push(text);
+
   });
   return lines.join('\n').trim();
 }
-
-
-
-
-
-
-
 
 
 
@@ -255,11 +255,15 @@ function renderEditorBlocks(bodyText) {
 
   lines.forEach(function(line) {
     var row;
-    if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
+    
+     if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
+    else if (line.indexOf('> ') === 0) row = createBlockRow('quote', line.slice(2), false);
     else if (line.indexOf('[ ] ') === 0) row = createBlockRow('check', line.slice(4), false);
     else if (line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) row = createBlockRow('check', line.slice(4), true);
     else if (line.indexOf('- ') === 0) row = createBlockRow('bullet', line.slice(2), false);
     else row = createBlockRow('text', line, false);
+
+
     container.appendChild(row);
   });
 
