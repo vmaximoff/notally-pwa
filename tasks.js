@@ -154,19 +154,30 @@ async function renderTasksScreen() {
   });
 }
 
-async function updateTasksBadge() {
-  var badge = document.getElementById('tasksBadge');
-  if (!badge) return;
+
+async function updateMenuBadges() {
   var allNotes = await getAllNotes();
-  var total = 0;
-  allNotes.forEach(function(n) {
-    if (n.deleted || !n.body) return;
-    n.body.split('\n').forEach(function(line) {
-      if (line.indexOf('[ ] ') === 0 && line.slice(4).trim() !== '') total++;
+
+  var tasksBadge = document.getElementById('tasksBadge');
+  if (tasksBadge) {
+    var totalTasks = 0;
+    allNotes.forEach(function(n) {
+      if (n.deleted || !n.body) return;
+      n.body.split('\n').forEach(function(line) {
+        if (line.indexOf('[ ] ') === 0 && line.slice(4).trim() !== '') totalTasks++;
+      });
     });
-  });
-  badge.textContent = total > 0 ? total : '';
+    tasksBadge.textContent = totalTasks > 0 ? totalTasks : '';
+  }
+
+  var impBadge = document.getElementById('importantBadge');
+  if (impBadge) {
+    var totalImp = allNotes.filter(function(n) { return !n.deleted && n.pinned; }).length;
+    impBadge.textContent = totalImp > 0 ? totalImp : '';
+  }
 }
+
+var updateTasksBadge = updateMenuBadges;
 
 function switchScreen(screen) {
   currentScreen = screen;
@@ -175,23 +186,24 @@ function switchScreen(screen) {
   var tasksView = document.getElementById('tasksView');
   var viewBtn = document.getElementById('viewToggleBtn');
   var mNotes = document.getElementById('menuNotesBtn');
+  var mImp = document.getElementById('menuImportantBtn');
   var mTasks = document.getElementById('menuTasksBtn');
+
+  if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
+  if (mImp) mImp.classList.toggle('active', screen === 'important');
+  if (mTasks) mTasks.classList.toggle('active', screen === 'tasks');
 
   if (screen === 'tasks') {
     if (notesGrid) notesGrid.style.display = 'none';
     if (tagsBar) tagsBar.style.display = 'none';
     if (viewBtn) viewBtn.style.display = 'none';
     if (tasksView) tasksView.style.display = 'flex';
-    if (mNotes) mNotes.classList.remove('active');
-    if (mTasks) mTasks.classList.add('active');
     renderTasksScreen();
   } else {
     if (tasksView) tasksView.style.display = 'none';
     if (notesGrid) notesGrid.style.display = '';
     if (tagsBar) tagsBar.style.display = '';
     if (viewBtn) viewBtn.style.display = '';
-    if (mTasks) mTasks.classList.remove('active');
-    if (mNotes) mNotes.classList.add('active');
     renderNotes();
   }
 }
