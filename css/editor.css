@@ -310,3 +310,54 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
   color: #ffffff;
 }
 
+
+/* Подсказки тегов в футере редактора */
+.tag-suggestions-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.tag-suggestions-bar.expanded {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  overflow-y: auto;
+  max-height: 148px;
+  padding: 4px 2px;
+}
+
+.tag-suggestions-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.tag-suggestions-bar:empty,
+#editorModal.read-mode .tag-suggestions-bar {
+  display: none !important;
+}
+
+.tag-suggest-chip {
+  background: rgba(26, 115, 232, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(26, 115, 232, 0.22);
+  border-radius: 12px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tag-suggest-more {
+  font-weight: 700;
+}
+
+.tag-suggest-chip:active {
+  background: var(--accent);
+  color: #fff;
+}
+
+
