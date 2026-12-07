@@ -167,18 +167,33 @@ function bindUIEvents() {
 
 
 
-    document.getElementById('colorPaletteBtn').onclick = function(e) {
+  document.getElementById('addImageBtn').onclick = function(e) {
     e.stopPropagation();
+    var colorPicker = document.getElementById('colorPicker');
+    if (colorPicker) colorPicker.classList.remove('open');
+    var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker) imgPicker.classList.toggle('open');
+  };
+
+  document.getElementById('colorPaletteBtn').onclick = function(e) {
+    e.stopPropagation();
+    var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker) imgPicker.classList.remove('open');
     var picker = document.getElementById('colorPicker');
     if (picker) picker.classList.toggle('open');
   };
 
   document.getElementById('editorModal').onclick = function(e) {
     var picker = document.getElementById('colorPicker');
-    if (picker && picker.classList.contains('open') && !picker.contains(e.target) && e.target.id !== 'colorPaletteBtn') {
+    if (picker && picker.classList.contains('open') && !picker.contains(e.target) && !e.target.closest('#colorPaletteBtn')) {
       picker.classList.remove('open');
     }
+    var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker && imgPicker.classList.contains('open') && !imgPicker.contains(e.target) && !e.target.closest('#addImageBtn')) {
+      imgPicker.classList.remove('open');
+    }
   };
+
 
   
   document.getElementById('addNoteBtn').onclick = function() { openEditor(null); };
