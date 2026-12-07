@@ -230,7 +230,12 @@ async function renderNotes(filter) {
   var q = filter.trim().toLowerCase();
   
   var visible = all
-    .filter(function(n) { return !n.deleted; })
+    .filter(function(n) {
+      if (currentScreen === 'trash') {
+        return !!n.deleted && !n.purged;
+      }
+      return !n.deleted;
+    })
     .filter(function(n) {
       if (currentScreen === 'important' && !n.pinned) return false;
       if (activeTagFilter && (n.tags || []).indexOf(activeTagFilter) === -1) return false;
@@ -241,8 +246,11 @@ async function renderNotes(filter) {
     })
     .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
 
-  var countLabel = (currentScreen === 'important') ? 'Важных: ' : 'Заметок: ';
+  var countLabel = (currentScreen === 'important')
+    ? 'Важных: '
+    : (currentScreen === 'trash' ? 'В корзине: ' : 'Заметок: ');
   document.getElementById('countText').textContent = countLabel + visible.length;
+
 
 
   document.getElementById('countText').textContent = 'Заметок: ' + visible.length;
