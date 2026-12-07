@@ -350,6 +350,9 @@ function bindUIEvents() {
     document.getElementById('ghToken').value = cfg.ghToken;
     document.getElementById('ydClientId').value = cfg.ydClientId;
     document.getElementById('ydToken').value = cfg.ydToken;
+        document.getElementById('ydToken').value = cfg.ydToken;
+    document.getElementById('ydProxy').value = cfg.ydProxy;
+
     document.getElementById('settingsModal').classList.add('open');
   };
 
