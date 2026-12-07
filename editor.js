@@ -879,3 +879,29 @@ async function saveAndCloseEditor() {
 
 }
 
+
+async function saveCurrentNoteSilently() {
+  var modal = document.getElementById('editorModal');
+  if (!modal || !modal.classList.contains('open') || !currentNote || currentNote.deleted) return;
+
+  var title = document.getElementById('noteTitle').value.trim();
+  var body = serializeEditorBlocks();
+  var tags = parseTags(document.getElementById('noteTags').value);
+  var hasImages = currentNote.images && currentNote.images.length > 0;
+  var hasLinks = currentNote.links && currentNote.links.length > 0;
+
+  if (!title && !body && !hasImages && !hasLinks && !currentNote.pinned) return;
+
+  // Проверяем, изменилось ли хоть что-то, чтобы не дёргать sync зря при простом просмотре
+  var tagsChanged = JSON.stringify(tags) !== JSON.stringify(currentNote.tags || []);
+  if (title === currentNote.title && body === currentNote.body && !tagsChanged) return;
+
+  currentNote.title = title;
+  currentNote.body = body;
+  currentNote.tags = tags;
+  currentNote.updatedAt = Date.now();
+  await saveLocalNote(currentNote);
+  scheduleSync();
+}
+
+
