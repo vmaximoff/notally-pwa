@@ -236,7 +236,12 @@ function serializeEditorBlocks() {
   rows.forEach(function(row) {
     var type = row.dataset.type || 'text';
     var ed = row.querySelector('.block-text');
-    var text = (ed ? ed.textContent : row.textContent).replace(/\n/g, ' ');
+
+    var rawVal = ed
+  ? (ed.dataset.rawText !== undefined ? ed.dataset.rawText : ed.textContent)
+  : row.textContent;
+var text = rawVal.replace(/\n/g, ' ');
+
 
 
     
