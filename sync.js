@@ -122,15 +122,21 @@ var ghDriver = {
   
 };
 
+
+
 // --- Драйвер Яндекс Диск REST API ---
 function ydApi(endpoint, method) {
   var cfg = getSyncConfig();
   return fetch('https://yandex.net' + endpoint, {
     method: method || 'GET',
-    headers: { 'Authorization': 'OAuth ' + cfg.ydToken },
+    headers: {
+      'Authorization': 'OAuth ' + cfg.ydToken,
+      'Accept': 'application/json'
+    },
     cache: 'no-store'
   });
 }
+
 
 async function ydUploadRaw(diskPath, bodyData, contentType) {
   var res = await ydApi('/resources/upload?path=' + encodeURIComponent(diskPath) + '&overwrite=true');
