@@ -216,12 +216,12 @@ var ydDriver = {
     var res = await ydApi('/resources/download?path=' + encodeURIComponent(path));
     if (!res.ok) return null;
     var data = await res.json();
-    var sep = data.href.indexOf('?') === -1 ? '?' : '&';
-    var fileRes = await fetch(data.href + sep + '_t=' + Date.now());
+    var fileRes = await ydFetchDownload(data.href);
     if (!fileRes.ok) return null;
     var blob = await fileRes.blob();
     return await blobToBase64(blob);
   },
+
   listImages: async function() {
     var res = await ydApi('/resources?path=' + encodeURIComponent('app:/images') + '&limit=1000');
     if (!res.ok) return [];
