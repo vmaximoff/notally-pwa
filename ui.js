@@ -210,15 +210,28 @@ function bindUIEvents() {
   };
 
   // Загрузка картинок
-  document.getElementById('imageInput').onchange = async function(e) {
-    var file = e.target.files[0];
-    if (!file) return;
+  async function handleSelectedImageFile(file) {
+    if (!file || !currentNote) return;
     var compressed = await compressImageToWebP(file);
     await saveLocalImage({ hash: compressed.hash, dataUrl: compressed.dataUrl, base64: compressed.base64, synced: false });
     currentNote.images.push(compressed.hash);
     await renderEditorImages();
+  }
+
+  document.getElementById('imageInput').onchange = async function(e) {
+    var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker) imgPicker.classList.remove('open');
+    await handleSelectedImageFile(e.target.files[0]);
     e.target.value = '';
   };
+
+  document.getElementById('cameraInput').onchange = async function(e) {
+    var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker) imgPicker.classList.remove('open');
+    await handleSelectedImageFile(e.target.files[0]);
+    e.target.value = '';
+  };
+
 
   // Меню, тема, вид и настройки
   document.getElementById('menuBtn').onclick = openDrawer;
