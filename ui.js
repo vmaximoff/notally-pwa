@@ -65,6 +65,24 @@ function applyTheme() {
 
 function bindUIEvents() {
 
+
+  document.getElementById('menuTagsBtn').onclick = function() {
+    closeDrawer();
+    activeTagFilter = '';
+    var sInput = document.getElementById('searchInput');
+    if (sInput) sInput.value = '';
+    switchScreen('tags');
+  };
+
+  document.getElementById('backToTagsBtn').onclick = function() {
+    activeTagFilter = '';
+    var sInput = document.getElementById('searchInput');
+    if (sInput) sInput.value = '';
+    switchScreen('tags');
+  };
+
+
+  
 //переход в корзину, восстановление заметки и её полное стирание с удалением WebP-картинок 
     document.getElementById('menuTrashBtn').onclick = function() {
     closeDrawer();
