@@ -703,6 +703,10 @@ async function renderEditorImages() {
 
 
 async function saveAndCloseEditor() {
+   if (currentNote && currentNote.deleted) {
+    document.getElementById('editorModal').classList.remove('open');
+    return;
+  }
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
