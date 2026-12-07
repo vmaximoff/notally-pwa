@@ -81,8 +81,13 @@ function applyEditorMode(readMode) {
     modal.classList.add('read-mode');
     titleInput.readOnly = true;
     blocksBox.contentEditable = 'false';
+  
     var picker = document.getElementById('colorPicker');
 if (picker) picker.classList.remove('open');
+
+        var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker) imgPicker.classList.remove('open');
+
 
     linkifyEditorBlocks(true);
     renderReadonlyTags(parseTags(document.getElementById('noteTags').value));
