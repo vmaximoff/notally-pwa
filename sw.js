@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notally-pwa-v78';
+const CACHE_NAME = 'notally-pwa-v79';
 const ASSETS = [
   './',
   './index.html',
@@ -35,9 +35,12 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+
 self.addEventListener('fetch', (e) => {
   if (e.request.url.includes('://github.com')) return;
   e.respondWith(
-    caches.match(e.request).then((cached) => cached || fetch(e.request))
+    caches.match(e.request, { ignoreSearch: true }).then((cached) => cached || fetch(e.request))
   );
 });
+
+
