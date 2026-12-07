@@ -204,6 +204,22 @@ async function syncWithCloud() {
   var driver = (cfg.provider === 'yandex') ? ydDriver : ghDriver;
   var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : 'GitHub';
 
+
+async function syncWithCloud() {
+  if (typeof cleanupOrphanLocalImages === 'function') {
+    await cleanupOrphanLocalImages();
+  }
+
+  var cfg = getSyncConfig();
+  var driver = (cfg.provider === 'yandex') ? ydDriver : ghDriver;
+  var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : 'GitHub';
+
+  if (!driver.isConfigured(cfg)) {
+    setStatus('Локальный режим (без облака)');
+    return;
+  }
+
+  
   if (!driver.isConfigured(cfg)) {
     setStatus('Локальный режим (без облака)');
     return;
