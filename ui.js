@@ -226,6 +226,24 @@ function bindUIEvents() {
     document.getElementById('settingsModal').classList.add('open');
   };
 
+  document.getElementById('menuExportBtn').onclick = function() {
+    closeDrawer();
+    exportBackup();
+  };
+
+  document.getElementById('menuImportBtn').onclick = function() {
+    closeDrawer();
+    document.getElementById('backupFileInput').click();
+  };
+
+  document.getElementById('backupFileInput').onchange = function(e) {
+    var file = e.target.files[0];
+    if (file) importBackupFromFile(file);
+    e.target.value = '';
+  };
+
+  
+
 document.getElementById('searchInput').oninput = function(e) {
   if (currentScreen === 'tasks') renderTasksScreen();
   else renderNotes(e.target.value);
