@@ -132,10 +132,18 @@ async function renderTasksScreen() {
       textEl.textContent = task.text;
       bodyBox.appendChild(textEl);
 
-      var srcEl = document.createElement('div');
+           var srcEl = document.createElement('div');
       srcEl.className = 'task-item-source';
-      srcEl.textContent = '↗ ' + (task.note.title || 'Без заголовка');
+      srcEl.appendChild(document.createTextNode('↗ ' + (task.note.title || 'Без заголовка')));
+      if (task.note.pinned) {
+        var star = document.createElement('span');
+        star.className = 'pin-star';
+        star.textContent = '★';
+        star.title = 'Важная заметка';
+        srcEl.appendChild(star);
+      }
       bodyBox.appendChild(srcEl);
+
 
       row.appendChild(cb);
       row.appendChild(bodyBox);
