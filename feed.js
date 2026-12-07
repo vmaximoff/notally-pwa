@@ -233,3 +233,12 @@ async function renderNotes(filter) {
   });
 }
 
+
+function highlightActiveCard() {
+  var activeId = (typeof currentNote !== 'undefined' && currentNote) ? currentNote.id : '';
+  document.querySelectorAll('.card[data-note-id]').forEach(function(el) {
+    el.classList.toggle('active-card', el.dataset.noteId === activeId);
+  });
+}
+
+
