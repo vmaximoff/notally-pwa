@@ -145,18 +145,25 @@ async function ydUploadRaw(diskPath, bodyData, contentType) {
     throw new Error('YD upload link ' + res.status + ' ' + errBody);
   }
   var data = await res.json();
-  var putRes = await fetch(data.href, {
+  var putOpts = {
     method: 'PUT',
-    headers: contentType ? { 'Content-Type': contentType } : {},
     body: bodyData
-  });
+  };
+  if (contentType) {
+    putOpts.headers = { 'Content-Type': contentType };
+  }
+  var putRes;
+  try {
+    putRes = await fetch(data.href, putOpts);
+  } catch (e) {
+    throw new Error('YD PUT fetch error: ' + (e.message || e));
+  }
   if (!putRes.ok) throw new Error('YD put ' + putRes.status);
 }
 
 var ydDriver = {
   isConfigured: function(cfg) { return !!cfg.ydToken; },
   ensureFolder: async function() {
-    // Создаём папку приложения и подпапку images (игнорируем 409, если уже создана)
     await ydApi('/resources?path=' + encodeURIComponent('app:/'), 'PUT').catch(function() {});
     await ydApi('/resources?path=' + encodeURIComponent('app:/images'), 'PUT').catch(function() {});
   },
@@ -166,7 +173,15 @@ var ydDriver = {
     if (res.status === 404) return { map: {}, meta: null };
     if (!res.ok) throw new Error('YD index ' + res.status);
     var data = await res.json();
-    var fileRes = await fetch(data.href, { cache: 'no-store' });
+    // Убираем cache: 'no-store' на CDN downloader.disk.yandex.ru, чтобы избежать CORS preflight
+    var sep = data.href.indexOf('?') === -1 ? '?' : '&';
+    var fileRes;
+    try {
+      fileRes = await fetch(data.href + sep + '_t=' + Date.now());
+    } catch (e) {
+      throw new Error('YD download fetch error: ' + (e.message || e));
+    }
+    if (!fileRes.ok) throw new Error('YD file ' + fileRes.status);
     var map = await fileRes.json();
     return { map: map, meta: null };
   },
@@ -187,7 +202,8 @@ var ydDriver = {
     var res = await ydApi('/resources/download?path=' + encodeURIComponent(path));
     if (!res.ok) return null;
     var data = await res.json();
-    var fileRes = await fetch(data.href, { cache: 'no-store' });
+    var sep = data.href.indexOf('?') === -1 ? '?' : '&';
+    var fileRes = await fetch(data.href + sep + '_t=' + Date.now());
     if (!fileRes.ok) return null;
     var blob = await fileRes.blob();
     return await blobToBase64(blob);
