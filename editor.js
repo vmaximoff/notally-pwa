@@ -633,6 +633,9 @@ async function openLinkPicker() {
 
 
 async function openEditor(note) {
+  if (currentNote && (!note || note.id !== currentNote.id)) {
+    await saveCurrentNoteSilently();
+  }
   var isExisting = !!note;
 
     currentNote = note ? {
