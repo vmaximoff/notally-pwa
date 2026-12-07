@@ -201,12 +201,20 @@ function createNoteCard(note) {
     contentWrap.appendChild(tBox);
   }
 
-  if (note.updatedAt) {
+   if (note.updatedAt) {
     var dEl = document.createElement('div');
     dEl.className = 'card-date';
-    dEl.textContent = formatEditDate(note.updatedAt);
+    if (note.pinned) {
+      var star = document.createElement('span');
+      star.className = 'pin-star';
+      star.textContent = '★';
+      star.title = 'Важная заметка';
+      dEl.appendChild(star);
+    }
+    dEl.appendChild(document.createTextNode(formatEditDate(note.updatedAt)));
     contentWrap.appendChild(dEl);
   }
+
 
   card.appendChild(contentWrap);
   return card;
@@ -220,9 +228,11 @@ async function renderNotes(filter) {
   renderTagsBar(all);
 
   var q = filter.trim().toLowerCase();
+  
   var visible = all
     .filter(function(n) { return !n.deleted; })
     .filter(function(n) {
+      if (currentScreen === 'important' && !n.pinned) return false;
       if (activeTagFilter && (n.tags || []).indexOf(activeTagFilter) === -1) return false;
       if (!q) return true;
       var tagsStr = (n.tags || []).join(' ');
@@ -230,6 +240,10 @@ async function renderNotes(filter) {
       return haystack.indexOf(q) !== -1;
     })
     .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+
+  var countLabel = (currentScreen === 'important') ? 'Важных: ' : 'Заметок: ';
+  document.getElementById('countText').textContent = countLabel + visible.length;
+
 
   document.getElementById('countText').textContent = 'Заметок: ' + visible.length;
 
