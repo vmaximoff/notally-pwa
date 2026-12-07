@@ -146,6 +146,7 @@ function bindUIEvents() {
   document.getElementById('btnSubh').onclick = function() { setActiveBlockType('subh'); };
   document.getElementById('btnBullet').onclick = function() { setActiveBlockType('bullet'); };
   document.getElementById('btnCheck').onclick = function() { setActiveBlockType('check'); };
+  document.getElementById('btnQuote').onclick = function() { setActiveBlockType('quote'); };
 
   document.getElementById('btnLink').onclick = function() { openLinkPicker(); };
   document.getElementById('closeLinkPickerBtn').onclick = function() {
