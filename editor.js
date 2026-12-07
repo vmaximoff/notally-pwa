@@ -375,6 +375,77 @@ function setActiveBlockType(newType) {
 }
 
 
+function toggleInlineMarker(marker) {
+  var sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return;
+
+  var range = sel.getRangeAt(0);
+  var node = range.commonAncestorContainer;
+  if (node && node.nodeType === 3) node = node.parentNode;
+
+  var ed = node && node.closest ? node.closest('.block-text') : null;
+  if (!ed) return;
+
+  var mLen = marker.length;
+  var selectedText = range.toString();
+
+  // Вычисляем точные смещения выделения в символах внутри .block-text
+  var preRange = range.cloneRange();
+  preRange.selectNodeContents(ed);
+  preRange.setEnd(range.startContainer, range.startOffset);
+  var start = preRange.toString().length;
+  var end = start + selectedText.length;
+
+  var fullText = ed.textContent;
+  var newText = fullText;
+  var newStart = start;
+  var newEnd = end;
+
+  if (selectedText.length > 0) {
+    // 1. Если сам выделенный текст уже обрамлён маркером — снимаем его
+    if (
+      selectedText.length > mLen * 2 &&
+      selectedText.indexOf(marker) === 0 &&
+      selectedText.slice(-mLen) === marker
+    ) {
+      var unwrapped = selectedText.slice(mLen, -mLen);
+      newText = fullText.slice(0, start) + unwrapped + fullText.slice(end);
+      newEnd = start + unwrapped.length;
+    }
+    // 2. Если маркеры стоят прямо снаружи выделения — тоже снимаем их
+    else if (
+      start >= mLen &&
+      fullText.slice(start - mLen, start) === marker &&
+      fullText.slice(end, end + mLen) === marker
+    ) {
+      newText = fullText.slice(0, start - mLen) + selectedText + fullText.slice(end + mLen);
+      newStart = start - mLen;
+      newEnd = newStart + selectedText.length;
+    }
+    // 3. Оборачиваем выделенный фрагмент в маркеры
+    else {
+      newText = fullText.slice(0, start) + marker + selectedText + marker + fullText.slice(end);
+      newStart = start + mLen;
+      newEnd = newStart + selectedText.length;
+    }
+  } else {
+    // Ничего не выделено — вставляем парный маркер и ставим курсор внутрь
+    newText = fullText.slice(0, start) + marker + marker + fullText.slice(start);
+    newStart = start + mLen;
+    newEnd = newStart;
+  }
+
+  ed.textContent = newText;
+  ed.focus();
+
+  if (ed.firstChild) {
+    var r = document.createRange();
+    r.setStart(ed.firstChild, newStart);
+    r.setEnd(ed.firstChild, newEnd);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+}
 
 
 
