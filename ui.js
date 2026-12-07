@@ -65,6 +65,13 @@ function applyTheme() {
 
 function bindUIEvents() {
 
+  function onClick(id, fn) {
+  var el = document.getElementById(id);
+  if (el) el.onclick = fn;
+  else console.warn('Missing DOM element #' + id);
+}
+
+  
   var btnBold = document.getElementById('btnBold');
   if (btnBold) {
     btnBold.onmousedown = function(e) {
