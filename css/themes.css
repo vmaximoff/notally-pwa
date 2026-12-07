@@ -150,3 +150,18 @@ body.dark #editorModal.eink-pastel .meta-footer .tag-suggest-chip {
   border-color: rgba(138, 180, 248, 0.28);
   color: #8ab4f8;
 }
+
+
+body.dark .inline-code {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+body.dark .block-row[data-type="quote"] {
+  background: rgba(138, 180, 248, 0.08);
+}
+
+body.dark .card.eink-pastel .inline-code,
+body.dark #editorModal.eink-pastel .inline-code {
+  background: rgba(0, 0, 0, 0.1);
+}
+
