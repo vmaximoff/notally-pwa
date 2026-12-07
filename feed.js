@@ -3,66 +3,9 @@ function formatCardLineText(rawText) {
 }
 
 
-var isTagsExpanded = false;
 
-function renderTagsBar(allNotes) {
-  var bar = document.getElementById('tagsBar');
-  if (!bar) return;
-  bar.innerHTML = '';
 
-  var tagCounts = {};
-  allNotes.forEach(function(n) {
-    if (n.deleted) return;
-    (n.tags || []).forEach(function(t) {
-      tagCounts[t] = (tagCounts[t] || 0) + 1;
-    });
-  });
 
-  var tagSet = Object.keys(tagCounts);
-  if (tagSet.length === 0) return;
-
-  // Сортируем по популярности, а выбранный тег ставим первым
-  tagSet.sort(function(a, b) {
-    if (a === activeTagFilter) return -1;
-    if (b === activeTagFilter) return 1;
-    return tagCounts[b] - tagCounts[a];
-  });
-
-  var allChip = document.createElement('div');
-  allChip.className = 'tag-chip' + (activeTagFilter === '' ? ' active' : '');
-  allChip.textContent = 'Все';
-  allChip.onclick = function() {
-    activeTagFilter = '';
-    renderNotes(document.getElementById('searchInput').value);
-  };
-  bar.appendChild(allChip);
-
-  var LIMIT = 12;
-  var visibleTags = isTagsExpanded ? tagSet : tagSet.slice(0, LIMIT);
-
-  visibleTags.forEach(function(tag) {
-    var chip = document.createElement('div');
-    chip.className = 'tag-chip' + (activeTagFilter === tag ? ' active' : '');
-    chip.textContent = tag;
-    chip.onclick = function() {
-      activeTagFilter = (activeTagFilter === tag) ? '' : tag;
-      renderNotes(document.getElementById('searchInput').value);
-    };
-    bar.appendChild(chip);
-  });
-
-  if (tagSet.length > LIMIT) {
-    var moreBtn = document.createElement('div');
-    moreBtn.className = 'tag-chip';
-    moreBtn.style.fontWeight = '600';
-    moreBtn.textContent = isTagsExpanded ? 'Свернуть' : '+' + (tagSet.length - LIMIT) + ' ещё';
-    moreBtn.onclick = function() {
-      isTagsExpanded = !isTagsExpanded;
-      renderTagsBar(allNotes);
-    };
-    bar.appendChild(moreBtn);
-  }
-}
 
 
 
@@ -224,11 +167,10 @@ async function renderNotes(filter) {
   filter = (filter !== undefined) ? filter : document.getElementById('searchInput').value;
   var grid = document.getElementById('notesGrid');
   grid.innerHTML = '';
-  var all = await getAllNotes();
-  renderTagsBar(all);
+  
+   var all = await getAllNotes();
 
   var q = filter.trim().toLowerCase();
-  
   var visible = all
     .filter(function(n) {
       if (currentScreen === 'trash') {
@@ -246,14 +188,14 @@ async function renderNotes(filter) {
     })
     .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
 
-  var countLabel = (currentScreen === 'important')
-    ? 'Важных: '
-    : (currentScreen === 'trash' ? 'В корзине: ' : 'Заметок: ');
+  var countLabel = 'Заметок: ';
+  if (activeTagFilter) countLabel = 'По тегу ' + activeTagFilter + ': ';
+  else if (currentScreen === 'important') countLabel = 'Важных: ';
+  else if (currentScreen === 'trash') countLabel = 'В корзине: ';
+  
+  
   document.getElementById('countText').textContent = countLabel + visible.length;
 
-
-
-  document.getElementById('countText').textContent = 'Заметок: ' + visible.length;
 
   var groupsMap = {};
   visible.forEach(function(note) {
