@@ -395,41 +395,7 @@ function switchScreen(screen) {
 
 
 
-var updateTasksBadge = updateMenuBadges;
 
-function switchScreen(screen) {
-  currentScreen = screen;
-  var notesGrid = document.getElementById('notesGrid');
-  var tagsBar = document.getElementById('tagsBar');
-  var tasksView = document.getElementById('tasksView');
-  var viewBtn = document.getElementById('viewToggleBtn');
-  var mNotes = document.getElementById('menuNotesBtn');
-  var mImp = document.getElementById('menuImportantBtn');
-  var mTasks = document.getElementById('menuTasksBtn');
-  var headerTitle = document.getElementById('headerTitle');
 
-  if (headerTitle) {
-    if (screen === 'tasks') headerTitle.textContent = 'Мои задачи';
-    else if (screen === 'important') headerTitle.textContent = 'Важное';
-    else headerTitle.textContent = 'Все заметки';
-  }
 
-  if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
-  if (mImp) mImp.classList.toggle('active', screen === 'important');
-  if (mTasks) mTasks.classList.toggle('active', screen === 'tasks');
-
-  if (screen === 'tasks') {
-    if (notesGrid) notesGrid.style.display = 'none';
-    if (tagsBar) tagsBar.style.display = 'none';
-    if (viewBtn) viewBtn.style.display = 'none';
-    if (tasksView) tasksView.style.display = 'flex';
-    renderTasksScreen();
-  } else {
-    if (tasksView) tasksView.style.display = 'none';
-    if (notesGrid) notesGrid.style.display = '';
-    if (tagsBar) tagsBar.style.display = '';
-    if (viewBtn) viewBtn.style.display = '';
-    renderNotes();
-  }
-}
 
