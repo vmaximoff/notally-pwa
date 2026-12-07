@@ -406,3 +406,13 @@ body.dark .tag-dir-count {
 .task-item-source .pin-star {
   margin-left: 5px;
 }
+
+
+.card-quote {
+  border-left: 2.5px solid var(--accent);
+  padding-left: 8px;
+  margin: 3px 0;
+  font-style: italic;
+  color: var(--muted);
+  font-size: 13.5px;
+}
