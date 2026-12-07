@@ -1,5 +1,4 @@
-
-   if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(function() {});
 }
 if (navigator.storage && navigator.storage.persist) {
@@ -10,9 +9,48 @@ applyTheme();
 applyViewMode();
 bindUIEvents();
 
+async function handleLaunchParams() {
+  var params = new URLSearchParams(window.location.search);
+  var action = params.get('action');
+  var sharedTitle = (params.get('title') || '').trim();
+  var sharedText = (params.get('text') || '').trim();
+  var sharedUrl = (params.get('url') || '').trim();
+
+  var hasShare = !!(sharedTitle || sharedText || sharedUrl);
+  if (!action && !hasShare) return;
+
+  // Очищаем параметры из URL, чтобы при обновлении страницы они не сработали повторно
+  history.replaceState(null, '', window.location.pathname);
+
+  if (hasShare) {
+    var bodyParts = [];
+    if (sharedText) bodyParts.push(sharedText);
+    if (sharedUrl && sharedText.indexOf(sharedUrl) === -1) {
+      bodyParts.push(sharedUrl);
+    }
+    await openEditor(null);
+    if (sharedTitle) {
+      document.getElementById('noteTitle').value = sharedTitle;
+    }
+    if (bodyParts.length > 0 && typeof renderEditorBlocks === 'function') {
+      renderEditorBlocks(bodyParts.join('\n'));
+    }
+    return;
+  }
+
+  if (action === 'new') {
+    await openEditor(null);
+  } else if (action === 'tasks' && typeof switchScreen === 'function') {
+    switchScreen('tasks');
+  } else if (action === 'important' && typeof switchScreen === 'function') {
+    switchScreen('important');
+  }
+}
+
 initDB().then(async function() {
   await renderNotes();
-   if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+  if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+  await handleLaunchParams();
   syncWithGitHub();
 });
 
