@@ -259,10 +259,12 @@ function bindUIEvents() {
     if (!currentNote) return;
     currentNote.deleted = true;
     currentNote.updatedAt = Date.now();
-    await saveLocalNote(currentNote);
+        await saveLocalNote(currentNote);
     document.getElementById('editorModal').classList.remove('open');
     await renderNotes();
+    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
     scheduleSync();
+
   };
 
   // Загрузка картинок
