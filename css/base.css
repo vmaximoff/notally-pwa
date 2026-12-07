@@ -250,3 +250,109 @@ header {
 .btn-danger:active {
   background: #b3261e;
 }
+
+/* Заглушка пустого редактора (скрыта на мобильных) */
+.editor-empty-state {
+  display: none;
+}
+
+/* 2-колоночный Split-View для широких экранов (десктоп / горизонтальный планшет) */
+@media (min-width: 900px) {
+  body {
+    padding-bottom: 34px;
+    overflow: hidden;
+  }
+
+  .app-workspace {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    height: calc(100vh - 34px);
+    overflow: hidden;
+  }
+
+  .workspace-left {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    padding-bottom: 84px;
+  }
+
+  /* В левой колонке сетка адаптируется под ширину 360px */
+  .workspace-left .grid:not(.list-view) .notes-group-items {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .workspace-left .fab {
+    position: fixed;
+    left: 288px;
+    right: auto;
+    bottom: 48px;
+  }
+
+  /* Активная выбранная карточка в левом списке */
+  .card.active-card {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+
+  /* Правая колонка: постоянный редактор вместо полноэкранного модального окна */
+  #editorModal {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    padding: 0 24px 16px;
+    overflow-y: auto;
+  }
+
+  #editorModal .modal-header {
+    margin: 0 -24px 14px;
+    padding: 12px 24px;
+  }
+
+  #editorModal .meta-footer {
+    margin: 0 -24px -16px;
+    padding: 12px 24px;
+  }
+
+  /* Если заметка не выбрана — показываем заглушку вместо полей редактора */
+  #editorModal:not(.open) > *:not(.editor-empty-state) {
+    display: none !important;
+  }
+
+  #editorModal:not(.open) .editor-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 100%;
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+    user-select: none;
+  }
+
+  /* Поповеры цвета и фото позиционируем по центру правой колонки */
+  #editorModal .colors-popover {
+    left: calc(360px + (100vw - 360px) / 2);
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-workspace {
+    grid-template-columns: 400px 1fr;
+  }
+
+  .workspace-left .fab {
+    left: 328px;
+  }
+
+  #editorModal .colors-popover {
+    left: calc(400px + (100vw - 400px) / 2);
+  }
+}
+
