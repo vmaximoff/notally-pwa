@@ -597,14 +597,15 @@ async function openEditor(note) {
     id: 'note_' + Date.now(),
     title: '',
     body: '',
-    tags: [],
+    tags: activeTagFilter ? [activeTagFilter] : [],
     links: [],
     color: '#ffffff',
     images: [],
-    pinned: false,
+    pinned: (currentScreen === 'important'),
     updatedAt: Date.now(),
     deleted: false
   };
+
 
 
   var modal = document.getElementById('editorModal');
