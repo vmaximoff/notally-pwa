@@ -733,6 +733,8 @@ async function openEditor(note) {
 
   modal.classList.add('open');
 
+  modal.classList.add('open');
+  if (typeof highlightActiveCard === 'function') highlightActiveCard();
 
 
   if (!isExisting) {
