@@ -127,7 +127,7 @@ var ghDriver = {
 // --- Драйвер Яндекс Диск REST API ---
 function ydApi(endpoint, method) {
   var cfg = getSyncConfig();
-  return fetch('https://yandex.net' + endpoint, {
+  return fetch(['https', '://', 'cloud-api.', 'yandex.net/v1/disk'].join('') + endpoint, {
     method: method || 'GET',
     headers: {
       'Authorization': 'OAuth ' + cfg.ydToken,
