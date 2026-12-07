@@ -140,7 +140,10 @@ function ydApi(endpoint, method) {
 
 async function ydUploadRaw(diskPath, bodyData, contentType) {
   var res = await ydApi('/resources/upload?path=' + encodeURIComponent(diskPath) + '&overwrite=true');
-  if (!res.ok) throw new Error('YD upload link ' + res.status);
+  if (!res.ok) {
+    var errBody = await res.text().catch(function() { return ''; });
+    throw new Error('YD upload link ' + res.status + ' ' + errBody);
+  }
   var data = await res.json();
   var putRes = await fetch(data.href, {
     method: 'PUT',
@@ -153,7 +156,9 @@ async function ydUploadRaw(diskPath, bodyData, contentType) {
 var ydDriver = {
   isConfigured: function(cfg) { return !!cfg.ydToken; },
   ensureFolder: async function() {
-    await ydApi('/resources?path=' + encodeURIComponent('app:/images'), 'PUT');
+    // Создаём папку приложения и подпапку images (игнорируем 409, если уже создана)
+    await ydApi('/resources?path=' + encodeURIComponent('app:/'), 'PUT').catch(function() {});
+    await ydApi('/resources?path=' + encodeURIComponent('app:/images'), 'PUT').catch(function() {});
   },
   downloadIndex: async function() {
     await this.ensureFolder();
@@ -166,9 +171,11 @@ var ydDriver = {
     return { map: map, meta: null };
   },
   uploadIndex: async function(map) {
+    await this.ensureFolder();
     await ydUploadRaw('app:/notally_index.json', JSON.stringify(map, null, 2), 'application/json');
   },
   uploadImage: async function(hash, base64) {
+    await this.ensureFolder();
     var path = 'app:/images/' + hash + '.webp';
     var check = await ydApi('/resources?path=' + encodeURIComponent(path));
     if (check.status === 404) {
@@ -185,7 +192,7 @@ var ydDriver = {
     var blob = await fileRes.blob();
     return await blobToBase64(blob);
   },
-    listImages: async function() {
+  listImages: async function() {
     var res = await ydApi('/resources?path=' + encodeURIComponent('app:/images') + '&limit=1000');
     if (!res.ok) return [];
     var data = await res.json();
@@ -201,8 +208,12 @@ var ydDriver = {
     var path = 'app:/images/' + imgInfo.hash + '.webp';
     await ydApi('/resources?path=' + encodeURIComponent(path) + '&permanently=true', 'DELETE');
   }
-
 };
+
+
+
+
+
 
 // --- Единый процесс синхронизации ---
 
