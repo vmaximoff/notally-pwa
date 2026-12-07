@@ -38,7 +38,13 @@ self.addEventListener('activate', (e) => {
 
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('github.com') || e.request.url.includes('yandex.net') || e.request.url.includes('yandex.ru')) return;
+if (
+  e.request.url.includes('github.com') ||
+  e.request.url.includes('yandex.net') ||
+  e.request.url.includes('yandex.ru') ||
+  e.request.url.includes('workers.dev')
+) return;
+  
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => cached || fetch(e.request))
   );
