@@ -178,7 +178,24 @@ var ydDriver = {
     if (!fileRes.ok) return null;
     var blob = await fileRes.blob();
     return await blobToBase64(blob);
+  },
+    listImages: async function() {
+    var res = await ydApi('/resources?path=' + encodeURIComponent('app:/images') + '&limit=1000');
+    if (!res.ok) return [];
+    var data = await res.json();
+    var items = (data && data._embedded && data._embedded.items) || [];
+    return items
+      .filter(function(item) { return item && item.name && item.name.endsWith('.webp'); })
+      .map(function(item) {
+        return { hash: item.name.replace(/\.webp$/, '') };
+      });
+  },
+  deleteImage: async function(imgInfo) {
+    if (!imgInfo || !imgInfo.hash) return;
+    var path = 'app:/images/' + imgInfo.hash + '.webp';
+    await ydApi('/resources?path=' + encodeURIComponent(path) + '&permanently=true', 'DELETE');
   }
+
 };
 
 // --- Единый процесс синхронизации ---
