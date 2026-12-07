@@ -200,6 +200,32 @@ async function syncWithCloud() {
     var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
     var needPush = false;
 
+    var TOMBSTONE_TTL = 30 * 24 * 60 * 60 * 1000;
+    var nowTs = Date.now();
+
+    for (var g = 0; g < allIds.length; g++) {
+      var gId = allIds[g];
+      var gLoc = localMap[gId];
+      var gRem = remoteMap[gId];
+      var candidate = (gLoc && (!gRem || gLoc.updatedAt >= gRem.updatedAt)) ? gLoc : gRem;
+
+      if (candidate && candidate.deleted && (nowTs - (candidate.updatedAt || 0) > TOMBSTONE_TTL)) {
+        var oldImgs = (gLoc && gLoc.images) || (gRem && gRem.images) || [];
+        for (var im = 0; im < oldImgs.length; im++) {
+          await deleteLocalImage(oldImgs[im]);
+        }
+        await hardDeleteLocalNote(gId);
+        delete localMap[gId];
+        if (remoteMap[gId]) {
+          delete remoteMap[gId];
+          needPush = true;
+        }
+      }
+    }
+    allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
+
+
+    
     for (var k = 0; k < allIds.length; k++) {
       var id = allIds[k];
       var loc = localMap[id], rem = remoteMap[id];
