@@ -191,13 +191,20 @@ function bindUIEvents() {
       var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(digest)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+     
+
       var redirectUri = window.location.origin + window.location.pathname;
-      window.location.href = 'https://dropbox.com' +
+      var dbxAuthBase = ['https', '://', 'www.', 'dropbox.com', '/oauth2/authorize?client_id='].join('');
+      window.location.href = dbxAuthBase +
         encodeURIComponent(appKey) +
         '&response_type=code&token_access_type=offline' +
         '&code_challenge=' + encodeURIComponent(challenge) +
         '&code_challenge_method=S256' +
         '&redirect_uri=' + encodeURIComponent(redirectUri);
+
+      
+    
+      
     };
   }
 
