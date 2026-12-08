@@ -476,11 +476,25 @@ body.dark .comment-toggle-header {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 0 24px;
+  margin-top: 12px;
 }
 
 .editor-title-row #noteTitle {
   flex: 1;
   min-width: 0;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+#editorModal.read-mode .link-chip-del {
+  display: none !important;
 }
 
 .editor-archive-badge {
