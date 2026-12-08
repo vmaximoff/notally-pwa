@@ -393,3 +393,167 @@ async function syncWithCloud() {
 
 // Совместимость со старым именем вызова
 var syncWithGitHub = syncWithCloud;
+
+
+(async function handleDropboxOAuthReturn() {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code');
+  var verifier = sessionStorage.getItem('dbx_pkce_verifier');
+  var appKey = localStorage.getItem('dbx_app_key');
+
+  if (code && verifier && appKey) {
+    sessionStorage.removeItem('dbx_pkce_verifier');
+    history.replaceState(null, '', window.location.pathname);
+    try {
+      var redirectUri = window.location.origin + window.location.pathname;
+      var body = new URLSearchParams({
+        code: code,
+        grant_type: 'authorization_code',
+        client_id: appKey,
+        code_verifier: verifier,
+        redirect_uri: redirectUri
+      });
+      var res = await fetch('https://dropboxapi.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+      var data = await res.json();
+      if (data.refresh_token) {
+        localStorage.setItem('dbx_refresh_token', data.refresh_token);
+      }
+      if (data.access_token) {
+        localStorage.setItem('dbx_access_token', data.access_token);
+        localStorage.setItem('dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
+      }
+      localStorage.setItem('sync_provider', 'dropbox');
+      if (typeof syncWithGitHub === 'function') syncWithGitHub();
+    } catch (e) {
+      console.error('Dropbox OAuth error:', e);
+    }
+  }
+})();
+
+
+async function getValidDropboxToken() {
+  var cfg = getSyncConfig();
+  var exp = Number(localStorage.getItem('dbx_token_exp') || '0');
+  if (cfg.dbxAccessToken && Date.now() < exp) {
+    return cfg.dbxAccessToken;
+  }
+  if (!cfg.dbxAppKey || !cfg.dbxRefreshToken) {
+    throw new Error('Dropbox не авторизован');
+  }
+  var body = new URLSearchParams({
+    grant_type: 'refresh_token',
+    refresh_token: cfg.dbxRefreshToken,
+    client_id: cfg.dbxAppKey
+  });
+  var res = await fetch('https://dropboxapi.com', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  });
+  if (!res.ok) throw new Error('DBX token ' + res.status);
+  var data = await res.json();
+  localStorage.setItem('dbx_access_token', data.access_token);
+  localStorage.setItem('dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
+  return data.access_token;
+}
+
+var dropboxDriver = {
+  isConfigured: function(cfg) {
+    return !!(cfg.dbxAppKey && cfg.dbxRefreshToken);
+  },
+  downloadIndex: async function() {
+    var token = await getValidDropboxToken();
+    var res = await fetch('https://dropboxapi.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Dropbox-API-Arg': JSON.stringify({ path: '/notally_index.json' })
+      }
+    });
+    if (res.status === 409) return { map: {}, meta: null };
+    if (!res.ok) throw new Error('DBX index ' + res.status);
+    var map = await res.json();
+    return { map: map, meta: null };
+  },
+  uploadIndex: async function(map) {
+    var token = await getValidDropboxToken();
+    var res = await fetch('https://dropboxapi.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/octet-stream',
+        'Dropbox-API-Arg': JSON.stringify({
+          path: '/notally_index.json',
+          mode: 'overwrite',
+          mute: true
+        })
+      },
+      body: JSON.stringify(map, null, 2)
+    });
+    if (!res.ok) throw new Error('DBX upload ' + res.status);
+  },
+  uploadImage: async function(hash, base64) {
+    var token = await getValidDropboxToken();
+    var blob = base64ToBlob(base64, 'image/webp');
+    var res = await fetch('https://dropboxapi.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/octet-stream',
+        'Dropbox-API-Arg': JSON.stringify({
+          path: '/images/' + hash + '.webp',
+          mode: 'overwrite',
+          mute: true
+        })
+      },
+      body: blob
+    });
+    if (!res.ok) throw new Error('DBX img up ' + res.status);
+  },
+  downloadImage: async function(hash) {
+    var token = await getValidDropboxToken();
+    var res = await fetch('https://dropboxapi.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Dropbox-API-Arg': JSON.stringify({ path: '/images/' + hash + '.webp' })
+      }
+    });
+    if (!res.ok) return null;
+    var blob = await res.blob();
+    return await blobToBase64(blob);
+  },
+  listImages: async function() {
+    var token = await getValidDropboxToken();
+    var res = await fetch('https://dropboxapi.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ path: '/images' })
+    });
+    if (!res.ok) return [];
+    var data = await res.json();
+    return (data.entries || [])
+      .filter(function(e) { return e['.tag'] === 'file' && e.name.endsWith('.webp'); })
+      .map(function(e) { return { hash: e.name.replace(/\.webp$/, '') }; });
+  },
+  deleteImage: async function(imgInfo) {
+    if (!imgInfo || !imgInfo.hash) return;
+    var token = await getValidDropboxToken();
+    await fetch('https://dropboxapi.com', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ path: '/images/' + imgInfo.hash + '.webp' })
+    });
+  }
+};
+
