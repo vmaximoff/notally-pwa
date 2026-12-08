@@ -60,6 +60,18 @@ header {
   .workspace-left .search-box::placeholder {
     font-size: 11px;
   }
+
+  /* В левой колонке сетка адаптируется под ширину 420px только в режиме плитки */
+  .workspace-left .grid:not(.list-view):not(.compact-view) .notes-group-items {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid.compact-view .card.active-card {
+    box-shadow: inset 3px 0 0 var(--accent);
+    background-color: rgba(26, 115, 232, 0.08) !important;
+  }
+
+  
 }
 
 .icon-btn {
