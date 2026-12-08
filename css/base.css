@@ -372,6 +372,51 @@ header {
   #editorModal .colors-popover {
     left: calc(420px + (100vw - 420px) / 2);
   }
+
+  /* Прижимаем скролл правой колонки к самому правому краю экрана */
+  #editorModal .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: inherit;
+  }
+
+  #editorModal #noteBlocks {
+    overflow-y: visible;
+    flex: 1 0 auto;
+  }
+
+  /* Тонкие минималистичные полосы прокрутки для обеих колонок */
+  .workspace-left::-webkit-scrollbar,
+  #editorModal::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .workspace-left::-webkit-scrollbar-track,
+  #editorModal::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .workspace-left::-webkit-scrollbar-thumb,
+  #editorModal::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, 0.25);
+    border-radius: 999px;
+  }
+
+  .workspace-left::-webkit-scrollbar-thumb:hover,
+  #editorModal::-webkit-scrollbar-thumb:hover {
+    background: rgba(128, 128, 128, 0.45);
+  }
+
+  .workspace-left,
+  #editorModal {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.25) transparent;
+  }
+
+
+
+  
 }
 
 @media (min-width: 1280px) {
