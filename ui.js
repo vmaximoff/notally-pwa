@@ -207,6 +207,25 @@ function bindUIEvents() {
     switchScreen('tags');
   };
 
+    var menuGraphBtn = document.getElementById('menuGraphBtn');
+  if (menuGraphBtn) {
+    menuGraphBtn.onclick = function() {
+      closeDrawer();
+      switchScreen('graph');
+    };
+  }
+
+  var graphTagsBtn = document.getElementById('graphTagsBtn');
+  if (graphTagsBtn) {
+    graphTagsBtn.onclick = function() { toggleGraphTagEdges(); };
+  }
+
+  var graphOrphansBtn = document.getElementById('graphOrphansBtn');
+  if (graphOrphansBtn) {
+    graphOrphansBtn.onclick = function() { toggleGraphOrphans(); };
+  }
+
+
   document.getElementById('backToTagsBtn').onclick = function() {
     activeTagFilter = '';
     var sInput = document.getElementById('searchInput');
@@ -591,8 +610,10 @@ function toggleProviderFields(provider) {
   document.getElementById('searchInput').oninput = function(e) {
     if (currentScreen === 'tasks') renderTasksScreen();
     else if (currentScreen === 'tags' && !activeTagFilter) renderTagsScreen();
+    else if (currentScreen === 'graph' && typeof renderGraphScreen === 'function') renderGraphScreen();
     else renderNotes(e.target.value);
   };
+
 
 
   
