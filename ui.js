@@ -28,17 +28,25 @@ var ICON_GRID_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"
 function applyViewMode() {
   var grid = document.getElementById('notesGrid');
   var btn = document.getElementById('viewToggleBtn');
+  var mode = localStorage.getItem('view_mode') || 'grid';
   if (!grid || !btn) return;
-  if (viewMode === 'list') {
+
+  grid.classList.remove('list-view', 'compact-view');
+
+  if (mode === 'list') {
     grid.classList.add('list-view');
-    btn.innerHTML = ICON_GRID_SVG;
-    btn.title = 'Вид: Карточки';
+    btn.title = 'Режим: Список (нажмите для компактного)';
+    btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
+  } else if (mode === 'compact') {
+    grid.classList.add('compact-view');
+    btn.title = 'Режим: Компактный (нажмите для плитки)';
+    btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="14" x2="21" y2="14"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
   } else {
-    grid.classList.remove('list-view');
-    btn.innerHTML = ICON_LIST_SVG;
-    btn.title = 'Вид: Список';
+    btn.title = 'Режим: Плитка (нажмите для списка)';
+    btn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>';
   }
 }
+
 
 
 var ICON_MOON_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
@@ -304,10 +312,12 @@ function bindUIEvents() {
   document.getElementById('drawerBackdrop').onclick = closeDrawer;
 
   document.getElementById('viewToggleBtn').onclick = function() {
-    viewMode = (viewMode === 'grid') ? 'list' : 'grid';
-    localStorage.setItem('notally_view', viewMode);
+    var cur = localStorage.getItem('view_mode') || 'grid';
+    var next = (cur === 'grid') ? 'list' : (cur === 'list' ? 'compact' : 'grid');
+    localStorage.setItem('view_mode', next);
     applyViewMode();
   };
+
 
   document.getElementById('menuThemeBtn').onclick = function() {
     themeMode = (themeMode === 'light') ? 'dark' : 'light';
