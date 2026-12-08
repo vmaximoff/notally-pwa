@@ -179,12 +179,13 @@ function createNoteCard(note) {
   return card;
 }
 
+
 async function renderNotes(filter) {
   filter = (filter !== undefined) ? filter : document.getElementById('searchInput').value;
   var grid = document.getElementById('notesGrid');
   grid.innerHTML = '';
-  
-   var all = await getAllNotes();
+
+  var all = await getAllNotes();
 
   var q = filter.trim().toLowerCase();
   var visible = all
@@ -192,7 +193,14 @@ async function renderNotes(filter) {
       if (currentScreen === 'trash') {
         return !!n.deleted && !n.purged;
       }
-      return !n.deleted;
+      if (n.deleted) return false;
+      if (currentScreen === 'archive') {
+        return !!n.archived;
+      }
+      if (activeTagFilter) {
+        return true;
+      }
+      return !n.archived;
     })
     .filter(function(n) {
       if (currentScreen === 'important' && !n.pinned) return false;
@@ -207,11 +215,10 @@ async function renderNotes(filter) {
   var countLabel = 'Заметок: ';
   if (activeTagFilter) countLabel = 'По тегу ' + activeTagFilter + ': ';
   else if (currentScreen === 'important') countLabel = 'Важных: ';
+  else if (currentScreen === 'archive') countLabel = 'В архиве: ';
   else if (currentScreen === 'trash') countLabel = 'В корзине: ';
-  
-  
-  document.getElementById('countText').textContent = countLabel + visible.length;
 
+  document.getElementById('countText').textContent = countLabel + visible.length;
 
   var groupsMap = {};
   visible.forEach(function(note) {
@@ -246,6 +253,8 @@ async function renderNotes(filter) {
     grid.appendChild(sec);
   });
 }
+
+
 
 
 function highlightActiveCard() {
