@@ -944,6 +944,11 @@ function buildShareableText(rawBody, tags) {
 
     if (clean.indexOf('## ') === 0) return clean.slice(3);
     if (clean.indexOf('> ') === 0) return '❝ ' + clean.slice(2);
+    if (clean.indexOf('// ') === 0) {
+      var cRest = clean.slice(3);
+      var sIdx = cRest.indexOf(' | ');
+      return sIdx !== -1 ? '[Комментарий ' + cRest.slice(0, sIdx) + ': ' + cRest.slice(sIdx + 3) + ']' : cRest;
+    }
     if (clean.indexOf('[ ] ') === 0) return '☐ ' + clean.slice(4);
     if (clean.indexOf('[x] ') === 0 || clean.indexOf('[X] ') === 0) return '☑ ' + clean.slice(4);
     return clean;
@@ -956,6 +961,7 @@ function buildShareableText(rawBody, tags) {
 
   return parts.join('\n\n').trim();
 }
+
 
 async function copyCurrentNote() {
   if (!currentNote) return;
