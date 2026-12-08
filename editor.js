@@ -311,8 +311,7 @@ function renderEditorBlocks(bodyText) {
 
   lines.forEach(function(line) {
     var row;
-    
-       if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
+    if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
     else if (line.indexOf('> ') === 0) row = createBlockRow('quote', line.slice(2), false);
     else if (line.indexOf('// ') === 0) {
       var rest = line.slice(3);
@@ -327,10 +326,9 @@ function renderEditorBlocks(bodyText) {
     else if (line.indexOf('- ') === 0) row = createBlockRow('bullet', line.slice(2), false);
     else row = createBlockRow('text', line, false);
 
-
-
     container.appendChild(row);
   });
+
 
   container.onkeydown = function(e) {
     var row = getCurrentBlockRow();
