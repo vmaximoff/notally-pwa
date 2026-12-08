@@ -787,6 +787,10 @@ async function openEditor(note) {
   var isTrashed = !!currentNote.deleted;
   var isArchived = !!currentNote.archived && !isTrashed;
 
+  var archBadgeEl = document.getElementById('editorArchiveBadge');
+  if (archBadgeEl) archBadgeEl.style.display = isArchived ? 'inline-flex' : 'none';
+
+  
   document.getElementById('pinNoteBtn').style.display = (isTrashed || isArchived) ? 'none' : '';
   document.getElementById('shareNoteBtn').style.display = isTrashed ? 'none' : '';
   document.getElementById('copyNoteBtn').style.display = isTrashed ? 'none' : '';
