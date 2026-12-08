@@ -317,9 +317,22 @@
         <input type="url" id="ydProxy" placeholder="https://workers.dev" style="width:100%; margin-top:4px;">
       </label>
 
-    
-
     </div>
+
+        <!-- Поля для Dropbox -->
+    <div id="dbxFields" style="display:none; flex-direction:column; gap:14px;">
+      <label>App key (из Dropbox App Console):<br>
+        <input type="text" id="dbxAppKey" placeholder="xxxxxxxxxxxxxxx" style="width:100%; margin-top:4px;">
+      </label>
+      <button type="button" class="fmt-btn" id="dbxAuthBtn" style="padding:10px; display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+        <span>Подключить Dropbox (OAuth)</span>
+      </button>
+      <label>Refresh Token (заполняется автоматически):<br>
+        <input type="password" id="dbxRefreshToken" placeholder="Выдаётся после нажатия кнопки выше" style="width:100%; margin-top:4px;">
+      </label>
+    </div>
+
 
     <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
   </div>
