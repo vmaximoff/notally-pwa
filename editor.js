@@ -966,65 +966,7 @@ async function shareCurrentNote() {
 
 
 
-  
 
-  // Подготавливаем JPG-файлы, если в заметке есть картинки и браузер поддерживает шаринг файлов
-  var jpgFiles = [];
-  if (imgHashes.length > 0 && navigator.share && navigator.canShare) {
-    setStatus('Подготовка фото...');
-    for (var i = 0; i < imgHashes.length; i++) {
-      var imgData = await getLocalImage(imgHashes[i]);
-      if (imgData && imgData.dataUrl) {
-        var file = await dataUrlToJpgFile(imgData.dataUrl, 'note_' + (i + 1) + '.jpg');
-        if (file) jpgFiles.push(file);
-      }
-    }
-  }
-
-  try {
-    if (navigator.share) {
-      if (jpgFiles.length > 0 && navigator.canShare && navigator.canShare({ files: jpgFiles })) {
-        try {
-          await navigator.share({
-            title: title || 'Заметка',
-            text: shareText,
-            files: jpgFiles
-          });
-          setStatus('Отправлено');
-          return;
-        } catch (fileErr) {
-          // Если пользователь сам закрыл системное меню — выходим тихо
-          if (fileErr && fileErr.name === 'AbortError') {
-            setStatus('Локально сохранено');
-            return;
-          }
-          // Если конкретное приложение не приняло files + text — пробуем отправить только текст
-        }
-      }
-
-      if (shareText) {
-        await navigator.share({
-          title: title || 'Заметка',
-          text: shareText
-        });
-        setStatus('Отправлено');
-        return;
-      }
-    }
-
-    // Фолбэк для десктопных браузеров без Web Share API
-    if (navigator.clipboard && shareText) {
-      await navigator.clipboard.writeText(shareText);
-      setStatus('Текст заметки скопирован в буфер');
-      alert('Текст заметки скопирован в буфер обмена');
-    }
-  } catch (err) {
-    if (err && err.name !== 'AbortError') {
-      console.error(err);
-      setStatus('Не удалось поделиться');
-    }
-  }
-}
 
 
 async function saveAndCloseEditor() {
