@@ -250,167 +250,159 @@ var ydDriver = {
 
 
 
-
-
-
 // --- Единый процесс синхронизации ---
 var isSyncing = false;
 
 async function syncWithCloud() {
-  if (typeof cleanupOrphanLocalImages === 'function') {
-    await cleanupOrphanLocalImages();
-  }
+  if (isSyncing) return;
+  isSyncing = true;
 
-  var cfg = getSyncConfig();
-  var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
-  var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : (cfg.provider === 'dropbox' ? 'Dropbox' : 'GitHub');
-
-  if (!driver.isConfigured(cfg)) {
-    setStatus('Локальный режим (без облака)');
-    return;
-  }
-
-  setStatus('Синхронизация (' + label + ')...');
   try {
-
-        var syncKey = 'synced_' + cfg.provider;
-    var localNotes = await getAllNotes();
-
-    // Получаем реальный список картинок в облаке, чтобы догрузить те, которых там физически нет
-    var existingRemoteHashes = {};
-    if (driver.listImages) {
-      var existingList = await driver.listImages().catch(function() { return []; });
-      existingList.forEach(function(item) {
-        if (item && item.hash) existingRemoteHashes[item.hash] = true;
-      });
-    }
-
-    for (var i = 0; i < localNotes.length; i++) {
-      var note = localNotes[i];
-      if (note.deleted) continue;
-      var imgs = note.images || [];
-      for (var j = 0; j < imgs.length; j++) {
-        var hash = imgs[j];
-        var imgRecord = await getLocalImage(hash);
-        var isMissingInCloud = driver.listImages ? !existingRemoteHashes[hash] : !imgRecord[syncKey];
-        if (imgRecord && isMissingInCloud) {
-          var b64Payload = imgRecord.base64 || (imgRecord.dataUrl ? imgRecord.dataUrl.split(',')[1] : '');
-          if (b64Payload) {
-            await driver.uploadImage(hash, b64Payload);
-            imgRecord.base64 = b64Payload;
-            imgRecord[syncKey] = true;
-            existingRemoteHashes[hash] = true;
-            await saveLocalImage(imgRecord);
-          }
-        }
-      }
-    }
-
-
-    var remoteData = await driver.downloadIndex();
-
-
-
-
-    var remoteData = await driver.downloadIndex();
-    var remoteMap = remoteData.map || {};
-    var localMap = {};
-    localNotes.forEach(function(n) { localMap[n.id] = n; });
-    var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-    var needPush = false;
-
-    var TOMBSTONE_TTL = 30 * 24 * 60 * 60 * 1000;
-    var nowTs = Date.now();
-
-    for (var g = 0; g < allIds.length; g++) {
-      var gId = allIds[g];
-      var gLoc = localMap[gId];
-      var gRem = remoteMap[gId];
-      var candidate = (gLoc && (!gRem || gLoc.updatedAt >= gRem.updatedAt)) ? gLoc : gRem;
-
-      if (candidate && candidate.deleted && (nowTs - (candidate.updatedAt || 0) > TOMBSTONE_TTL)) {
-        var oldImgs = (gLoc && gLoc.images) || (gRem && gRem.images) || [];
-        for (var im = 0; im < oldImgs.length; im++) {
-          await deleteLocalImage(oldImgs[im]);
-        }
-        await hardDeleteLocalNote(gId);
-        delete localMap[gId];
-        if (remoteMap[gId]) {
-          delete remoteMap[gId];
-          needPush = true;
-        }
-      }
-    }
-    allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-
-
-    
-    for (var k = 0; k < allIds.length; k++) {
-      var id = allIds[k];
-      var loc = localMap[id], rem = remoteMap[id];
-      if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
-        remoteMap[id] = loc;
-        needPush = true;
-      } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
-        await saveLocalNote(rem);
-        var remImgs = rem.images || [];
-        for (var m = 0; m < remImgs.length; m++) {
-          var rHash = remImgs[m];
-        
-          if (!(await getLocalImage(rHash))) {
-            var b64 = await driver.downloadImage(rHash);
-            if (b64) {
-              var newImg = {
-                hash: rHash, base64: b64, dataUrl: 'data:image/webp;base64,' + b64
-              };
-              newImg[syncKey] = true;
-              await saveLocalImage(newImg);
-            }
-          }
-
-
-          
-        }
-      }
-    }
-
-    if (needPush) {
-      await driver.uploadIndex(remoteMap, remoteData.meta);
-    }
-
-    // 1. Локальная очистка осиротевших картинок в IndexedDB
     if (typeof cleanupOrphanLocalImages === 'function') {
       await cleanupOrphanLocalImages();
     }
 
-    // 2. Облачная очистка осиротевших картинок (на которые не ссылается ни одна заметка в remoteMap)
-    if (driver.listImages && driver.deleteImage) {
-      var usedCloudHashes = {};
-      Object.keys(remoteMap).forEach(function(id) {
-        var rNote = remoteMap[id];
-        if (!rNote || rNote.purged) return;
-        (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
-      });
+    var cfg = getSyncConfig();
+    var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
+    var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : (cfg.provider === 'dropbox' ? 'Dropbox' : 'GitHub');
 
-      var cloudImages = await driver.listImages();
-      for (var c = 0; c < cloudImages.length; c++) {
-        if (!usedCloudHashes[cloudImages[c].hash]) {
-          await driver.deleteImage(cloudImages[c]);
-        }
-      }
+    if (!driver.isConfigured(cfg)) {
+      setStatus('Локальный режим (без облака)');
+      return;
     }
 
-    
+    setStatus('Синхронизация (' + label + ')...');
+    try {
+      var syncKey = 'synced_' + cfg.provider;
+      var localNotes = await getAllNotes();
 
-    if (typeof renderNotes === 'function') await renderNotes();
-    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
-    setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
+      // Получаем реальный список картинок в облаке, чтобы догрузить те, которых там физически нет
+      var existingRemoteHashes = {};
+      if (driver.listImages) {
+        var existingList = await driver.listImages().catch(function() { return []; });
+        existingList.forEach(function(item) {
+          if (item && item.hash) existingRemoteHashes[item.hash] = true;
+        });
+      }
+
+      for (var i = 0; i < localNotes.length; i++) {
+        var note = localNotes[i];
+        if (note.deleted) continue;
+        var imgs = note.images || [];
+        for (var j = 0; j < imgs.length; j++) {
+          var hash = imgs[j];
+          var imgRecord = await getLocalImage(hash);
+          var isMissingInCloud = driver.listImages ? !existingRemoteHashes[hash] : (imgRecord && !imgRecord[syncKey]);
+          if (imgRecord && isMissingInCloud) {
+            var b64Payload = imgRecord.base64 || (imgRecord.dataUrl ? imgRecord.dataUrl.split(',')[1] : '');
+            if (b64Payload) {
+              await driver.uploadImage(hash, b64Payload);
+              imgRecord.base64 = b64Payload;
+              imgRecord[syncKey] = true;
+              existingRemoteHashes[hash] = true;
+              await saveLocalImage(imgRecord);
+            }
+          }
+        }
+      }
+
+      var remoteData = await driver.downloadIndex();
+      var remoteMap = remoteData.map || {};
+      var localMap = {};
+      localNotes.forEach(function(n) { localMap[n.id] = n; });
+      var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
+      var needPush = false;
+
+      var TOMBSTONE_TTL = 30 * 24 * 60 * 60 * 1000;
+      var nowTs = Date.now();
+
+      for (var g = 0; g < allIds.length; g++) {
+        var gId = allIds[g];
+        var gLoc = localMap[gId];
+        var gRem = remoteMap[gId];
+        var candidate = (gLoc && (!gRem || gLoc.updatedAt >= gRem.updatedAt)) ? gLoc : gRem;
+
+        if (candidate && candidate.deleted && (nowTs - (candidate.updatedAt || 0) > TOMBSTONE_TTL)) {
+          var oldImgs = (gLoc && gLoc.images) || (gRem && gRem.images) || [];
+          for (var im = 0; im < oldImgs.length; im++) {
+            await deleteLocalImage(oldImgs[im]);
+          }
+          await hardDeleteLocalNote(gId);
+          delete localMap[gId];
+          if (remoteMap[gId]) {
+            delete remoteMap[gId];
+            needPush = true;
+          }
+        }
+      }
+      allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
+
+      for (var k = 0; k < allIds.length; k++) {
+        var id = allIds[k];
+        var loc = localMap[id], rem = remoteMap[id];
+        if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
+          remoteMap[id] = loc;
+          needPush = true;
+        } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+          await saveLocalNote(rem);
+          var remImgs = rem.images || [];
+          for (var m = 0; m < remImgs.length; m++) {
+            var rHash = remImgs[m];
+            if (!(await getLocalImage(rHash))) {
+              var b64 = await driver.downloadImage(rHash);
+              if (b64) {
+                var newImg = {
+                  hash: rHash, base64: b64, dataUrl: 'data:image/webp;base64,' + b64
+                };
+                newImg[syncKey] = true;
+                await saveLocalImage(newImg);
+              }
+            }
+          }
+        }
+      }
+
+      if (needPush) {
+        await driver.uploadIndex(remoteMap, remoteData.meta);
+      }
+
+      // 1. Локальная очистка осиротевших картинок в IndexedDB
+      if (typeof cleanupOrphanLocalImages === 'function') {
+        await cleanupOrphanLocalImages();
+      }
+
+      // 2. Облачная очистка осиротевших картинок (на которые не ссылается ни одна заметка в remoteMap)
+      if (driver.listImages && driver.deleteImage) {
+        var usedCloudHashes = {};
+        Object.keys(remoteMap).forEach(function(id) {
+          var rNote = remoteMap[id];
+          if (!rNote || rNote.purged) return;
+          (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
+        });
+
+        var cloudImages = await driver.listImages();
+        for (var c = 0; c < cloudImages.length; c++) {
+          if (!usedCloudHashes[cloudImages[c].hash]) {
+            await driver.deleteImage(cloudImages[c]);
+          }
+        }
+      }
+
+      if (typeof renderNotes === 'function') await renderNotes();
+      if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+      setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
     } catch (err) {
-    console.error(err);
-    setStatus('Ошибка ' + label + ': ' + (err.message || err));
+      console.error(err);
+      setStatus('Ошибка ' + label + ': ' + (err.message || err));
+    }
+  } finally {
+    isSyncing = false;
   }
-
 }
+
+
+
+
 
 // Совместимость со старым именем вызова
 var syncWithGitHub = syncWithCloud;
