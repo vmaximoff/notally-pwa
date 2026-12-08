@@ -389,3 +389,7 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
   color: var(--accent);
 }
 
+/* Скрываем кнопку "Поделиться" в режиме редактирования для разгрузки шапки */
+#editorModal:not(.read-mode) #shareNoteBtn {
+  display: none !important;
+}
