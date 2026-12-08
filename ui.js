@@ -369,12 +369,24 @@ function bindUIEvents() {
     }
   };
 
-
-  document.getElementById('pinNoteBtn').onclick = function() {
+  document.getElementById('pinNoteBtn').onclick = async function() {
     if (!currentNote) return;
     currentNote.pinned = !currentNote.pinned;
     applyPinButtonState();
+
+    // Сохраняем сразу, чтобы звёздочка в левом списке и счётчик "Важные" обновлялись без закрытия заметки
+    if (!currentNote.deleted) {
+      currentNote.title = document.getElementById('noteTitle').value.trim();
+      currentNote.body = serializeEditorBlocks();
+      currentNote.tags = parseTags(document.getElementById('noteTags').value);
+      currentNote.updatedAt = Date.now();
+      await saveLocalNote(currentNote);
+      await renderNotes();
+      if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+      scheduleSync();
+    }
   };
+
 
   var shareNoteBtn = document.getElementById('shareNoteBtn');
   if (shareNoteBtn) {
