@@ -879,7 +879,8 @@ function dataUrlToJpgFile(dataUrl, fileName) {
   });
 }
 
-function buildShareableText(title, rawBody, tags) {
+
+function buildShareableText(rawBody, tags) {
   var lines = (rawBody || '').split('\n').map(function(line) {
     var clean = line.replace(/\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, '$2');
     if (clean.indexOf('[ ] ') === 0) return '☐ ' + clean.slice(4);
@@ -888,7 +889,6 @@ function buildShareableText(title, rawBody, tags) {
   });
 
   var parts = [];
-  if (title) parts.push(title);
   var bodyText = lines.join('\n').trim();
   if (bodyText) parts.push(bodyText);
   if (tags && tags.length > 0) parts.push(tags.join(' '));
@@ -902,13 +902,71 @@ async function shareCurrentNote() {
   var title = document.getElementById('noteTitle').value.trim();
   var rawBody = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
-  var shareText = buildShareableText(title, rawBody, tags);
+  var shareText = buildShareableText(rawBody, tags);
+  var clipboardText = (title ? title + (shareText ? '\n\n' + shareText : '') : shareText).trim();
 
   var imgHashes = (currentNote.images || []).slice();
-  if (!shareText && imgHashes.length === 0) {
+  if (!clipboardText && imgHashes.length === 0) {
     setStatus('Заметка пуста');
     return;
   }
+
+  var jpgFiles = [];
+  if (imgHashes.length > 0 && navigator.share && navigator.canShare) {
+    setStatus('Подготовка фото...');
+    for (var i = 0; i < imgHashes.length; i++) {
+      var imgData = await getLocalImage(imgHashes[i]);
+      if (imgData && imgData.dataUrl) {
+        var file = await dataUrlToJpgFile(imgData.dataUrl, 'note_' + (i + 1) + '.jpg');
+        if (file) jpgFiles.push(file);
+      }
+    }
+  }
+
+  try {
+    if (navigator.share) {
+      if (jpgFiles.length > 0 && navigator.canShare && navigator.canShare({ files: jpgFiles })) {
+        try {
+          var payloadWithFiles = { files: jpgFiles };
+          if (title) payloadWithFiles.title = title;
+          if (shareText) payloadWithFiles.text = shareText;
+          await navigator.share(payloadWithFiles);
+          setStatus('Отправлено');
+          return;
+        } catch (fileErr) {
+          if (fileErr && fileErr.name === 'AbortError') {
+            setStatus('Локально сохранено');
+            return;
+          }
+        }
+      }
+
+      if (title || shareText) {
+        var textPayload = {};
+        if (title) textPayload.title = title;
+        if (shareText) textPayload.text = shareText;
+        await navigator.share(textPayload);
+        setStatus('Отправлено');
+        return;
+      }
+    }
+
+    if (navigator.clipboard && clipboardText) {
+      await navigator.clipboard.writeText(clipboardText);
+      setStatus('Текст заметки скопирован в буфер');
+      alert('Текст заметки скопирован в буфер обмена');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') {
+      console.error(err);
+      setStatus('Не удалось поделиться');
+    }
+  }
+}
+
+
+
+  
 
   // Подготавливаем JPG-файлы, если в заметке есть картинки и браузер поддерживает шаринг файлов
   var jpgFiles = [];
