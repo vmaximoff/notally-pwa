@@ -547,39 +547,58 @@ function renderOutlinks() {
   if (!box) return;
   box.innerHTML = '';
 
-  var links = currentNote.links || [];
-  if (links.length === 0) return;
+  if (!currentNote || !Array.isArray(currentNote.links) || currentNote.links.length === 0) {
+    box.style.display = 'none';
+    return;
+  }
 
-  var iconBadge = document.createElement('span');
-  iconBadge.className = 'link-meta-badge';
-  iconBadge.title = 'Исходящие ссылки';
-  iconBadge.innerHTML = ICON_CLIP_SVG;
-  box.appendChild(iconBadge);
+  // Оставляем только ссылки на реально существующие и не удалённые заметки
+  var validLinks = currentNote.links.filter(function(targetId) {
+    return Object.prototype.hasOwnProperty.call(notesTitleMap, targetId);
+  });
 
-  links.forEach(function(targetId) {
-    var titleText = notesTitleMap[targetId] || 'Заметка';
+  if (validLinks.length !== currentNote.links.length) {
+    currentNote.links = validLinks;
+  }
+
+  if (validLinks.length === 0) {
+    box.style.display = 'none';
+    return;
+  }
+
+  box.style.display = 'flex';
+  validLinks.forEach(function(targetId) {
     var chip = document.createElement('span');
-    chip.className = 'note-link-chip';
+    chip.className = 'link-chip';
 
-    var label = document.createElement('span');
-    label.textContent = '↗ ' + titleText;
-    label.onclick = function() { navigateToLinkedNote(targetId); };
+    var textSpan = document.createElement('span');
+    textSpan.textContent = '↗ ' + notesTitleMap[targetId];
+    textSpan.onclick = async function() {
+      var all = await getAllNotes();
+      var target = all.find(function(n) { return n.id === targetId && !n.deleted; });
+      if (target) openEditor(target);
+    };
+    chip.appendChild(textSpan);
 
-    var del = document.createElement('span');
-    del.className = 'chip-del-btn';
-    del.textContent = '×';
-    del.title = 'Удалить связь';
-    del.onclick = function(e) {
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'link-chip-del';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Убрать связь';
+    delBtn.onclick = function(e) {
       e.stopPropagation();
       currentNote.links = currentNote.links.filter(function(id) { return id !== targetId; });
       renderOutlinks();
     };
+    chip.appendChild(delBtn);
 
-    chip.appendChild(label);
-    chip.appendChild(del);
     box.appendChild(chip);
   });
 }
+
+
+
+
 
 async function renderBacklinks(noteId) {
   var box = document.getElementById('backlinksBox');
