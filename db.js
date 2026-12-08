@@ -175,3 +175,27 @@ async function cleanupOrphanLocalImages() {
   }
   return removedCount;
 }
+
+
+async function removeBacklinksToNote(deletedId) {
+  if (!deletedId) return;
+  var all = await getAllNotes();
+  for (var i = 0; i < all.length; i++) {
+    var n = all[i];
+    if (!n || n.id === deletedId || n.purged) continue;
+    var hasLink = Array.isArray(n.links) && n.links.indexOf(deletedId) !== -1;
+    var legacyPattern = new RegExp('\\[\\[' + deletedId + '\\|[^\\]]+\\]\\]', 'g');
+    var hasLegacy = typeof n.body === 'string' && legacyPattern.test(n.body);
+
+    if (hasLink || hasLegacy) {
+      if (hasLink) {
+        n.links = n.links.filter(function(id) { return id !== deletedId; });
+      }
+      if (hasLegacy) {
+        n.body = n.body.replace(legacyPattern, '').trim();
+      }
+      n.updatedAt = Date.now();
+      await saveLocalNote(n);
+    }
+  }
+}
