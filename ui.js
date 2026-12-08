@@ -388,6 +388,8 @@ function bindUIEvents() {
   };
   document.getElementById('confirmDeleteBtn').onclick = async function() {
     document.getElementById('confirmModal').classList.remove('open');
+    currentNote = null;
+    highlightActiveCard();
     if (!currentNote) return;
     currentNote.deleted = true;
     currentNote.updatedAt = Date.now();
