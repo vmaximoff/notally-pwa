@@ -280,16 +280,21 @@ async function syncWithCloud() {
       var note = localNotes[i];
       if (note.deleted) continue;
       var imgs = note.images || [];
-      for (var j = 0; j < imgs.length; j++) {
+      
+          for (var j = 0; j < imgs.length; j++) {
         var hash = imgs[j];
         var imgRecord = await getLocalImage(hash);
         if (imgRecord && !imgRecord[syncKey]) {
-          await driver.uploadImage(hash, imgRecord.base64);
-          imgRecord[syncKey] = true;
-          await saveLocalImage(imgRecord);
+          var b64Payload = imgRecord.base64 || (imgRecord.dataUrl ? imgRecord.dataUrl.split(',')[1] : '');
+          if (b64Payload) {
+            await driver.uploadImage(hash, b64Payload);
+            imgRecord.base64 = b64Payload;
+            imgRecord[syncKey] = true;
+            await saveLocalImage(imgRecord);
+          }
         }
       }
-    }
+
 
 
     var remoteData = await driver.downloadIndex();
