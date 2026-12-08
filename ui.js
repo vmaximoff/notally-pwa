@@ -114,6 +114,17 @@ async function copyLightboxImage() {
   }
 }
 
+function updateProviderUI() {
+  var provEl = document.getElementById('cloudProvider');
+  var ghBox = document.getElementById('ghFields');
+  var ydBox = document.getElementById('ydFields');
+  var dbxBox = document.getElementById('dbxFields');
+  if (!provEl) return;
+  var p = provEl.value;
+  if (ghBox) ghBox.style.display = (p === 'github') ? 'flex' : 'none';
+  if (ydBox) ydBox.style.display = (p === 'yandex') ? 'flex' : 'none';
+  if (dbxBox) dbxBox.style.display = (p === 'dropbox') ? 'flex' : 'none';
+}
 
 
 function bindUIEvents() {
@@ -408,11 +419,17 @@ function bindUIEvents() {
   };
 
   
-  function toggleProviderFields(provider) {
-    document.getElementById('ghFields').style.display = (provider === 'github') ? 'flex' : 'none';
-    document.getElementById('ydFields').style.display = (provider === 'yandex') ? 'flex' : 'none';
-  }
+function toggleProviderFields(provider) {
+  document.getElementById('ghFields').style.display = (provider === 'github') ? 'flex' : 'none';
+  document.getElementById('ydFields').style.display = (provider === 'yandex') ? 'flex' : 'none';
+  document.getElementById('dbxFields').style.display = (provider === 'dropbox') ? 'flex' : 'none';
+}
 
+
+
+
+
+  
   document.getElementById('cloudProvider').onchange = function(e) {
     toggleProviderFields(e.target.value);
   };
