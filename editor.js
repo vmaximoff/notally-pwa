@@ -396,6 +396,31 @@ function renderEditorBlocks(bodyText) {
       focusBlockText(fresh.querySelector('.block-text'), true);
     }
   };
+
+  container.onpaste = function(e) {
+    e.preventDefault();
+    var text = (e.clipboardData || window.clipboardData).getData('text/plain');
+    if (!text) return;
+    // Убираем переносы строк внутри одной строки блока или заменяем на пробел
+    var cleanText = text.replace(/\r?\n+/g, ' ');
+    if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+      document.execCommand('insertText', false, cleanText);
+    } else {
+      var sel = window.getSelection();
+      if (!sel.rangeCount) return;
+      var range = sel.getRangeAt(0);
+      range.deleteContents();
+      var textNode = document.createTextNode(cleanText);
+      range.insertNode(textNode);
+      range.setStartAfter(textNode);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+  };
+
+
+  
 }
 
 
