@@ -1,4 +1,4 @@
-# Jotally (ex Notally PWA)
+# Jotally
 ### Open. Jot. Done. 
 ### Everything jotted, nothing lost!
 [English](#english) | [Русский](#русский)
@@ -117,3 +117,16 @@ Zero-build Vanilla JS / HTML5 / CSS3 stack. Deploy directly to any HTTPS static 
     ├── navigation.css  # Side drawer, image gallery, lightbox, backlink picker
     └── themes.css      # Dark theme (body.dark) and E-Ink pastel card overrides
 ```
+
+
+---
+
+## Лицензия / License
+
+**Jotally PWA** распространяется по модели двойного лицензирования (**Dual Licensing**):
+* **GNU AGPLv3** — бесплатно для личного использования и open-source проектов при условии сохранения открытости исходного кода ([LICENSE](./LICENSE)).
+* **Коммерческая лицензия** — для встраивания в закрытые коммерческие продукты и сервисы без обязательств AGPLv3 ([COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)).
+
+**Jotally PWA** is dual-licensed:
+* **GNU AGPLv3** — free for personal and open-source use under the terms of the [GNU Affero General Public License v3.0](./LICENSE).
+* **Commercial License** — required for integration into proprietary commercial products without AGPLv3 copyleft obligations ([COMMERCIAL-LICENSE.md](./COMMERCIAL-LICENSE.md)).
