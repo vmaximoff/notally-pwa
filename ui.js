@@ -141,6 +141,13 @@ function bindUIEvents() {
     };
   }
 
+
+    var btnComment = document.getElementById('btnComment');
+  if (btnComment) {
+    btnComment.onclick = function() { setActiveBlockType('comment'); };
+  }
+
+  
   var copyLightboxBtn = document.getElementById('copyLightboxBtn');
   if (copyLightboxBtn) {
     copyLightboxBtn.onclick = function(e) {
