@@ -121,11 +121,14 @@
   min-height: 24px;
 }
 
-.block-text:empty::before {
+/* Плейсхолдер показываем только в режиме редактирования, если в заметке всего одна пустая строка */
+#editorModal:not(.read-mode) .block-row:only-child .block-text:empty::before,
+#editorModal:not(.read-mode) .block-row[data-type="comment"] .block-text:empty::before {
   content: attr(data-placeholder);
-  color: rgba(0, 0, 0, 0.35);
+  color: var(--muted);
   pointer-events: none;
 }
+
 
 .block-row[data-type="subh"] .block-text {
   font-size: 18px;
