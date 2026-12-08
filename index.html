@@ -133,16 +133,27 @@
 
     <div class="preview-imgs" id="editorImages"></div>
     <input type="text" id="noteTitle" class="editor-title" placeholder="Заголовок" />
-    <div class="format-bar">
-      <button type="button" class="fmt-btn" id="btnText">¶ Текст</button>
-      <button type="button" class="fmt-btn" id="btnSubh">H Подзаголовок</button>
-      <button type="button" class="fmt-btn" id="btnBullet">• Список</button>
-      <button type="button" class="fmt-btn" id="btnCheck">☑ Чек-лист</button>
-      <button type="button" class="fmt-btn" id="btnQuote">❝ Цитата</button>
-      <button type="button" class="fmt-btn" id="btnBold"><b>B</b> Жирный</button>
-      <button type="button" class="fmt-btn" id="btnCode">&lt;/&gt; Код</button>
-      <button type="button" class="fmt-btn" id="btnLink">↗ Ссылка</button>
-    </div>
+
+    
+  <div class="format-bar">
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnText" title="Обычный текст">¶</button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnSubh" title="Подзаголовок"><b>H</b></button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnBullet" title="Маркированный список">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg>
+    </button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnCheck" title="Чек-лист">☑</button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnQuote" title="Цитата">❝</button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnBold" title="Жирный текст"><b>B</b></button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnCode" title="Моноширинный код">&lt;/&gt;</button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnComment" title="Сворачиваемый комментарий">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+    <button type="button" class="fmt-btn fmt-icon-btn" id="btnLink" title="Связать с заметкой">↗</button>
+  </div>
+
+
+
+    
     <div id="noteBlocks" class="editor-blocks"></div>
 
     <div class="meta-footer">
