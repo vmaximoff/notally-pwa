@@ -523,15 +523,19 @@ body.dark .tag-dir-count {
 }
 
 .card-comment-badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
   font-size: 12px;
   font-weight: 500;
   color: #d97706;
   background: rgba(245, 158, 11, 0.1);
-  padding: 1px 7px;
+  padding: 2px 9px;
   border-radius: 6px;
   margin: 2px 0;
 }
+
 
 body.dark .card-comment-badge {
   color: #fbbf24;
