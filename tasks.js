@@ -44,7 +44,8 @@ async function renderTasksScreen() {
   var openTasks = [];
 
   allNotes.forEach(function(note) {
-    if (note.deleted || !note.body) return;
+if (note.deleted || note.archived || !note.body) return;
+
     var lines = note.body.split('\n');
     lines.forEach(function(line, lineIdx) {
       if (line.indexOf('[ ] ') === 0) {
@@ -292,106 +293,157 @@ async function renderTagsScreen() {
 
 
 async function updateMenuBadges() {
-  var allNotes = await getAllNotes();
+  var all = await getAllNotes();
+
+  var openTasksCount = 0;
+  var importantCount = 0;
+  var archiveCount = 0;
+  var trashCount = 0;
+  var uniqueTags = {};
+
+  all.forEach(function(note) {
+    if (note.deleted) {
+      if (!note.purged) trashCount++;
+      return;
+    }
+    if (note.archived) {
+      archiveCount++;
+      (note.tags || []).forEach(function(t) { uniqueTags[t] = true; });
+      return;
+    }
+    if (note.pinned) importantCount++;
+    (note.tags || []).forEach(function(t) { uniqueTags[t] = true; });
+
+    var lines = (note.body || '').split('\n');
+    lines.forEach(function(line) {
+      if (line.indexOf('[ ] ') === 0) openTasksCount++;
+    });
+  });
+
+  var tBadge = document.getElementById('tasksBadge');
+  if (tBadge) tBadge.textContent = openTasksCount > 0 ? openTasksCount : '';
+
+  var iBadge = document.getElementById('importantBadge');
+  if (iBadge) iBadge.textContent = importantCount > 0 ? importantCount : '';
 
   var tagsBadge = document.getElementById('tagsCountBadge');
-  if (tagsBadge) {
-    var uniqueTags = {};
-    allNotes.forEach(function(n) {
-      if (n.deleted) return;
-      (n.tags || []).forEach(function(t) { uniqueTags[t] = true; });
-    });
-    var totalTags = Object.keys(uniqueTags).length;
-    tagsBadge.textContent = totalTags > 0 ? totalTags : '';
-  }
+  var tagsTotal = Object.keys(uniqueTags).length;
+  if (tagsBadge) tagsBadge.textContent = tagsTotal > 0 ? tagsTotal : '';
 
+  var archBadge = document.getElementById('archiveBadge');
+  if (archBadge) archBadge.textContent = archiveCount > 0 ? archiveCount : '';
 
-  
-  var tasksBadge = document.getElementById('tasksBadge');
-  if (tasksBadge) {
-    var totalTasks = 0;
-    allNotes.forEach(function(n) {
-      if (n.deleted || !n.body) return;
-      n.body.split('\n').forEach(function(line) {
-        if (line.indexOf('[ ] ') === 0 && line.slice(4).trim() !== '') totalTasks++;
-      });
-    });
-    tasksBadge.textContent = totalTasks > 0 ? totalTasks : '';
-  }
-
-  var impBadge = document.getElementById('importantBadge');
-  if (impBadge) {
-    var totalImp = allNotes.filter(function(n) { return !n.deleted && n.pinned; }).length;
-    impBadge.textContent = totalImp > 0 ? totalImp : '';
-  }
-
-  var trashBadge = document.getElementById('trashBadge');
-  if (trashBadge) {
-    var totalTrash = allNotes.filter(function(n) { return !!n.deleted && !n.purged; }).length;
-    trashBadge.textContent = totalTrash > 0 ? totalTrash : '';
-  }
+  var trBadge = document.getElementById('trashBadge');
+  if (trBadge) trBadge.textContent = trashCount > 0 ? trashCount : '';
 }
+
+
+
 
 var updateTasksBadge = updateMenuBadges;
 
-function switchScreen(screen) {
-  if (screen !== 'tags') {
-    activeTagFilter = '';
-  }
+
+async function switchScreen(screen) {
   currentScreen = screen;
 
-  var notesGrid = document.getElementById('notesGrid');
+  var menuNotes = document.getElementById('menuNotesBtn');
+  var menuImp = document.getElementById('menuImportantBtn');
+  var menuTasks = document.getElementById('menuTasksBtn');
+  var menuTags = document.getElementById('menuTagsBtn');
+  var menuArchive = document.getElementById('menuArchiveBtn');
+  var menuTrash = document.getElementById('menuTrashBtn');
+
+  if (menuNotes) menuNotes.classList.toggle('active', screen === 'notes');
+  if (menuImp) menuImp.classList.toggle('active', screen === 'important');
+  if (menuTasks) menuTasks.classList.toggle('active', screen === 'tasks');
+  if (menuTags) menuTags.classList.toggle('active', screen === 'tags');
+  if (menuArchive) menuArchive.classList.toggle('active', screen === 'archive');
+  if (menuTrash) menuTrash.classList.toggle('active', screen === 'trash');
+
+  var grid = document.getElementById('notesGrid');
   var tasksView = document.getElementById('tasksView');
   var tagsView = document.getElementById('tagsView');
   var viewBtn = document.getElementById('viewToggleBtn');
-  var backTagsBtn = document.getElementById('backToTagsBtn');
-  var fabBtn = document.getElementById('addNoteBtn');
-
-  var mNotes = document.getElementById('menuNotesBtn');
-  var mImp = document.getElementById('menuImportantBtn');
-  var mTasks = document.getElementById('menuTasksBtn');
-  var mTags = document.getElementById('menuTagsBtn');
-  var mTrash = document.getElementById('menuTrashBtn');
+  var addBtn = document.getElementById('addNoteBtn');
   var headerTitle = document.getElementById('headerTitle');
+  var searchInput = document.getElementById('searchInput');
+  var menuBtn = document.getElementById('menuBtn');
+  var backToTagsBtn = document.getElementById('backToTagsBtn');
 
-  if (mNotes) mNotes.classList.toggle('active', screen === 'notes');
-  if (mImp) mImp.classList.toggle('active', screen === 'important');
-  if (mTasks) mTasks.classList.toggle('active', screen === 'tasks');
-  if (mTags) mTags.classList.toggle('active', screen === 'tags');
-  if (mTrash) mTrash.classList.toggle('active', screen === 'trash');
-
-  var isTagSelected = (screen === 'tags' && !!activeTagFilter);
-  if (backTagsBtn) backTagsBtn.style.display = isTagSelected ? '' : 'none';
-  if (fabBtn) fabBtn.style.display = (screen === 'trash') ? 'none' : '';
-
-  if (headerTitle) {
-    if (screen === 'tasks') headerTitle.textContent = 'Мои задачи';
-    else if (screen === 'important') headerTitle.textContent = 'Важное';
-    else if (screen === 'trash') headerTitle.textContent = 'Корзина';
-    else if (screen === 'tags') headerTitle.textContent = isTagSelected ? activeTagFilter : 'Теги';
-    else headerTitle.textContent = 'Все заметки';
+  if (screen !== 'tags') {
+    activeTagFilter = '';
   }
+
+  var showBackBtn = (screen === 'tags' && !!activeTagFilter);
+  if (menuBtn) menuBtn.style.display = showBackBtn ? 'none' : '';
+  if (backToTagsBtn) backToTagsBtn.style.display = showBackBtn ? '' : 'none';
 
   if (screen === 'tasks') {
-    if (notesGrid) notesGrid.style.display = 'none';
+    if (headerTitle) headerTitle.textContent = 'Мои задачи';
+    if (grid) grid.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (tasksView) tasksView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
-    if (tasksView) tasksView.style.display = 'flex';
-    renderTasksScreen();
+    if (addBtn) addBtn.style.display = 'none';
+    if (searchInput) searchInput.placeholder = 'Поиск по задачам...';
+    await renderTasksScreen();
   } else if (screen === 'tags' && !activeTagFilter) {
-    if (notesGrid) notesGrid.style.display = 'none';
+    if (headerTitle) headerTitle.textContent = 'Теги';
+    if (grid) grid.style.display = 'none';
     if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
-    if (tagsView) tagsView.style.display = 'flex';
-    renderTagsScreen();
-  } else {
+    if (addBtn) addBtn.style.display = 'none';
+    if (searchInput) searchInput.placeholder = 'Поиск по тегам...';
+    await renderTagsScreen();
+  } else if (screen === 'tags' && activeTagFilter) {
+    if (headerTitle) headerTitle.textContent = activeTagFilter;
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
-    if (notesGrid) notesGrid.style.display = '';
+    if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
-    renderNotes();
+    if (addBtn) addBtn.style.display = '';
+    if (searchInput) searchInput.placeholder = 'Поиск в ' + activeTagFilter + '...';
+    await renderNotes();
+  } else if (screen === 'important') {
+    if (headerTitle) headerTitle.textContent = 'Важные';
+    if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
+    if (grid) grid.style.display = 'flex';
+    if (viewBtn) viewBtn.style.display = '';
+    if (addBtn) addBtn.style.display = '';
+    if (searchInput) searchInput.placeholder = 'Поиск по важным...';
+    await renderNotes();
+  } else if (screen === 'archive') {
+    if (headerTitle) headerTitle.textContent = 'Архив';
+    if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
+    if (grid) grid.style.display = 'flex';
+    if (viewBtn) viewBtn.style.display = '';
+    if (addBtn) addBtn.style.display = 'none';
+    if (searchInput) searchInput.placeholder = 'Поиск в архиве...';
+    await renderNotes();
+  } else if (screen === 'trash') {
+    if (headerTitle) headerTitle.textContent = 'Корзина';
+    if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
+    if (grid) grid.style.display = 'flex';
+    if (viewBtn) viewBtn.style.display = '';
+    if (addBtn) addBtn.style.display = 'none';
+    if (searchInput) searchInput.placeholder = 'Поиск в корзине...';
+    await renderNotes();
+  } else {
+    if (headerTitle) headerTitle.textContent = 'Все заметки';
+    if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
+    if (grid) grid.style.display = 'flex';
+    if (viewBtn) viewBtn.style.display = '';
+    if (addBtn) addBtn.style.display = '';
+    if (searchInput) searchInput.placeholder = 'Поиск по заметкам и #тегам';
+    await renderNotes();
   }
 }
+
 
 
 
