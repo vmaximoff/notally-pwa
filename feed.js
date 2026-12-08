@@ -160,9 +160,15 @@ function createNoteCard(note) {
     contentWrap.appendChild(tBox);
   }
 
-   if (note.updatedAt) {
+  if (note.updatedAt) {
     var dEl = document.createElement('div');
     dEl.className = 'card-date';
+    if (note.archived && currentScreen !== 'archive') {
+      var archBadge = document.createElement('span');
+      archBadge.className = 'card-archive-tag';
+      archBadge.textContent = 'Архив';
+      dEl.appendChild(archBadge);
+    }
     if (note.pinned) {
       var star = document.createElement('span');
       star.className = 'pin-star';
@@ -173,6 +179,7 @@ function createNoteCard(note) {
     dEl.appendChild(document.createTextNode(formatEditDate(note.updatedAt)));
     contentWrap.appendChild(dEl);
   }
+
 
 
   card.appendChild(contentWrap);
