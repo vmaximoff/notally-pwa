@@ -221,6 +221,12 @@ function bindUIEvents() {
     applyPinButtonState();
   };
 
+  var shareNoteBtn = document.getElementById('shareNoteBtn');
+  if (shareNoteBtn) {
+    shareNoteBtn.onclick = function() {
+      shareCurrentNote();
+    };
+  }
 
 
   document.getElementById('addImageBtn').onclick = function(e) {
