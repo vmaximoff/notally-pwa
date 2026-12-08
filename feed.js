@@ -18,8 +18,6 @@ function buildFormattedBody(note, container) {
     var line = item.text;
     var lineIdx = item.origIdx;
 
-
-    
     if (line.indexOf('## ') === 0) {
       var h = document.createElement('div');
       h.className = 'card-subh';
@@ -30,6 +28,14 @@ function buildFormattedBody(note, container) {
       qRow.className = 'card-quote';
       renderRichInline(qRow, formatCardLineText(line.slice(2)), false);
       container.appendChild(qRow);
+    } else if (line.indexOf('// ') === 0) {
+      var cRest = line.slice(3);
+      var sIdx = cRest.indexOf(' | ');
+      var cLabel = sIdx !== -1 ? '▸ Комментарий ' + cRest.slice(0, sIdx) : '▸ Комментарий';
+      var cRow = document.createElement('div');
+      cRow.className = 'card-comment-badge';
+      cRow.textContent = cLabel;
+      container.appendChild(cRow);
     } else if (line.indexOf('[ ] ') === 0 || line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) {
       var isDone = line.charAt(1).toLowerCase() === 'x';
       var row = document.createElement('div');
@@ -63,9 +69,6 @@ function buildFormattedBody(note, container) {
       renderRichInline(p, formatCardLineText(line), false);
       container.appendChild(p);
     }
-
-
-    
   });
 
   if (nonEmpty.length > maxLines) {
@@ -77,6 +80,10 @@ function buildFormattedBody(note, container) {
     container.appendChild(more);
   }
 }
+
+
+
+
 
 
 
