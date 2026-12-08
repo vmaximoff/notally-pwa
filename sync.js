@@ -271,8 +271,19 @@ async function syncWithCloud() {
 
   setStatus('Синхронизация (' + label + ')...');
   try {
-    var syncKey = 'synced_' + cfg.provider;
+
+        var syncKey = 'synced_' + cfg.provider;
     var localNotes = await getAllNotes();
+
+    // Получаем реальный список картинок в облаке, чтобы догрузить те, которых там физически нет
+    var existingRemoteHashes = {};
+    if (driver.listImages) {
+      var existingList = await driver.listImages().catch(function() { return []; });
+      existingList.forEach(function(item) {
+        if (item && item.hash) existingRemoteHashes[item.hash] = true;
+      });
+    }
+
     for (var i = 0; i < localNotes.length; i++) {
       var note = localNotes[i];
       if (note.deleted) continue;
@@ -280,17 +291,20 @@ async function syncWithCloud() {
       for (var j = 0; j < imgs.length; j++) {
         var hash = imgs[j];
         var imgRecord = await getLocalImage(hash);
-        if (imgRecord && !imgRecord[syncKey]) {
+        var isMissingInCloud = driver.listImages ? !existingRemoteHashes[hash] : !imgRecord[syncKey];
+        if (imgRecord && isMissingInCloud) {
           var b64Payload = imgRecord.base64 || (imgRecord.dataUrl ? imgRecord.dataUrl.split(',')[1] : '');
           if (b64Payload) {
             await driver.uploadImage(hash, b64Payload);
             imgRecord.base64 = b64Payload;
             imgRecord[syncKey] = true;
+            existingRemoteHashes[hash] = true;
             await saveLocalImage(imgRecord);
           }
         }
       }
     }
+
 
     var remoteData = await driver.downloadIndex();
 
