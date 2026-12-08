@@ -128,6 +128,11 @@
   color: var(--muted);
   pointer-events: none;
 }
+#editorModal.read-mode .block-row[data-type="comment"]:not(.expanded) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 12px;
+}
 
 
 .block-row[data-type="subh"] .block-text {
