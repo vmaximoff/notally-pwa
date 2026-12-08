@@ -522,3 +522,18 @@ body.dark .tag-dir-count {
   display: none !important;
 }
 
+.card-comment-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #d97706;
+  background: rgba(245, 158, 11, 0.1);
+  padding: 1px 7px;
+  border-radius: 6px;
+  margin: 2px 0;
+}
+
+body.dark .card-comment-badge {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+}
