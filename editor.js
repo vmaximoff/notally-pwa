@@ -274,15 +274,20 @@ function serializeEditorBlocks() {
 var text = rawVal.replace(/\n/g, ' ');
 
 
-
-    
     if (type === 'subh') lines.push('## ' + text);
     else if (type === 'quote') lines.push('> ' + text);
-    else if (type === 'check') {
+    else if (type === 'comment') {
+      var cDate = row.dataset.commentDate || formatShortCommentDate();
+      if (row.dataset.origCommentText !== undefined && text !== row.dataset.origCommentText) {
+        cDate = formatShortCommentDate();
+      }
+      lines.push('// ' + cDate + ' | ' + text);
+    } else if (type === 'check') {
       var cb = row.querySelector('input[type="checkbox"]');
       lines.push((cb && cb.checked ? '[x] ' : '[ ] ') + text);
     } else if (type === 'bullet') lines.push('- ' + text);
     else lines.push(text);
+
 
   });
   return lines.join('\n').trim();
