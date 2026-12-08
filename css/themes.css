@@ -168,11 +168,11 @@ body.dark #editorModal.eink-pastel .inline-code {
 /* Контрастный цвет комментариев на пастельных E-Ink карточках в тёмной теме */
 body.dark .card.eink-pastel .card-comment-badge,
 body.dark #editorModal.eink-pastel .comment-toggle-header {
-  color: #b45309;
+ color: #92400e;
 }
 
 body.dark .card.eink-pastel .card-comment-badge,
 body.dark #editorModal.eink-pastel .block-row[data-type="comment"] {
-  background: rgba(180, 83, 9, 0.1);
-  border-color: rgba(180, 83, 9, 0.28);
+ background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.14);
 }
