@@ -416,3 +416,96 @@ body.dark .tag-dir-count {
   color: var(--muted);
   font-size: 13.5px;
 }
+
+
+/* Компактный текстовый режим (в стиле Apple Notes) */
+.grid.compact-view {
+  gap: 14px;
+}
+
+.grid.compact-view .notes-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.grid.compact-view .card {
+  flex-direction: column;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.grid.compact-view .card:last-child {
+  border-bottom: none;
+}
+
+.grid.compact-view .card-thumb-wrap,
+.grid.compact-view .card-tags {
+  display: none !important;
+}
+
+.grid.compact-view .card-content {
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "title title"
+    "date body";
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: baseline;
+}
+
+.grid.compact-view .card-title {
+  grid-area: title;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid.compact-view .card-date {
+  grid-area: date;
+  margin-top: 0;
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.grid.compact-view .card-body {
+  grid-area: body;
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Показываем только первую непустую строку текста, остальные скрываем */
+.grid.compact-view .card-body > * {
+  display: none;
+}
+
+.grid.compact-view .card-body > *:first-child {
+  display: inline;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+.grid.compact-view .card-body > *:first-child input[type="checkbox"] {
+  display: none;
+}
