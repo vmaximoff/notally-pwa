@@ -30,7 +30,11 @@ function getSyncConfig() {
     ghToken: localStorage.getItem('gh_token') || '',
     ydClientId: localStorage.getItem('yd_client_id') || '',
     ydToken: localStorage.getItem('yd_token') || '',
-    ydProxy: localStorage.getItem('yd_proxy') || ''
+    ydProxy: localStorage.getItem('yd_proxy') || '',
+   dbxAppKey: localStorage.getItem('dbx_app_key') || '',
+    dbxRefreshToken: localStorage.getItem('dbx_refresh_token') || '',
+    dbxAccessToken: localStorage.getItem('dbx_access_token') || ''
+
 
   };
 }
