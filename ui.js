@@ -167,6 +167,41 @@ function bindUIEvents() {
     };
   }
 
+
+  var dbxAuthBtn = document.getElementById('dbxAuthBtn');
+  if (dbxAuthBtn) {
+    dbxAuthBtn.onclick = async function() {
+      var appKey = document.getElementById('dbxAppKey').value.trim();
+      if (!appKey) {
+        alert('Сначала введите App key из Dropbox App Console');
+        return;
+      }
+      localStorage.setItem('dbx_app_key', appKey);
+      localStorage.setItem('sync_provider', 'dropbox');
+
+      // Генерируем PKCE code_verifier и code_challenge (SHA-256)
+      var array = new Uint8Array(32);
+      crypto.getRandomValues(array);
+      var verifier = btoa(String.fromCharCode.apply(null, array))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      sessionStorage.setItem('dbx_pkce_verifier', verifier);
+
+      var data = new TextEncoder().encode(verifier);
+      var digest = await crypto.subtle.digest('SHA-256', data);
+      var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(digest)))
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+      var redirectUri = window.location.origin + window.location.pathname;
+      window.location.href = 'https://dropbox.com' +
+        encodeURIComponent(appKey) +
+        '&response_type=code&token_access_type=offline' +
+        '&code_challenge=' + encodeURIComponent(challenge) +
+        '&code_challenge_method=S256' +
+        '&redirect_uri=' + encodeURIComponent(redirectUri);
+    };
+  }
+
+  
   
   document.getElementById('menuTagsBtn').onclick = function() {
     closeDrawer();
@@ -462,6 +497,10 @@ function toggleProviderFields(provider) {
         document.getElementById('ydToken').value = cfg.ydToken;
     document.getElementById('ydProxy').value = cfg.ydProxy;
 
+        document.getElementById('dbxAppKey').value = cfg.dbxAppKey;
+    document.getElementById('dbxRefreshToken').value = cfg.dbxRefreshToken;
+
+
     document.getElementById('settingsModal').classList.add('open');
   };
 
@@ -504,7 +543,10 @@ function toggleProviderFields(provider) {
     localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
         localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
     localStorage.setItem('yd_proxy', document.getElementById('ydProxy').value.trim().replace(/\/+$/, ''));
+    localStorage.setItem('dbx_app_key', document.getElementById('dbxAppKey').value.trim());
+    localStorage.setItem('dbx_refresh_token', document.getElementById('dbxRefreshToken').value.trim());
 
+    
     document.getElementById('settingsModal').classList.remove('open');
     syncWithCloud();
   };
