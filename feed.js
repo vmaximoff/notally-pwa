@@ -196,6 +196,7 @@ async function renderNotes(filter) {
 
   var q = filter.trim().toLowerCase();
   var visible = all
+    
     .filter(function(n) {
       if (currentScreen === 'trash') {
         return !!n.deleted && !n.purged;
@@ -204,11 +205,14 @@ async function renderNotes(filter) {
       if (currentScreen === 'archive') {
         return !!n.archived;
       }
-      if (activeTagFilter) {
+      if (activeTagFilter || (currentScreen === 'notes' && q)) {
         return true;
       }
       return !n.archived;
     })
+
+
+    
     .filter(function(n) {
       if (currentScreen === 'important' && !n.pinned) return false;
       if (activeTagFilter && (n.tags || []).indexOf(activeTagFilter) === -1) return false;
