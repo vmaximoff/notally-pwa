@@ -717,6 +717,7 @@ async function openEditor(note) {
   document.getElementById('toggleEditModeBtn').style.display = isTrashed ? 'none' : '';
   document.getElementById('addImageBtn').style.display = isTrashed ? 'none' : ''; // <-- заменили addImageLabel на addImageBtn
   document.getElementById('colorPaletteBtn').style.display = isTrashed ? 'none' : '';
+  document.getElementById('shareNoteBtn').style.display = isTrashed ? 'none' : '';
 
   document.getElementById('restoreNoteBtn').style.display = isTrashed ? '' : 'none';
   document.getElementById('purgeNoteBtn').style.display = isTrashed ? '' : 'none';
@@ -853,6 +854,119 @@ async function renderEditorImages() {
 }
 
 
+function dataUrlToJpgFile(dataUrl, fileName) {
+  return new Promise(function(resolve) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      var ctx = canvas.getContext('2d');
+      // Заливаем белым фоном на случай прозрачности перед сохранением в JPEG
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob(function(blob) {
+        if (blob) {
+          resolve(new File([blob], fileName, { type: 'image/jpeg' }));
+        } else {
+          resolve(null);
+        }
+      }, 'image/jpeg', 0.88);
+    };
+    img.onerror = function() { resolve(null); };
+    img.src = dataUrl;
+  });
+}
+
+function buildShareableText(title, rawBody, tags) {
+  var lines = (rawBody || '').split('\n').map(function(line) {
+    var clean = line.replace(/\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, '$2');
+    if (clean.indexOf('[ ] ') === 0) return '☐ ' + clean.slice(4);
+    if (clean.indexOf('[x] ') === 0 || clean.indexOf('[X] ') === 0) return '☑ ' + clean.slice(4);
+    return clean;
+  });
+
+  var parts = [];
+  if (title) parts.push(title);
+  var bodyText = lines.join('\n').trim();
+  if (bodyText) parts.push(bodyText);
+  if (tags && tags.length > 0) parts.push(tags.join(' '));
+
+  return parts.join('\n\n').trim();
+}
+
+async function shareCurrentNote() {
+  if (!currentNote) return;
+
+  var title = document.getElementById('noteTitle').value.trim();
+  var rawBody = serializeEditorBlocks();
+  var tags = parseTags(document.getElementById('noteTags').value);
+  var shareText = buildShareableText(title, rawBody, tags);
+
+  var imgHashes = (currentNote.images || []).slice();
+  if (!shareText && imgHashes.length === 0) {
+    setStatus('Заметка пуста');
+    return;
+  }
+
+  // Подготавливаем JPG-файлы, если в заметке есть картинки и браузер поддерживает шаринг файлов
+  var jpgFiles = [];
+  if (imgHashes.length > 0 && navigator.share && navigator.canShare) {
+    setStatus('Подготовка фото...');
+    for (var i = 0; i < imgHashes.length; i++) {
+      var imgData = await getLocalImage(imgHashes[i]);
+      if (imgData && imgData.dataUrl) {
+        var file = await dataUrlToJpgFile(imgData.dataUrl, 'note_' + (i + 1) + '.jpg');
+        if (file) jpgFiles.push(file);
+      }
+    }
+  }
+
+  try {
+    if (navigator.share) {
+      if (jpgFiles.length > 0 && navigator.canShare && navigator.canShare({ files: jpgFiles })) {
+        try {
+          await navigator.share({
+            title: title || 'Заметка',
+            text: shareText,
+            files: jpgFiles
+          });
+          setStatus('Отправлено');
+          return;
+        } catch (fileErr) {
+          // Если пользователь сам закрыл системное меню — выходим тихо
+          if (fileErr && fileErr.name === 'AbortError') {
+            setStatus('Локально сохранено');
+            return;
+          }
+          // Если конкретное приложение не приняло files + text — пробуем отправить только текст
+        }
+      }
+
+      if (shareText) {
+        await navigator.share({
+          title: title || 'Заметка',
+          text: shareText
+        });
+        setStatus('Отправлено');
+        return;
+      }
+    }
+
+    // Фолбэк для десктопных браузеров без Web Share API
+    if (navigator.clipboard && shareText) {
+      await navigator.clipboard.writeText(shareText);
+      setStatus('Текст заметки скопирован в буфер');
+      alert('Текст заметки скопирован в буфер обмена');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') {
+      console.error(err);
+      setStatus('Не удалось поделиться');
+    }
+  }
+}
 
 
 async function saveAndCloseEditor() {
