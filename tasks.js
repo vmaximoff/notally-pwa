@@ -344,7 +344,16 @@ var updateTasksBadge = updateMenuBadges;
 
 
 async function switchScreen(screen) {
+  if (typeof saveCurrentNoteSilently === 'function') {
+    await saveCurrentNoteSilently();
+  }
+  currentNote = null;
+  var editorModal = document.getElementById('editorModal');
+  if (editorModal) editorModal.classList.remove('open');
+  if (typeof highlightActiveCard === 'function') highlightActiveCard();
+
   currentScreen = screen;
+
 
   var menuNotes = document.getElementById('menuNotesBtn');
   var menuImp = document.getElementById('menuImportantBtn');
