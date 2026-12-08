@@ -228,7 +228,15 @@ function bindUIEvents() {
     };
   }
 
+  var copyNoteBtn = document.getElementById('copyNoteBtn');
+  if (copyNoteBtn) {
+    copyNoteBtn.onclick = function() {
+      copyCurrentNote();
+    };
+  }
 
+
+  
   document.getElementById('addImageBtn').onclick = function(e) {
     e.stopPropagation();
     var colorPicker = document.getElementById('colorPicker');
