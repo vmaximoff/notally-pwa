@@ -265,8 +265,6 @@ function createBlockRow(type, text, done, metaDate) {
 
 
 
-
-
 function serializeEditorBlocks() {
   var rows = document.querySelectorAll('#noteBlocks .block-row');
   if (rows.length === 0) {
@@ -278,10 +276,9 @@ function serializeEditorBlocks() {
     var ed = row.querySelector('.block-text');
 
     var rawVal = ed
-  ? (ed.dataset.rawText !== undefined ? ed.dataset.rawText : ed.textContent)
-  : row.textContent;
-var text = rawVal.replace(/\n/g, ' ');
-
+      ? (ed.dataset.rawText !== undefined ? ed.dataset.rawText : ed.textContent)
+      : '';
+    var text = rawVal.replace(/\n/g, ' ');
 
     if (type === 'subh') lines.push('## ' + text);
     else if (type === 'quote') lines.push('> ' + text);
@@ -296,11 +293,11 @@ var text = rawVal.replace(/\n/g, ' ');
       lines.push((cb && cb.checked ? '[x] ' : '[ ] ') + text);
     } else if (type === 'bullet') lines.push('- ' + text);
     else lines.push(text);
-
-
   });
   return lines.join('\n').trim();
 }
+
+
 
 
 
