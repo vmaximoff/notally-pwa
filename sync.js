@@ -254,6 +254,7 @@ var ydDriver = {
 
 
 // --- Единый процесс синхронизации ---
+var isSyncing = false;
 
 async function syncWithCloud() {
   if (typeof cleanupOrphanLocalImages === 'function') {
