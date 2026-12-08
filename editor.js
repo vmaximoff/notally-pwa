@@ -190,7 +190,17 @@ function focusBlockText(editable, toEnd) {
 
 var notesTitleMap = {};
 
-function createBlockRow(type, text, done) {
+
+function formatShortCommentDate(ts) {
+  var d = new Date(ts || Date.now());
+  var dd = String(d.getDate()).padStart(2, '0');
+  var mm = String(d.getMonth() + 1).padStart(2, '0');
+  var yy = String(d.getFullYear()).slice(-2);
+  return dd + '.' + mm + '.' + yy;
+}
+
+
+function createBlockRow(type, text, done, metaDate) {
   var row = document.createElement('div');
   row.className = 'block-row' + (done ? ' done' : '');
   row.dataset.type = type;
@@ -210,6 +220,23 @@ function createBlockRow(type, text, done) {
       if (cb.checked) row.classList.add('done'); else row.classList.remove('done');
     };
     row.appendChild(cb);
+  } else if (type === 'comment') {
+    var cDate = metaDate || formatShortCommentDate();
+    row.dataset.commentDate = cDate;
+    row.dataset.origCommentText = text || '';
+
+    var toggleHeader = document.createElement('div');
+    toggleHeader.className = 'comment-toggle-header';
+    toggleHeader.contentEditable = 'false';
+    toggleHeader.innerHTML = '<span class="comment-arrow">▸</span> <span>Комментарий ' + cDate + '</span>';
+    toggleHeader.onclick = function(e) {
+      if (!isEditorReadMode) return;
+      e.stopPropagation();
+      var isOpen = row.classList.toggle('expanded');
+      var arrow = toggleHeader.querySelector('.comment-arrow');
+      if (arrow) arrow.textContent = isOpen ? '▾' : '▸';
+    };
+    row.appendChild(toggleHeader);
   }
 
   var editable = document.createElement('div');
@@ -220,12 +247,16 @@ function createBlockRow(type, text, done) {
   else if (type === 'check') editable.dataset.placeholder = 'Пункт списка';
   else if (type === 'bullet') editable.dataset.placeholder = 'Элемент списка';
   else if (type === 'quote') editable.dataset.placeholder = 'Цитата или выноска...';
+  else if (type === 'comment') editable.dataset.placeholder = 'Текст комментария...';
   else editable.dataset.placeholder = 'Текст заметки...';
-
 
   row.appendChild(editable);
   return row;
 }
+
+
+
+
 
 function serializeEditorBlocks() {
   var rows = document.querySelectorAll('#noteBlocks .block-row');
