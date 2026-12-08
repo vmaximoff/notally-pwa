@@ -222,6 +222,58 @@ function bindUIEvents() {
     switchScreen('trash');
   };
 
+
+  var menuArchiveBtn = document.getElementById('menuArchiveBtn');
+  if (menuArchiveBtn) {
+    menuArchiveBtn.onclick = function() {
+      closeDrawer();
+      switchScreen('archive');
+    };
+  }
+
+  var archiveNoteBtn = document.getElementById('archiveNoteBtn');
+  if (archiveNoteBtn) {
+    archiveNoteBtn.onclick = async function() {
+      if (!currentNote) return;
+      currentNote.title = document.getElementById('noteTitle').value.trim();
+      currentNote.body = serializeEditorBlocks();
+      currentNote.tags = parseTags(document.getElementById('noteTags').value);
+      currentNote.archived = true;
+      currentNote.pinned = false;
+      currentNote.updatedAt = Date.now();
+      await saveLocalNote(currentNote);
+      currentNote = null;
+      document.getElementById('editorModal').classList.remove('open');
+      if (typeof highlightActiveCard === 'function') highlightActiveCard();
+      await renderNotes();
+      if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+      scheduleSync();
+      setStatus('Перемещено в архив');
+    };
+  }
+
+  var unarchiveNoteBtn = document.getElementById('unarchiveNoteBtn');
+  if (unarchiveNoteBtn) {
+    unarchiveNoteBtn.onclick = async function() {
+      if (!currentNote) return;
+      currentNote.title = document.getElementById('noteTitle').value.trim();
+      currentNote.body = serializeEditorBlocks();
+      currentNote.tags = parseTags(document.getElementById('noteTags').value);
+      currentNote.archived = false;
+      currentNote.updatedAt = Date.now();
+      await saveLocalNote(currentNote);
+      currentNote = null;
+      document.getElementById('editorModal').classList.remove('open');
+      if (typeof highlightActiveCard === 'function') highlightActiveCard();
+      await renderNotes();
+      if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+      scheduleSync();
+      setStatus('Возвращено из архива');
+    };
+  }
+
+
+  
     var noteTagsEl = document.getElementById('noteTags');
   if (noteTagsEl) {
     noteTagsEl.oninput = function() { renderTagSuggestions(); };
@@ -386,20 +438,24 @@ function bindUIEvents() {
   document.getElementById('confirmModal').onclick = function(e) {
     if (e.target.id === 'confirmModal') document.getElementById('confirmModal').classList.remove('open');
   };
+
+  
   document.getElementById('confirmDeleteBtn').onclick = async function() {
     document.getElementById('confirmModal').classList.remove('open');
-    currentNote = null;
-    highlightActiveCard();
     if (!currentNote) return;
     currentNote.deleted = true;
+    currentNote.archived = false;
+    currentNote.pinned = false;
     currentNote.updatedAt = Date.now();
-        await saveLocalNote(currentNote);
+    await saveLocalNote(currentNote);
+    currentNote = null;
     document.getElementById('editorModal').classList.remove('open');
+    if (typeof highlightActiveCard === 'function') highlightActiveCard();
     await renderNotes();
     if (typeof updateMenuBadges === 'function') await updateMenuBadges();
     scheduleSync();
-
   };
+
 
   // Загрузка картинок
   async function handleSelectedImageFile(file) {
