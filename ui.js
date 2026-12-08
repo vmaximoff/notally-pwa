@@ -68,6 +68,51 @@ function applyTheme() {
 }
 
 
+async function copyLightboxImage() {
+  var imgEl = document.getElementById('lightboxImg');
+  var btn = document.getElementById('copyLightboxBtn');
+  if (!imgEl || !imgEl.src) return;
+
+  if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+    alert('Ваш браузер не поддерживает копирование изображений в буфер обмена');
+    return;
+  }
+
+  try {
+    var img = new Image();
+    img.src = imgEl.src;
+    await new Promise(function(resolve, reject) {
+      img.onload = resolve;
+      img.onerror = reject;
+    });
+
+    var canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || img.width;
+    canvas.height = img.naturalHeight || img.height;
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0);
+
+    var pngBlob = await new Promise(function(resolve) {
+      canvas.toBlob(resolve, 'image/png');
+    });
+
+    if (!pngBlob) throw new Error('PNG conversion failed');
+
+    await navigator.clipboard.write([
+      new ClipboardItem({ 'image/png': pngBlob })
+    ]);
+
+    if (btn) {
+      var origText = btn.textContent;
+      btn.textContent = '✓ Скопировано';
+      setTimeout(function() { btn.textContent = origText; }, 1400);
+    }
+    setStatus('Фото скопировано в буфер обмена');
+  } catch (err) {
+    console.error(err);
+    setStatus('Не удалось скопировать фото');
+  }
+}
 
 
 
@@ -96,6 +141,15 @@ function bindUIEvents() {
     };
   }
 
+  var copyLightboxBtn = document.getElementById('copyLightboxBtn');
+  if (copyLightboxBtn) {
+    copyLightboxBtn.onclick = function(e) {
+      e.stopPropagation();
+      copyLightboxImage();
+    };
+  }
+
+  
   document.getElementById('menuTagsBtn').onclick = function() {
     closeDrawer();
     activeTagFilter = '';
