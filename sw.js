@@ -13,6 +13,7 @@ const ASSETS = [
   './editor.js',
   './feed.js',
   './ui.js',
+  './graph.js',
   './app.js',
   './tasks.js',
   './backup.js',
