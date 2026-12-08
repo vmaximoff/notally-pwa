@@ -261,8 +261,9 @@ async function syncWithCloud() {
   }
 
   var cfg = getSyncConfig();
-  var driver = (cfg.provider === 'yandex') ? ydDriver : ghDriver;
-  var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : 'GitHub';
+  var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
+  var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : (cfg.provider === 'dropbox' ? 'Dropbox' : 'GitHub');
+
 
 
   
@@ -395,6 +396,9 @@ async function syncWithCloud() {
 var syncWithGitHub = syncWithCloud;
 
 
+var DBX_API_HOST = ['https', '://', 'api.', 'dropboxapi.com'].join('');
+var DBX_CONTENT_HOST = ['https', '://', 'content.', 'dropboxapi.com'].join('');
+
 (async function handleDropboxOAuthReturn() {
   var params = new URLSearchParams(window.location.search);
   var code = params.get('code');
@@ -413,7 +417,7 @@ var syncWithGitHub = syncWithCloud;
         code_verifier: verifier,
         redirect_uri: redirectUri
       });
-      var res = await fetch('https://dropboxapi.com', {
+      var res = await fetch(DBX_API_HOST + '/oauth2/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: body.toString()
@@ -427,13 +431,12 @@ var syncWithGitHub = syncWithCloud;
         localStorage.setItem('dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
       }
       localStorage.setItem('sync_provider', 'dropbox');
-      if (typeof syncWithGitHub === 'function') syncWithGitHub();
+      if (typeof syncWithCloud === 'function') syncWithCloud();
     } catch (e) {
       console.error('Dropbox OAuth error:', e);
     }
   }
 })();
-
 
 async function getValidDropboxToken() {
   var cfg = getSyncConfig();
@@ -449,7 +452,7 @@ async function getValidDropboxToken() {
     refresh_token: cfg.dbxRefreshToken,
     client_id: cfg.dbxAppKey
   });
-  var res = await fetch('https://dropboxapi.com', {
+  var res = await fetch(DBX_API_HOST + '/oauth2/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body.toString()
@@ -467,7 +470,7 @@ var dropboxDriver = {
   },
   downloadIndex: async function() {
     var token = await getValidDropboxToken();
-    var res = await fetch('https://dropboxapi.com', {
+    var res = await fetch(DBX_CONTENT_HOST + '/2/files/download', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token,
@@ -481,7 +484,7 @@ var dropboxDriver = {
   },
   uploadIndex: async function(map) {
     var token = await getValidDropboxToken();
-    var res = await fetch('https://dropboxapi.com', {
+    var res = await fetch(DBX_CONTENT_HOST + '/2/files/upload', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token,
@@ -499,7 +502,7 @@ var dropboxDriver = {
   uploadImage: async function(hash, base64) {
     var token = await getValidDropboxToken();
     var blob = base64ToBlob(base64, 'image/webp');
-    var res = await fetch('https://dropboxapi.com', {
+    var res = await fetch(DBX_CONTENT_HOST + '/2/files/upload', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token,
@@ -516,7 +519,7 @@ var dropboxDriver = {
   },
   downloadImage: async function(hash) {
     var token = await getValidDropboxToken();
-    var res = await fetch('https://dropboxapi.com', {
+    var res = await fetch(DBX_CONTENT_HOST + '/2/files/download', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token,
@@ -529,7 +532,7 @@ var dropboxDriver = {
   },
   listImages: async function() {
     var token = await getValidDropboxToken();
-    var res = await fetch('https://dropboxapi.com', {
+    var res = await fetch(DBX_API_HOST + '/2/files/list_folder', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token,
@@ -546,7 +549,7 @@ var dropboxDriver = {
   deleteImage: async function(imgInfo) {
     if (!imgInfo || !imgInfo.hash) return;
     var token = await getValidDropboxToken();
-    await fetch('https://dropboxapi.com', {
+    await fetch(DBX_API_HOST + '/2/files/delete_v2', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + token,
