@@ -883,7 +883,13 @@ function dataUrlToJpgFile(dataUrl, fileName) {
 
 function buildShareableText(rawBody, tags) {
   var lines = (rawBody || '').split('\n').map(function(line) {
-    var clean = line.replace(/\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, '$2');
+    var clean = line
+      .replace(/\[\[(note_[a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, '$2')
+      .replace(/\*\*([^*\n]+?)\*\*/g, '$1')
+      .replace(/`([^`\n]+?)`/g, '$1');
+
+    if (clean.indexOf('## ') === 0) return clean.slice(3);
+    if (clean.indexOf('> ') === 0) return '❝ ' + clean.slice(2);
     if (clean.indexOf('[ ] ') === 0) return '☐ ' + clean.slice(4);
     if (clean.indexOf('[x] ') === 0 || clean.indexOf('[X] ') === 0) return '☑ ' + clean.slice(4);
     return clean;
@@ -895,6 +901,28 @@ function buildShareableText(rawBody, tags) {
   if (tags && tags.length > 0) parts.push(tags.join(' '));
 
   return parts.join('\n\n').trim();
+}
+
+async function copyCurrentNote() {
+  if (!currentNote) return;
+
+  var title = document.getElementById('noteTitle').value.trim();
+  var rawBody = serializeEditorBlocks();
+  var tags = parseTags(document.getElementById('noteTags').value);
+  var shareText = buildShareableText(rawBody, tags);
+  var fullText = (title ? title + (shareText ? '\n\n' + shareText : '') : shareText).trim();
+
+  if (!fullText) {
+    setStatus('Заметка пуста');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(fullText);
+    setStatus('Скопировано в буфер обмена');
+  } catch (e) {
+    setStatus('Не удалось скопировать');
+  }
 }
 
 async function shareCurrentNote() {
