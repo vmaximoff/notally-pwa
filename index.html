@@ -69,6 +69,29 @@
     <main class="grid" id="notesGrid"></main>
     <section class="tasks-view" id="tasksView" style="display:none;"></section>
     <section class="tags-directory-view" id="tagsView" style="display:none;"></section>
+    <section class="tags-directory-view" id="tagsView" style="display:none;"></section>
+
+    <!-- Экран графа связей -->
+    <div id="graphView" class="graph-container" style="display:none;">
+      <div class="graph-toolbar">
+        <span id="graphStatsText" class="graph-stats">0 заметок • 0 связей</span>
+        <div class="graph-controls">
+          <button type="button" class="fmt-btn graph-chip" id="graphTagsBtn" title="Показывать связи по общим тегам"># Теги</button>
+          <button type="button" class="fmt-btn graph-chip" id="graphOrphansBtn" title="Скрыть заметки без связей">Связанные</button>
+          <button type="button" class="fmt-btn graph-zoom-btn" onclick="zoomGraph(1.2)" title="Приблизить">+</button>
+          <button type="button" class="fmt-btn graph-zoom-btn" onclick="zoomGraph(0.8)" title="Отдалить">−</button>
+          <button type="button" class="fmt-btn graph-zoom-btn" onclick="resetGraphView()" title="В центр">⌖</button>
+        </div>
+      </div>
+      <canvas id="graphCanvas"></canvas>
+      <div id="graphPreviewCard" class="graph-preview-card" style="display:none;">
+        <div class="graph-preview-info">
+          <div id="graphPreviewTitle" class="graph-preview-title">Заголовок</div>
+          <div id="graphPreviewMeta" class="graph-preview-meta">Связей: 0</div>
+        </div>
+        <button type="button" class="primary-btn" style="padding:8px 14px; font-size:13px;" onclick="openSelectedGraphNote()">Открыть</button>
+      </div>
+    </div>
 
     <button type="button" class="fab" id="addNoteBtn">+</button>
   </div>
@@ -197,6 +220,8 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
+
+  
   <nav class="drawer-nav">
     <button type="button" class="drawer-item active" id="menuNotesBtn">
       <span class="drawer-icon">
@@ -224,6 +249,12 @@
       </span>
       <span>Теги</span>
       <span id="tagsCountBadge" class="tasks-nav-badge"></span>
+    </button>
+    <button type="button" class="drawer-item" id="menuGraphBtn">
+      <span class="drawer-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </span>
+      <span>Карта связей</span>
     </button>
 
     <button type="button" class="drawer-item" id="menuArchiveBtn">
@@ -274,6 +305,8 @@
     <input type="file" id="backupFileInput" accept=".json,application/json" hidden />
   </nav>
 
+
+  
   <div class="drawer-footer" id="drawerStats">
     <div class="stat-row"><span>Заметок:</span><strong id="statNotes">0</strong></div>
     <div class="stat-row"><span>Картинок:</span><strong id="statImages">0</strong></div>
