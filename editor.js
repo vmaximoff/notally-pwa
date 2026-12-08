@@ -718,6 +718,7 @@ async function openEditor(note) {
   document.getElementById('addImageBtn').style.display = isTrashed ? 'none' : ''; // <-- заменили addImageLabel на addImageBtn
   document.getElementById('colorPaletteBtn').style.display = isTrashed ? 'none' : '';
   document.getElementById('shareNoteBtn').style.display = isTrashed ? 'none' : '';
+  document.getElementById('copyNoteBtn').style.display = isTrashed ? 'none' : '';
 
   document.getElementById('restoreNoteBtn').style.display = isTrashed ? '' : 'none';
   document.getElementById('purgeNoteBtn').style.display = isTrashed ? '' : 'none';
