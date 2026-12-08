@@ -264,9 +264,6 @@ async function syncWithCloud() {
   var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
   var label = (cfg.provider === 'yandex') ? 'Яндекс Диск' : (cfg.provider === 'dropbox' ? 'Dropbox' : 'GitHub');
 
-
-
-  
   if (!driver.isConfigured(cfg)) {
     setStatus('Локальный режим (без облака)');
     return;
@@ -280,8 +277,7 @@ async function syncWithCloud() {
       var note = localNotes[i];
       if (note.deleted) continue;
       var imgs = note.images || [];
-      
-          for (var j = 0; j < imgs.length; j++) {
+      for (var j = 0; j < imgs.length; j++) {
         var hash = imgs[j];
         var imgRecord = await getLocalImage(hash);
         if (imgRecord && !imgRecord[syncKey]) {
@@ -294,6 +290,10 @@ async function syncWithCloud() {
           }
         }
       }
+    }
+
+    var remoteData = await driver.downloadIndex();
+
 
 
 
