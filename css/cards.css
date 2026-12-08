@@ -429,11 +429,7 @@ body.dark .tag-dir-count {
 .grid.compact-view .notes-group-items {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
+  gap: 6px;
 }
 
 .grid.compact-view .card {
@@ -441,12 +437,12 @@ body.dark .tag-dir-count {
   min-height: 0 !important;
   height: auto !important;
   aspect-ratio: auto !important;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
   box-shadow: none;
   padding: 0;
 }
+
 
 .grid.compact-view .card:last-child {
   border-bottom: none;
