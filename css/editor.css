@@ -470,3 +470,30 @@ body.dark .comment-toggle-header {
 #noteBlocks .block-text * {
   background-color: transparent !important;
 }
+
+
+.editor-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-title-row #noteTitle {
+  flex: 1;
+  min-width: 0;
+}
+
+.editor-archive-badge {
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: rgba(128, 128, 128, 0.16);
+  border: 1px solid var(--border);
+  padding: 3px 7px;
+  border-radius: 6px;
+  user-select: none;
+}
+
