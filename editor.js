@@ -306,12 +306,21 @@ function renderEditorBlocks(bodyText) {
   lines.forEach(function(line) {
     var row;
     
-     if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
+       if (line.indexOf('## ') === 0) row = createBlockRow('subh', line.slice(3), false);
     else if (line.indexOf('> ') === 0) row = createBlockRow('quote', line.slice(2), false);
-    else if (line.indexOf('[ ] ') === 0) row = createBlockRow('check', line.slice(4), false);
+    else if (line.indexOf('// ') === 0) {
+      var rest = line.slice(3);
+      var sepIdx = rest.indexOf(' | ');
+      if (sepIdx !== -1) {
+        row = createBlockRow('comment', rest.slice(sepIdx + 3), false, rest.slice(0, sepIdx).trim());
+      } else {
+        row = createBlockRow('comment', rest, false, formatShortCommentDate());
+      }
+    } else if (line.indexOf('[ ] ') === 0) row = createBlockRow('check', line.slice(4), false);
     else if (line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) row = createBlockRow('check', line.slice(4), true);
     else if (line.indexOf('- ') === 0) row = createBlockRow('bullet', line.slice(2), false);
     else row = createBlockRow('text', line, false);
+
 
 
     container.appendChild(row);
