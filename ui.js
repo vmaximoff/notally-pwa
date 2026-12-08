@@ -338,6 +338,9 @@ function bindUIEvents() {
     };
 
     await saveLocalNote(tombstone);
+    await removeBacklinksToNote(currentNote.id);
+
+    
     document.getElementById('editorModal').classList.remove('open');
     await renderNotes();
     if (typeof updateMenuBadges === 'function') await updateMenuBadges();
@@ -474,11 +477,13 @@ function bindUIEvents() {
   document.getElementById('confirmDeleteBtn').onclick = async function() {
     document.getElementById('confirmModal').classList.remove('open');
     if (!currentNote) return;
+    var deletedId = currentNote.id;
     currentNote.deleted = true;
     currentNote.archived = false;
     currentNote.pinned = false;
     currentNote.updatedAt = Date.now();
     await saveLocalNote(currentNote);
+    await removeBacklinksToNote(deletedId);
     currentNote = null;
     document.getElementById('editorModal').classList.remove('open');
     if (typeof highlightActiveCard === 'function') highlightActiveCard();
@@ -486,6 +491,7 @@ function bindUIEvents() {
     if (typeof updateMenuBadges === 'function') await updateMenuBadges();
     scheduleSync();
   };
+
 
 
   // Загрузка картинок
