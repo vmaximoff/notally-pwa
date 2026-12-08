@@ -131,16 +131,25 @@ function applyEditorMode(readMode) {
     modal.classList.add('read-mode');
     titleInput.readOnly = true;
     blocksBox.contentEditable = 'false';
-  
-    var picker = document.getElementById('colorPicker');
-if (picker) picker.classList.remove('open');
 
-        var imgPicker = document.getElementById('imageSourcePicker');
+    var picker = document.getElementById('colorPicker');
+    if (picker) picker.classList.remove('open');
+
+    var imgPicker = document.getElementById('imageSourcePicker');
     if (imgPicker) imgPicker.classList.remove('open');
 
+    // Сбрасываем разворот комментариев, чтобы при входе в режим чтения они всегда были свёрнуты
+    document.querySelectorAll('#noteBlocks .block-row[data-type="comment"]').forEach(function(r) {
+      r.classList.remove('expanded');
+      var ar = r.querySelector('.comment-arrow');
+      if (ar) ar.textContent = '▸';
+    });
 
     linkifyEditorBlocks(true);
     renderReadonlyTags(parseTags(document.getElementById('noteTags').value));
+
+
+    
     if (toggleBtn) {
       toggleBtn.innerHTML = ICON_EDIT_SVG;
       toggleBtn.title = 'Редактировать';
@@ -1043,6 +1052,12 @@ async function shareCurrentNote() {
 
 
 
+function extractMainBodyOnly(bodyStr) {
+  return (bodyStr || '').split('\n').filter(function(l) {
+    return l.indexOf('// ') !== 0;
+  }).join('\n');
+}
+
 async function saveAndCloseEditor() {
   var noteToSave = currentNote;
   currentNote = null;
@@ -1061,10 +1076,16 @@ async function saveAndCloseEditor() {
 
   if (!title && !body && !hasImages && !hasLinks && !noteToSave.pinned) return;
 
+  var mainChanged =
+    title !== noteToSave.title ||
+    extractMainBodyOnly(body) !== extractMainBodyOnly(noteToSave.body) ||
+    JSON.stringify(tags) !== JSON.stringify(noteToSave.tags || []);
+
   noteToSave.title = title;
   noteToSave.body = body;
   noteToSave.tags = tags;
-  noteToSave.updatedAt = Date.now();
+  // Если менялся только комментарий — прибавляем +1 мс (чтобы сработал облачный sync), но дата и группа в ленте не меняются
+  noteToSave.updatedAt = mainChanged ? Date.now() : ((noteToSave.updatedAt || Date.now()) + 1);
 
   await saveLocalNote(noteToSave);
   await renderNotes();
@@ -1073,8 +1094,6 @@ async function saveAndCloseEditor() {
 
   scheduleSync();
 }
-
-
 
 async function saveCurrentNoteSilently() {
   var modal = document.getElementById('editorModal');
@@ -1088,14 +1107,19 @@ async function saveCurrentNoteSilently() {
 
   if (!title && !body && !hasImages && !hasLinks && !currentNote.pinned) return;
 
-  // Проверяем, изменилось ли хоть что-то, чтобы не дёргать sync зря при простом просмотре
   var tagsChanged = JSON.stringify(tags) !== JSON.stringify(currentNote.tags || []);
   if (title === currentNote.title && body === currentNote.body && !tagsChanged) return;
+
+  var mainChanged =
+    title !== currentNote.title ||
+    extractMainBodyOnly(body) !== extractMainBodyOnly(currentNote.body) ||
+    tagsChanged;
 
   currentNote.title = title;
   currentNote.body = body;
   currentNote.tags = tags;
-  currentNote.updatedAt = Date.now();
+  currentNote.updatedAt = mainChanged ? Date.now() : ((currentNote.updatedAt || Date.now()) + 1);
+
   await saveLocalNote(currentNote);
   scheduleSync();
 }
