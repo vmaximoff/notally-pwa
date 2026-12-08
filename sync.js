@@ -171,11 +171,12 @@ function ydFetchDownload(rawHref) {
     if (proxy.indexOf('http://') !== 0 && proxy.indexOf('https://') !== 0) {
       proxy = 'https://' + proxy;
     }
-    return fetch(proxy + '/?url=' + encodeURIComponent(rawHref));
+    return fetch(proxy + '/?url=' + encodeURIComponent(rawHref) + '&_t=' + Date.now());
   }
   var sep = rawHref.indexOf('?') === -1 ? '?' : '&';
   return fetch(rawHref + sep + '_t=' + Date.now());
 }
+
 
 
 
