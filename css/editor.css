@@ -420,11 +420,12 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
 }
 
 /* Блок сворачиваемого комментария */
+/* Блок сворачиваемого комментария */
 .block-row[data-type="comment"] {
   flex-direction: column;
   align-items: stretch;
-  background: rgba(245, 158, 11, 0.08);
-  border: 1px solid rgba(245, 158, 11, 0.25);
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.14);
   border-radius: 10px;
   padding: 6px 10px;
   margin: 3px 0;
@@ -437,13 +438,19 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
   gap: 5px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #d97706;
+  color: #92400e;
   user-select: none;
+}
+
+body.dark .block-row[data-type="comment"] {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.25);
 }
 
 body.dark .comment-toggle-header {
   color: #fbbf24;
 }
+
 
 #editorModal.read-mode .block-row[data-type="comment"] .comment-toggle-header {
   cursor: pointer;
