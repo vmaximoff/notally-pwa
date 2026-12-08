@@ -114,17 +114,6 @@ async function copyLightboxImage() {
   }
 }
 
-function updateProviderUI() {
-  var provEl = document.getElementById('cloudProvider');
-  var ghBox = document.getElementById('ghFields');
-  var ydBox = document.getElementById('ydFields');
-  var dbxBox = document.getElementById('dbxFields');
-  if (!provEl) return;
-  var p = provEl.value;
-  if (ghBox) ghBox.style.display = (p === 'github') ? 'flex' : 'none';
-  if (ydBox) ydBox.style.display = (p === 'yandex') ? 'flex' : 'none';
-  if (dbxBox) dbxBox.style.display = (p === 'dropbox') ? 'flex' : 'none';
-}
 
 
 function bindUIEvents() {
