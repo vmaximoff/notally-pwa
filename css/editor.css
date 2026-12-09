@@ -91,18 +91,27 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
     gap: 6px;
   }
   
+
   #editorModal .format-bar {
     width: calc(100% - 24px) !important;
-    margin: 6px 12px !important;
+    max-width: none !important;
+    margin: 8px 12px 6px !important;
     padding: 5px 6px !important;
     gap: 4px !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
   }
 
   #editorModal .format-bar .fmt-btn.fmt-icon-btn {
-    flex: 1 1 0;
-    max-width: 40px;
-    height: 38px;
+    flex: 0 0 auto !important;
+    width: 36px !important;
+    height: 36px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 0 !important;
   }
+
+
+  
 }
 
 
