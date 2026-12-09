@@ -412,10 +412,28 @@
   position: relative;
   width: 100%;
   height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
   overflow: hidden;
   touch-action: none;
   user-select: none;
 }
+
+.graph-preview-card {
+  position: absolute;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  z-index: 4;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 
 .graph-toolbar {
   position: absolute;
@@ -464,21 +482,7 @@
   font-size: 16px;
 }
 
-.graph-preview-card {
-  position: absolute;
-  bottom: 16px;
-  left: 16px;
-  right: 16px;
-  z-index: 4;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 12px 14px;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
+
 
 .graph-preview-info {
   min-width: 0;
