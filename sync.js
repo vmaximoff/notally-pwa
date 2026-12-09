@@ -456,7 +456,9 @@ async function syncWithCloud() {
 
       if (typeof renderNotes === 'function') await renderNotes();
       if (typeof updateMenuBadges === 'function') await updateMenuBadges();
-      setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString().slice(0, 5));
+           setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+
+  
     } catch (err) {
       console.error(err);
       setStatus('Ошибка ' + label + ': ' + (err.message || err));
