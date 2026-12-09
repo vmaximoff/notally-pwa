@@ -44,28 +44,44 @@
   color: var(--muted);
 }
 
-.format-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 24px;
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-  overflow-x: auto;
+/* Единая плавающая капсула панели форматирования для десктопа и мобильных */
+#editorModal .format-bar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  margin: 8px 24px 6px !important;
+  padding: 6px 8px !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  border: 1px solid rgba(0, 0, 0, 0.14) !important;
+  border-radius: 14px !important;
+  flex-shrink: 0 !important;
 }
 
-
-.fmt-btn {
-  background: rgba(0, 0, 0, 0.05);
-  border: none;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  color: var(--text);
+body.dark #editorModal:not(.eink-pastel) .format-bar {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
+
+/* Контрастные серые квадратные подложки под каждой кнопкой */
+#editorModal .format-bar .fmt-btn.fmt-icon-btn {
+  background: rgba(0, 0, 0, 0.08) !important;
+  border: 1px solid rgba(0, 0, 0, 0.15) !important;
+  color: inherit !important;
+  border-radius: 9px !important;
+}
+
+body.dark #editorModal:not(.eink-pastel) .format-bar .fmt-btn.fmt-icon-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+#editorModal .format-bar .fmt-btn.fmt-icon-btn.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
+
 
 .fmt-btn:active {
   background: rgba(0, 0, 0, 0.15);
@@ -563,11 +579,6 @@ body.dark .comment-toggle-header {
     margin: 8px 14px 6px !important;
     padding: 5px 6px !important;
     gap: 3px !important;
-    background: var(--surface) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    overflow-x: hidden !important;
   }
 
   .fmt-btn.fmt-icon-btn {
