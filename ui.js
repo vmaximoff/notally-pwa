@@ -630,6 +630,39 @@ function toggleProviderFields(provider) {
     syncWithCloud();
   };
 
+
+  var e2eeCheckEl = document.getElementById('e2eeEnabled');
+  var e2eeBoxEl = document.getElementById('e2eePasswordBox');
+  if (e2eeCheckEl && e2eeBoxEl) {
+    e2eeCheckEl.onchange = function() {
+      e2eeBoxEl.style.display = e2eeCheckEl.checked ? 'flex' : 'none';
+    };
+  }
+
+  var cancelDecryptBtn = document.getElementById('cancelDecryptPromptBtn');
+  if (cancelDecryptBtn) {
+    cancelDecryptBtn.onclick = function() {
+      document.getElementById('decryptPromptModal').classList.remove('open');
+    };
+  }
+
+  var submitDecryptBtn = document.getElementById('submitDecryptPromptBtn');
+  if (submitDecryptBtn) {
+    submitDecryptBtn.onclick = function() {
+      var pass = document.getElementById('promptMasterPassword').value;
+      if (!pass) {
+        alert('Введите мастер-пароль');
+        return;
+      }
+      localStorage.setItem('e2ee_enabled', '1');
+      localStorage.setItem('e2ee_password', pass);
+      document.getElementById('promptMasterPassword').value = '';
+      document.getElementById('decryptPromptModal').classList.remove('open');
+      syncWithCloud();
+    };
+  }
+
+
   
   
   document.getElementById('menuExportBtn').onclick = function() {
