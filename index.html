@@ -427,20 +427,24 @@
 </div>
 
 
-  <!-- Модальное окно ввода мастер-пароля при обнаружении зашифрованного облака -->
-<div class="confirm-overlay" id="decryptPromptModal">
+<!-- Модальное окно ввода мастер-пароля при обнаружении зашифрованного облака -->
+<div class="confirm-overlay" id="decryptPromptModal" style="display:none;">
   <div class="confirm-box" style="text-align:left;">
     <h3 style="margin:0 0 8px;">Облако зашифровано</h3>
     <p style="font-size:13.5px; color:var(--muted); margin:0 0 12px;">
       В облаке обнаружена зашифрованная база заметок. Введите мастер-пароль для расшифровки на этом устройстве:
     </p>
-    <input type="password" id="promptMasterPassword" placeholder="Мастер-пароль" style="width:100%; margin-bottom:14px;">
+    <div class="password-field-wrap" style="margin-bottom:14px;">
+      <input type="password" id="promptMasterPassword" placeholder="Мастер-пароль">
+      <button type="button" class="toggle-pass-btn" data-target="promptMasterPassword" title="Показать / скрыть"></button>
+    </div>
     <div style="display:flex; gap:10px; justify-content:flex-end;">
       <button type="button" class="fmt-btn" id="cancelDecryptPromptBtn">Отмена</button>
       <button type="button" class="primary-btn" id="submitDecryptPromptBtn" style="padding:8px 16px;">Расшифровать</button>
     </div>
   </div>
 </div>
+
 
 
 
