@@ -1,56 +1,69 @@
 async function exportBackup() {
   setStatus('Подготовка бэкапа...');
-  try {
-    var allNotes = await getAllNotes();
-    var activeNotes = allNotes.filter(function(n) { return !n.deleted; });
+  var allNotes = await getAllNotes();
+  var activeNotes = allNotes.filter(function(n) { return !n.deleted; });
 
-    var uniqueHashes = {};
-    activeNotes.forEach(function(n) {
-      (n.images || []).forEach(function(h) { uniqueHashes[h] = true; });
-    });
-
-    var imagesMap = {};
-    var hashes = Object.keys(uniqueHashes);
-    for (var i = 0; i < hashes.length; i++) {
-      var h = hashes[i];
-      var imgObj = await getLocalImage(h);
-      if (imgObj && imgObj.base64) {
-        imagesMap[h] = imgObj.base64;
+  var imagesMap = {};
+  for (var i = 0; i < activeNotes.length; i++) {
+    var imgs = activeNotes[i].images || [];
+    for (var j = 0; j < imgs.length; j++) {
+      var hash = imgs[j];
+      if (!imagesMap[hash]) {
+        var rec = await getLocalImage(hash);
+        if (rec) imagesMap[hash] = rec;
       }
     }
-
-    var payload = {
-      app: 'Jotally',
-      version: 1,
-      exportedAt: Date.now(),
-      notes: activeNotes,
-      images: imagesMap
-    };
-
-    var jsonStr = JSON.stringify(payload, null, 2);
-    var blob = new Blob([jsonStr], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-
-    var d = new Date();
-    var yyyy = d.getFullYear();
-    var mm = ('0' + (d.getMonth() + 1)).slice(-2);
-    var dd = ('0' + d.getDate()).slice(-2);
-    var fileName = 'jotally-backup-' + yyyy + '-' + mm + '-' + dd + '.json';
-
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-
-    setStatus('Бэкап сохранён (' + activeNotes.length + ' зам.)');
-  } catch (err) {
-    console.error(err);
-    setStatus('Ошибка экспорта: ' + (err.message || err));
   }
+
+  var backupData = {
+    app: 'Jotally PWA',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    notes: activeNotes,
+    images: imagesMap
+  };
+
+  var jsonStr = JSON.stringify(backupData, null, 2);
+  var fileName = 'jotally_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+  var blob = new Blob([jsonStr], { type: 'application/json' });
+
+  // На мобильных (iOS / Android) открываем системное меню "Поделиться" для выбора папки или мессенджера
+  var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (isMobile && navigator.share && navigator.canShare) {
+    try {
+      var file = new File([blob], fileName, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: 'Резервная копия Jotally',
+          files: [file]
+        });
+        setStatus('Бэкап отправлен (' + activeNotes.length + ' заметок)');
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') {
+        setStatus('Экспорт отменён');
+        return;
+      }
+    }
+  }
+
+  // Стандартное скачивание для десктопа (и фолбэк)
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  setStatus('Бэкап сохранён в папку «Загрузки» (' + activeNotes.length + ' заметок)');
 }
+
+
+
+
 
 function importBackupFromFile(file) {
   if (!file) return;
