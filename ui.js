@@ -574,7 +574,6 @@ function toggleProviderFields(provider) {
 
 
 
-
   document.getElementById('menuSettingsBtn').onclick = function() {
     closeDrawer();
     var cfg = getSyncConfig();
@@ -585,16 +584,54 @@ function toggleProviderFields(provider) {
     document.getElementById('ghToken').value = cfg.ghToken;
     document.getElementById('ydClientId').value = cfg.ydClientId;
     document.getElementById('ydToken').value = cfg.ydToken;
-        document.getElementById('ydToken').value = cfg.ydToken;
     document.getElementById('ydProxy').value = cfg.ydProxy;
-
-        document.getElementById('dbxAppKey').value = cfg.dbxAppKey;
+    document.getElementById('dbxAppKey').value = cfg.dbxAppKey;
     document.getElementById('dbxRefreshToken').value = cfg.dbxRefreshToken;
 
+    var e2eeCheck = document.getElementById('e2eeEnabled');
+    var e2eePass = document.getElementById('e2eePassword');
+    var e2eeBox = document.getElementById('e2eePasswordBox');
+    if (e2eeCheck) e2eeCheck.checked = !!cfg.e2eeEnabled;
+    if (e2eePass) e2eePass.value = cfg.e2eePassword || '';
+    if (e2eeBox) e2eeBox.style.display = cfg.e2eeEnabled ? 'flex' : 'none';
 
     document.getElementById('settingsModal').classList.add('open');
   };
 
+  document.getElementById('closeSettingsBtn').onclick = function() {
+    document.getElementById('settingsModal').classList.remove('open');
+  };
+
+  document.getElementById('saveSettingsBtn').onclick = function() {
+    var e2eeCheck = document.getElementById('e2eeEnabled');
+    var e2eePass = document.getElementById('e2eePassword');
+    var isE2ee = e2eeCheck ? e2eeCheck.checked : false;
+    var pass = e2eePass ? e2eePass.value : '';
+
+    if (isE2ee && !pass) {
+      alert('Введите мастер-пароль для шифрования данных в облаке');
+      return;
+    }
+
+    localStorage.setItem('sync_provider', document.getElementById('cloudProvider').value);
+    localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
+    localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
+    localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
+    localStorage.setItem('yd_client_id', document.getElementById('ydClientId').value.trim());
+    localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
+    localStorage.setItem('yd_proxy', document.getElementById('ydProxy').value.trim().replace(/\/+$/, ''));
+    localStorage.setItem('dbx_app_key', document.getElementById('dbxAppKey').value.trim());
+    localStorage.setItem('dbx_refresh_token', document.getElementById('dbxRefreshToken').value.trim());
+
+    localStorage.setItem('e2ee_enabled', isE2ee ? '1' : '0');
+    localStorage.setItem('e2ee_password', pass);
+
+    document.getElementById('settingsModal').classList.remove('open');
+    syncWithCloud();
+  };
+
+  
+  
   document.getElementById('menuExportBtn').onclick = function() {
     closeDrawer();
     exportBackup();
@@ -622,27 +659,6 @@ function toggleProviderFields(provider) {
 
 
 
-  
-  document.getElementById('closeSettingsBtn').onclick = function() {
-    document.getElementById('settingsModal').classList.remove('open');
-  };
-
-  document.getElementById('saveSettingsBtn').onclick = function() {
-    localStorage.setItem('sync_provider', document.getElementById('cloudProvider').value);
-    localStorage.setItem('gh_owner', document.getElementById('ghOwner').value.trim());
-    localStorage.setItem('gh_repo', document.getElementById('ghRepo').value.trim());
-    localStorage.setItem('gh_token', document.getElementById('ghToken').value.trim());
-    localStorage.setItem('yd_client_id', document.getElementById('ydClientId').value.trim());
-    localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
-        localStorage.setItem('yd_token', document.getElementById('ydToken').value.trim());
-    localStorage.setItem('yd_proxy', document.getElementById('ydProxy').value.trim().replace(/\/+$/, ''));
-    localStorage.setItem('dbx_app_key', document.getElementById('dbxAppKey').value.trim());
-    localStorage.setItem('dbx_refresh_token', document.getElementById('dbxRefreshToken').value.trim());
-
-    
-    document.getElementById('settingsModal').classList.remove('open');
-    syncWithCloud();
-  };
 
 
 document.getElementById('menuNotesBtn').onclick = function() {
