@@ -93,7 +93,8 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   
 
   #editorModal .format-bar {
-    width: calc(100% - 24px) !important;
+  /* width: calc(100% - 24px) !important; */
+    width: calc((100% - 32px) / 9) !important; height: auto !important; aspect-ratio: 1 / 1 !important;
     max-width: none !important;
     margin: 8px 12px 6px !important;
     padding: 5px 6px !important;
