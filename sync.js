@@ -391,7 +391,7 @@ async function syncWithCloud() {
       }
       allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
 
-      for (var k = 0; k < allIds.length; k++) {
+     for (var k = 0; k < allIds.length; k++) {
         var id = allIds[k];
         var loc = localMap[id], rem = remoteMap[id];
         if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
@@ -412,6 +412,13 @@ async function syncWithCloud() {
                 newImg[syncKey] = true;
                 await saveLocalImage(newImg);
               }
+            }
+          }
+          if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === rem.id) {
+            var modalEl = document.getElementById('editorModal');
+            if (modalEl && modalEl.classList.contains('open')) {
+              currentNote = null;
+              if (typeof openEditor === 'function') await openEditor(rem);
             }
           }
         }
