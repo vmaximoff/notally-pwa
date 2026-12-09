@@ -394,6 +394,24 @@
     </div>
 
 
+    <!-- Блок сквозного шифрования облака (E2EE) -->
+    <div style="border-top: 1px solid var(--border); padding-top: 12px; display:flex; flex-direction:column; gap:10px;">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+        <input type="checkbox" id="e2eeEnabled" style="width:18px; height:18px;">
+        <span>Шифровать данные в облаке (AES-256)</span>
+      </label>
+      <div id="e2eePasswordBox" style="display:none; flex-direction:column; gap:6px;">
+        <label>Мастер-пароль облака:<br>
+          <input type="password" id="e2eePassword" placeholder="Придумайте или введите пароль" style="width:100%; margin-top:4px;">
+        </label>
+        <div style="font-size:12px; color:#d97706; line-height:1.35;">
+          ⚠️ При утере мастер-пароля восстановить зашифрованные данные из облака невозможно. На устройстве заметки хранятся в открытом виде.
+        </div>
+      </div>
+    </div>
+
+    
+
     <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
   </div>
 </div>
