@@ -536,9 +536,9 @@ body.dark .comment-toggle-header {
   opacity: 0.75;
 }
 
-/* Дата изменения по центру с ровными отступами сверху и снизу */
+/* Дата изменения строго по центру между шапкой и фото */
 .editor-date-bar {
-  padding: 8px 24px 6px;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -546,18 +546,45 @@ body.dark .comment-toggle-header {
 
 .editor-date-bar .editor-date {
   font-size: 12px;
+  line-height: 1;
   color: var(--muted);
   text-align: center;
 }
 
-
 @media (max-width: 899px) {
-
-   .editor-date-bar {
-    padding: 8px 14px 6px;
+  .editor-date-bar {
+    padding: 10px 14px;
   }
 
+
   
+  /* Плавающая капсула панели форматирования с чёткой рамкой и подложками кнопок */
+  .format-bar {
+    margin: 8px 14px 6px !important;
+    padding: 5px 6px !important;
+    gap: 3px !important;
+    background: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    overflow-x: hidden !important;
+  }
+
+  .fmt-btn.fmt-icon-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .fmt-btn.fmt-icon-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+}
  
 
   /* Увеличиваем кнопки панели форматирования до комфортных 40x40 px */
