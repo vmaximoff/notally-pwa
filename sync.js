@@ -101,10 +101,16 @@ var ghDriver = {
   },
   uploadImage: async function(hash, base64) {
     var existing = await ghRequest('images/' + hash + '.webp');
-    if (!existing) {
-      await ghRequest('images/' + hash + '.webp', 'PUT', { message: 'img ' + hash, content: base64 });
+    var payload = {
+      message: 'img ' + hash,
+      content: base64
+    };
+    if (existing && existing.sha) {
+      payload.sha = existing.sha;
     }
+    await ghRequest('images/' + hash + '.webp', 'PUT', payload);
   },
+
   downloadImage: async function(hash) {
     var file = await ghRequest('images/' + hash + '.webp');
     return (file && file.content) ? file.content.replace(/\n/g, '') : null;
@@ -188,17 +194,7 @@ function ydFetchDownload(rawHref) {
 
 
 
-async function ydUploadRaw(path, body, contentType) {
-  var res = await ydApi('/resources/upload?path=' + encodeURIComponent(path) + '&overwrite=true');
-  if (!res.ok) throw new Error('YD up link ' + res.status);
-  var data = await res.json();
-  var putRes = await fetch(data.href, {
-    method: 'PUT',
-    headers: contentType ? { 'Content-Type': contentType } : {},
-    body: body
-  });
-  if (!putRes.ok) throw new Error('YD upload ' + putRes.status);
-}
+
 
 
 // --- Драйвер ЯДиска ---
@@ -365,7 +361,7 @@ async function syncWithCloud() {
       var localMap = {};
       localNotes.forEach(function(n) { localMap[n.id] = n; });
       var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-      var needPush = false;
+      
 
       var TOMBSTONE_TTL = 30 * 24 * 60 * 60 * 1000;
       var nowTs = Date.now();
