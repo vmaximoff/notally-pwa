@@ -554,11 +554,18 @@ body.dark .comment-toggle-header {
 
 /* Дата изменения строго по центру между шапкой и фото */
 .editor-date-bar {
-  padding: 10px 24px;
+  padding: 12px 24px !important;
+  margin: 0 !important;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
+
+#editorHeroImage {
+  margin-top: 0 !important;
+}
+
 
 .editor-date-bar .editor-date {
   font-size: 12px;
@@ -569,7 +576,7 @@ body.dark .comment-toggle-header {
 
 @media (max-width: 899px) {
   .editor-date-bar {
-    padding: 10px 14px;
+  padding: 12px 14px !important; 
   }
 
 
