@@ -717,3 +717,22 @@ body.dark .comment-toggle-header {
     padding: 10px 14px;
   }
 }
+
+
+/* Квадратные серые подложки под каждой кнопкой внутри капсулы */
+.format-bar .fmt-btn.fmt-icon-btn {
+  background: rgba(128, 128, 128, 0.11) !important;
+  border: 1px solid rgba(128, 128, 128, 0.2) !important;
+  color: var(--text) !important;
+}
+
+body.dark .format-bar .fmt-btn.fmt-icon-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+.format-bar .fmt-btn.fmt-icon-btn.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #fff !important;
+}
