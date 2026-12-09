@@ -536,19 +536,30 @@ body.dark .comment-toggle-header {
   opacity: 0.75;
 }
 
+/* Дата изменения по центру с ровными отступами сверху и снизу */
 .editor-date-bar {
-  padding: 4px 24px 0;
+  padding: 8px 24px 6px;
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .editor-date-bar .editor-date {
   font-size: 12px;
   color: var(--muted);
+  text-align: center;
 }
 
 
 @media (max-width: 899px) {
+
+   .editor-date-bar {
+    padding: 8px 14px 6px;
+  }
+
+  
+ 
+
   /* Увеличиваем кнопки панели форматирования до комфортных 40x40 px */
   .fmt-btn.fmt-icon-btn {
     width: 40px;
@@ -581,26 +592,72 @@ body.dark .comment-toggle-header {
     padding: 4px 16px 0;
   }
 
-  /* Увеличиваем кнопки в верхней шапке редактора */
+ /* Увеличиваем кнопки в верхней шапке редактора */
   #editorModal .modal-header {
     padding: 8px 12px;
     gap: 6px;
   }
 
   #editorModal .modal-header .icon-btn {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
   }
 
   #editorModal .modal-header .icon-btn svg {
-    width: 21px;
-    height: 21px;
+    width: 22px;
+    height: 22px;
+  }
+
+ /* Выравниваем фото, галерею, заголовок, панель и текст строго по одной левой линии (14px) */
+  #editorHeroImage {
+    margin-left: 14px !important;
+    margin-right: 14px !important;
+    width: calc(100% - 28px) !important;
+  }
+
+  #editorGallery {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
   }
 
   .editor-title-row {
-    padding: 0 16px;
-    margin-top: 6px;
+    padding: 0 14px;
+    margin-top: 8px;
   }
+
+  #noteBlocks {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  /* Плавающая рамочка-капсула форматирования в стиле iOS 26 (все 9 кнопок в один ряд без скролла) */
+  .format-bar {
+    margin: 8px 14px 4px;
+    padding: 4px 5px;
+    gap: 2px;
+    border-radius: 14px;
+    overflow-x: hidden;
+  }
+
+  .fmt-btn.fmt-icon-btn {
+    width: 37px;
+    height: 37px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+  }
+
+  .fmt-btn.fmt-icon-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .fmt-btn.fmt-icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
 
   /* Все 9 кнопок форматирования в один ряд без прокрутки на iPhone 13 (390px) */
   .format-bar {
