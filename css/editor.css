@@ -535,3 +535,36 @@ body.dark .comment-toggle-header {
   padding: 0 2px;
   opacity: 0.75;
 }
+
+
+@media (max-width: 899px) {
+  /* Увеличиваем кнопки панели форматирования до комфортных 40x40 px */
+  .fmt-btn.fmt-icon-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 17px;
+    border-radius: 10px;
+  }
+
+  .fmt-btn.fmt-icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .format-bar {
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  /* Увеличиваем плашки подсказок тегов и поле ввода тегов */
+  .tag-suggestion-chip {
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: 16px;
+  }
+
+  #noteTags {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+}
