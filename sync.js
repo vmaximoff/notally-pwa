@@ -188,6 +188,20 @@ function ydFetchDownload(rawHref) {
 
 
 
+async function ydUploadRaw(path, body, contentType) {
+  var res = await ydApi('/resources/upload?path=' + encodeURIComponent(path) + '&overwrite=true');
+  if (!res.ok) throw new Error('YD up link ' + res.status);
+  var data = await res.json();
+  var putRes = await fetch(data.href, {
+    method: 'PUT',
+    headers: contentType ? { 'Content-Type': contentType } : {},
+    body: body
+  });
+  if (!putRes.ok) throw new Error('YD upload ' + putRes.status);
+}
+
+
+// --- Драйвер ЯДиска ---
 var ydDriver = {
   isConfigured: function(cfg) { return !!cfg.ydToken; },
   ensureFolder: async function() {
@@ -210,7 +224,6 @@ var ydDriver = {
     var map = await fileRes.json();
     return { map: map, meta: null };
   },
-
   uploadIndex: async function(map) {
     await this.ensureFolder();
     await ydUploadRaw('app:/notally_index.json', JSON.stringify(map, null, 2), 'application/json');
@@ -218,10 +231,7 @@ var ydDriver = {
   uploadImage: async function(hash, base64) {
     await this.ensureFolder();
     var path = 'app:/images/' + hash + '.webp';
-    var check = await ydApi('/resources?path=' + encodeURIComponent(path));
-    if (check.status === 404) {
-      await ydUploadRaw(path, base64ToBlob(base64, 'image/webp'), 'image/webp');
-    }
+    await ydUploadRaw(path, base64ToBlob(base64, 'image/webp'), 'image/webp');
   },
   downloadImage: async function(hash) {
     var path = 'app:/images/' + hash + '.webp';
@@ -233,7 +243,6 @@ var ydDriver = {
     var blob = await fileRes.blob();
     return await blobToBase64(blob);
   },
-
   listImages: async function() {
     var res = await ydApi('/resources?path=' + encodeURIComponent('app:/images') + '&limit=1000');
     if (!res.ok) return [];
@@ -251,6 +260,7 @@ var ydDriver = {
     await ydApi('/resources?path=' + encodeURIComponent(path) + '&permanently=true', 'DELETE');
   }
 };
+
 
 
 
