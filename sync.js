@@ -311,8 +311,24 @@ async function syncWithCloud() {
 
       var syncKey = 'synced_' + cfg.provider + (cfg.e2eeEnabled ? '_enc' : '_plain');
       var localNotes = await getAllNotes();
+      var needPush = false;
 
-      // 2. Сверяем список картинок в облаке и выгружаем недостающие (с шифрованием, если включено E2EE)
+      // 2. Если режим шифрования изменился — сбрасываем метки картинок, чтобы перезалить их в новом виде
+      if (cfg.e2eeEnabled !== remoteWasEncrypted) {
+        needPush = true;
+        for (var s = 0; s < localNotes.length; s++) {
+          var sImgs = localNotes[s].images || [];
+          for (var si = 0; si < sImgs.length; si++) {
+            var sRec = await getLocalImage(sImgs[si]);
+            if (sRec) {
+              delete sRec[syncKey];
+              await saveLocalImage(sRec);
+            }
+          }
+        }
+      }
+
+      // 3. Сверяем список картинок в облаке и выгружаем недостающие (с шифрованием, если включено E2EE)
       var existingRemoteHashes = {};
       if (driver.listImages) {
         var existingList = await driver.listImages().catch(function() { return []; });
@@ -345,7 +361,7 @@ async function syncWithCloud() {
         }
       }
 
-      // 3. Очистка старых надгробий (TTL 30 дней) и двусторонний merge заметок
+      // 4. Очистка старых надгробий (TTL 30 дней) и двусторонний merge заметок
       var localMap = {};
       localNotes.forEach(function(n) { localMap[n.id] = n; });
       var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
