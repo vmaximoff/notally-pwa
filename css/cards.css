@@ -570,3 +570,29 @@ body.dark .card-comment-badge {
   border-radius: 5px;
   margin-right: 6px;
 }
+
+
+
+/* В режиме списка ограничиваем высоту длинных фото и больших блоков текста */
+.grid.list-view .card {
+  max-height: 175px;
+  overflow: hidden;
+}
+
+.grid.list-view .card-hero {
+  height: 175px !important;
+  max-height: 175px !important;
+  object-fit: cover;
+}
+
+.grid.list-view .card-content {
+  max-height: 175px;
+  overflow: hidden;
+}
+
+.grid.list-view .card-body {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
