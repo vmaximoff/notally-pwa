@@ -80,6 +80,17 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
 }
 
 @media (max-width: 899px) {
+
+    #editorModal .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: inherit;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  
   #editorModal .format-bar {
     width: calc(100% - 24px) !important;
     margin: 6px 12px !important;
