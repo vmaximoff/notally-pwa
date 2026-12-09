@@ -45,23 +45,55 @@
 }
 
 /* Единая плавающая капсула панели форматирования для десктопа и мобильных */
+
+/* Единая прокручиваемая область редактора (фото + заголовок + текст скроллятся вместе) */
+#editorModal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+}
+
+.editor-scroll-area {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 16px;
+}
+
+/* Плавающая панель форматирования внизу над тегами — растянута по всей ширине */
 #editorModal .format-bar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 6px !important;
-  margin: 8px 24px 6px !important;
+  width: calc(100% - 48px) !important;
+  margin: 6px 24px !important;
   padding: 6px 8px !important;
-  background: rgba(255, 255, 255, 0.55) !important;
+  background: rgba(255, 255, 255, 0.75) !important;
   border: 1px solid rgba(0, 0, 0, 0.14) !important;
   border-radius: 14px !important;
   flex-shrink: 0 !important;
 }
 
 body.dark #editorModal:not(.eink-pastel) .format-bar {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
+
+@media (max-width: 899px) {
+  #editorModal .format-bar {
+    width: calc(100% - 24px) !important;
+    margin: 6px 12px !important;
+    padding: 5px 6px !important;
+    gap: 4px !important;
+  }
+
+  #editorModal .format-bar .fmt-btn.fmt-icon-btn {
+    flex: 1 1 0;
+    max-width: 40px;
+    height: 38px;
+  }
+}
+
 
 /* Контрастные серые квадратные подложки под каждой кнопкой */
 #editorModal .format-bar .fmt-btn.fmt-icon-btn {
@@ -71,10 +103,7 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   border-radius: 9px !important;
 }
 
-body.dark #editorModal:not(.eink-pastel) .format-bar .fmt-btn.fmt-icon-btn {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-}
+
 
 #editorModal .format-bar .fmt-btn.fmt-icon-btn.active {
   background: var(--accent) !important;
