@@ -33,7 +33,9 @@ function getSyncConfig() {
     ydProxy: localStorage.getItem('yd_proxy') || '',
    dbxAppKey: localStorage.getItem('dbx_app_key') || '',
     dbxRefreshToken: localStorage.getItem('dbx_refresh_token') || '',
-    dbxAccessToken: localStorage.getItem('dbx_access_token') || ''
+    dbxAccessToken: localStorage.getItem('dbx_access_token') || '',
+    e2eeEnabled: localStorage.getItem('e2ee_enabled') === '1',
+    e2eePassword: localStorage.getItem('e2ee_password') || ''
 
 
   };
@@ -273,10 +275,32 @@ async function syncWithCloud() {
 
     setStatus('Синхронизация (' + label + ')...');
     try {
-      var syncKey = 'synced_' + cfg.provider;
+      // 1. Скачиваем и при необходимости расшифровываем облачный индекс
+      var remoteData = await driver.downloadIndex();
+      var rawRemoteMap = remoteData.map || {};
+      var remoteWasEncrypted = !!(rawRemoteMap && rawRemoteMap.__encrypted);
+      var remoteMap = {};
+
+      if (remoteWasEncrypted) {
+        if (!cfg.e2eePassword) {
+          setStatus('Требуется мастер-пароль облака');
+          var pModal = document.getElementById('decryptPromptModal');
+          if (pModal) pModal.classList.add('open');
+          return;
+        }
+        remoteMap = await decryptCloudJson(rawRemoteMap, cfg.e2eePassword);
+        if (!cfg.e2eeEnabled) {
+          cfg.e2eeEnabled = true;
+          localStorage.setItem('e2ee_enabled', '1');
+        }
+      } else {
+        remoteMap = rawRemoteMap;
+      }
+
+      var syncKey = 'synced_' + cfg.provider + (cfg.e2eeEnabled ? '_enc' : '_plain');
       var localNotes = await getAllNotes();
 
-      // Получаем реальный список картинок в облаке, чтобы догрузить те, которых там физически нет
+      // 2. Сверяем список картинок в облаке и выгружаем недостающие (с шифрованием, если включено E2EE)
       var existingRemoteHashes = {};
       if (driver.listImages) {
         var existingList = await driver.listImages().catch(function() { return []; });
@@ -292,11 +316,14 @@ async function syncWithCloud() {
         for (var j = 0; j < imgs.length; j++) {
           var hash = imgs[j];
           var imgRecord = await getLocalImage(hash);
-          var isMissingInCloud = driver.listImages ? !existingRemoteHashes[hash] : (imgRecord && !imgRecord[syncKey]);
-          if (imgRecord && isMissingInCloud) {
+          var needUploadImg = imgRecord && (!existingRemoteHashes[hash] || !imgRecord[syncKey]);
+          if (needUploadImg) {
             var b64Payload = imgRecord.base64 || (imgRecord.dataUrl ? imgRecord.dataUrl.split(',')[1] : '');
             if (b64Payload) {
-              await driver.uploadImage(hash, b64Payload);
+              var outB64 = (cfg.e2eeEnabled && cfg.e2eePassword)
+                ? await encryptCloudImageB64(b64Payload, cfg.e2eePassword)
+                : b64Payload;
+              await driver.uploadImage(hash, outB64);
               imgRecord.base64 = b64Payload;
               imgRecord[syncKey] = true;
               existingRemoteHashes[hash] = true;
@@ -306,8 +333,7 @@ async function syncWithCloud() {
         }
       }
 
-      var remoteData = await driver.downloadIndex();
-      var remoteMap = remoteData.map || {};
+      // 3. Очистка старых надгробий (TTL 30 дней) и двусторонний merge заметок
       var localMap = {};
       localNotes.forEach(function(n) { localMap[n.id] = n; });
       var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
@@ -349,7 +375,8 @@ async function syncWithCloud() {
           for (var m = 0; m < remImgs.length; m++) {
             var rHash = remImgs[m];
             if (!(await getLocalImage(rHash))) {
-              var b64 = await driver.downloadImage(rHash);
+              var cloudB64 = await driver.downloadImage(rHash);
+              var b64 = cloudB64 ? await decryptCloudImageB64(cloudB64, cfg.e2eePassword) : null;
               if (b64) {
                 var newImg = {
                   hash: rHash, base64: b64, dataUrl: 'data:image/webp;base64,' + b64
@@ -362,16 +389,24 @@ async function syncWithCloud() {
         }
       }
 
-      if (needPush) {
-        await driver.uploadIndex(remoteMap, remoteData.meta);
+      // Если режим шифрования изменился (включили или выключили), обязательно перезаписываем индекс
+      if (cfg.e2eeEnabled !== remoteWasEncrypted) {
+        needPush = true;
       }
 
-      // 1. Локальная очистка осиротевших картинок в IndexedDB
+      if (needPush) {
+        var payloadToUpload = (cfg.e2eeEnabled && cfg.e2eePassword)
+          ? await encryptCloudJson(remoteMap, cfg.e2eePassword)
+          : remoteMap;
+        await driver.uploadIndex(payloadToUpload, remoteData.meta);
+      }
+
+      // 4. Локальная очистка осиротевших картинок в IndexedDB
       if (typeof cleanupOrphanLocalImages === 'function') {
         await cleanupOrphanLocalImages();
       }
 
-      // 2. Облачная очистка осиротевших картинок (на которые не ссылается ни одна заметка в remoteMap)
+      // 5. Облачная очистка осиротевших картинок
       if (driver.listImages && driver.deleteImage) {
         var usedCloudHashes = {};
         Object.keys(remoteMap).forEach(function(id) {
@@ -399,6 +434,7 @@ async function syncWithCloud() {
     isSyncing = false;
   }
 }
+
 
 
 
