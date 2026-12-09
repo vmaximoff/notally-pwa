@@ -10,47 +10,25 @@
   overflow-y: auto;
 }
 
-.modal.open {
-  display: flex;
+.modal.open,
+#editorModal.open {
+  display: flex !important;
+  flex-direction: column;
+  overflow: hidden !important;
 }
 
 .modal-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  margin: 0 -16px 12px;
-  padding: 12px 16px;
+  margin: 0 -16px 8px;
+  padding: 10px 16px;
   background: #eceef1;
   border-bottom: 1px solid #dcdfe4;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
-}
-
-.editor-title {
-  width: 100%;
-  border: none;
-  font-size: 21px;
-  font-weight: 600;
-  background: transparent;
-  outline: none;
-  margin-bottom: 8px;
-  color: var(--text);
-}
-
-.editor-date {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* Единая плавающая капсула панели форматирования для десктопа и мобильных */
-
-/* Единая прокручиваемая область редактора (только когда окно открыто) */
-#editorModal.open {
-  display: flex !important;
-  flex-direction: column;
-  overflow: hidden !important;
 }
 
 .editor-scroll-area {
@@ -60,18 +38,79 @@
   padding-bottom: 16px;
 }
 
-/* Плавающая панель форматирования внизу над тегами — растянута по всей ширине */
+.editor-date-bar {
+  padding: 10px 0 12px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.editor-date-bar .editor-date {
+  font-size: 12px;
+  line-height: 1;
+  color: var(--muted);
+  text-align: center;
+}
+
+#editorHeroImage {
+  margin-top: 0 !important;
+}
+
+.editor-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  margin: 8px 0 10px;
+}
+
+.editor-title-row #noteTitle,
+.editor-title {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.editor-archive-badge {
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  background: #f56f00;
+  border: 1px solid rgba(255, 0, 0, 0.25);
+  padding: 3px 7px;
+  border-radius: 6px;
+  user-select: none;
+}
+
+/* Плавающая капсула панели форматирования во всю ширину футера */
 #editorModal .format-bar {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  width: calc(100% - 48px) !important;
-  margin: 6px 24px !important;
-  padding: 6px 8px !important;
-  background: rgba(255, 255, 255, 0.75) !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 0 2px !important;
+  padding: 5px 6px !important;
+  gap: 4px !important;
+  background: rgba(255, 255, 255, 0.65) !important;
   border: 1px solid rgba(0, 0, 0, 0.14) !important;
   border-radius: 14px !important;
+  box-sizing: border-box !important;
   flex-shrink: 0 !important;
+  overflow: hidden !important;
 }
 
 body.dark #editorModal:not(.eink-pastel) .format-bar {
@@ -79,52 +118,28 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
-@media (max-width: 899px) {
-
-    #editorModal .modal-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: inherit;
-    flex-shrink: 0;
-    padding: 8px 12px;
-    gap: 6px;
-  }
-  
-
-  #editorModal .format-bar {
-  /* width: calc(100% - 24px) !important; */
-    width: calc((100% - 32px) / 9) !important; height: auto !important; aspect-ratio: 1 / 1 !important;
-    max-width: none !important;
-    margin: 8px 12px 6px !important;
-    padding: 5px 6px !important;
-    gap: 4px !important;
-    justify-content: space-between !important;
-    box-sizing: border-box !important;
-  }
-
-  #editorModal .format-bar .fmt-btn.fmt-icon-btn {
-    flex: 0 0 auto !important;
-    width: 36px !important;
-    height: 36px !important;
-    aspect-ratio: 1 / 1 !important;
-    padding: 0 !important;
-  }
-
-
-  
-}
-
-
-/* Контрастные серые квадратные подложки под каждой кнопкой */
+/* Квадратные кнопки с серыми подложками внутри капсулы */
 #editorModal .format-bar .fmt-btn.fmt-icon-btn {
+  flex: 1 1 0 !important;
+  max-width: 40px !important;
+  width: auto !important;
+  height: auto !important;
+  aspect-ratio: 1 / 1 !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  border-radius: 9px !important;
   background: rgba(0, 0, 0, 0.08) !important;
   border: 1px solid rgba(0, 0, 0, 0.15) !important;
   color: inherit !important;
-  border-radius: 9px !important;
 }
 
-
+body.dark #editorModal:not(.eink-pastel) .format-bar .fmt-btn.fmt-icon-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
 
 #editorModal .format-bar .fmt-btn.fmt-icon-btn.active {
   background: var(--accent) !important;
@@ -132,21 +147,17 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   color: #fff !important;
 }
 
-
 .fmt-btn:active {
   background: rgba(0, 0, 0, 0.15);
 }
 
 /* Блоки редактора */
 .editor-blocks {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-height: 120px;
-  overflow-y: auto;
   padding-bottom: 12px;
-  margin-bottom: 8px;
   outline: none;
   cursor: text;
 }
@@ -188,6 +199,10 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   min-height: 24px;
 }
 
+#noteBlocks .block-text * {
+  background-color: transparent !important;
+}
+
 /* Плейсхолдер показываем только в режиме редактирования, если в заметке всего одна пустая строка */
 #editorModal:not(.read-mode) .block-row:only-child .block-text:empty::before,
 #editorModal:not(.read-mode) .block-row[data-type="comment"] .block-text:empty::before {
@@ -195,12 +210,6 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   color: var(--muted);
   pointer-events: none;
 }
-#editorModal.read-mode .block-row[data-type="comment"]:not(.expanded) {
-  width: fit-content;
-  max-width: 100%;
-  padding: 5px 12px;
-}
-
 
 .block-row[data-type="subh"] .block-text {
   font-size: 18px;
@@ -214,11 +223,91 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   color: var(--muted);
 }
 
-/* Мета-футер в редакторе, теги и цвета */
+/* Цитата и моноширинный код */
+.block-row[data-type="quote"] {
+  border-left: 3px solid var(--accent);
+  background: rgba(26, 115, 232, 0.06);
+  padding: 6px 10px;
+  border-radius: 0 8px 8px 0;
+  margin: 2px 0;
+}
+
+.block-row[data-type="quote"] .block-text {
+  font-style: italic;
+  color: var(--muted);
+}
+
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  background: rgba(0, 0, 0, 0.07);
+  padding: 1px 5px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.inline-code.copied {
+  background: rgba(26, 115, 232, 0.22);
+  color: var(--accent);
+}
+
+/* Блок сворачиваемого комментария */
+.block-row[data-type="comment"] {
+  flex-direction: column;
+  align-items: stretch;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 10px;
+  padding: 6px 10px;
+  margin: 3px 0;
+  gap: 4px;
+}
+
+.comment-toggle-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #92400e;
+  user-select: none;
+}
+
+body.dark .block-row[data-type="comment"] {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.25);
+}
+
+body.dark .comment-toggle-header {
+  color: #fbbf24;
+}
+
+#editorModal.read-mode .block-row[data-type="comment"] .comment-toggle-header {
+  cursor: pointer;
+}
+
+#editorModal.read-mode .block-row[data-type="comment"]:not(.expanded) {
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px 12px;
+}
+
+#editorModal.read-mode .block-row[data-type="comment"]:not(.expanded) .block-text {
+  display: none;
+}
+
+#editorModal.read-mode .block-row[data-type="comment"].expanded .block-text {
+  padding-top: 4px;
+  border-top: 1px dashed rgba(245, 158, 11, 0.3);
+  font-size: 14.5px;
+}
+
+/* Мета-футер в редакторе, теги и ссылки */
 .meta-footer {
   flex-shrink: 0;
   margin: 0 -16px -14px;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
   background: #eceef1;
   border-top: 1px solid #dcdfe4;
   display: flex;
@@ -241,8 +330,8 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   border: none;
   background: rgba(0, 0, 0, 0.06);
   border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 14px;
+  padding: 9px 12px;
+  font-size: 15px;
   outline: none;
   color: var(--accent);
 }
@@ -272,6 +361,35 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   display: none;
 }
 
+.link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(26, 115, 232, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(26, 115, 232, 0.25);
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.link-chip-del {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+  opacity: 0.75;
+}
+
+#editorModal.read-mode .link-chip-del {
+  display: none !important;
+}
+
+/* Палитра цветов и поповер фото */
 .color-dot {
   width: 26px;
   height: 26px;
@@ -309,18 +427,6 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   display: flex;
 }
 
-/* Режим чтения */
-#editorModal.read-mode .format-bar,
-#editorModal.read-mode #addImageBtn,
-#editorModal.read-mode #imageSourcePicker,
-#editorModal.read-mode .del-img,
-#editorModal.read-mode .chip-del-btn,
-#editorModal.read-mode #noteTags,
-#editorModal.read-mode #colorPaletteBtn,
-#editorModal.read-mode #colorPicker {
-  display: none !important;
-}
-
 .image-source-popover {
   border-radius: 18px;
   padding: 8px 10px;
@@ -336,6 +442,22 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
   border-radius: 12px;
 }
 
+/* Режим чтения и редактирования */
+#editorModal.read-mode .format-bar,
+#editorModal.read-mode #addImageBtn,
+#editorModal.read-mode #imageSourcePicker,
+#editorModal.read-mode .del-img,
+#editorModal.read-mode .chip-del-btn,
+#editorModal.read-mode #noteTags,
+#editorModal.read-mode #colorPaletteBtn,
+#editorModal.read-mode #colorPicker {
+  display: none !important;
+}
+
+#editorModal:not(.read-mode) #shareNoteBtn,
+#editorModal:not(.read-mode) #copyNoteBtn {
+  display: none !important;
+}
 
 #editorModal.read-mode .note-link-chip {
   padding-right: 8px;
@@ -361,446 +483,83 @@ body.dark #editorModal:not(.eink-pastel) .format-bar {
 
 .readonly-tag-pill {
   font-size: 13px;
-  font-weight: 500;
-  color: var(--accent);
+font-weight: 500;
+color: var(--accent);
 }
-
 .external-url {
-  color: var(--accent);
-  text-decoration: underline;
-  word-break: break-all;
-  cursor: pointer;
+color: var(--accent);
+text-decoration: underline;
+word-break: break-all;
+cursor: pointer;
 }
-
 .external-url:hover {
-  opacity: 0.8;
+opacity: 0.8;
 }
-
-/* Полностью оранжевая кнопка Pin с белой иконкой внутри в активном состоянии */
+/* Активная кнопка Pin */
 #pinNoteBtn.pinned,
 body.dark #pinNoteBtn.pinned,
 body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
-  background: #f59e0b;
-  border-color: #f59e0b;
-  color: #ffffff;
+background: #f59e0b;
+border-color: #f59e0b;
+color: #ffffff;
 }
-
-
 /* Подсказки тегов в футере редактора */
 .tag-suggestions-bar {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
+display: flex;
+gap: 6px;
+overflow-x: auto;
+scrollbar-width: none;
+-webkit-overflow-scrolling: touch;
+padding-bottom: 2px;
 }
-
 .tag-suggestions-bar.expanded {
-  flex-wrap: wrap;
-  overflow-x: visible;
-  overflow-y: auto;
-  max-height: 148px;
-  padding: 4px 2px;
+flex-wrap: wrap;
+overflow-x: visible;
+overflow-y: auto;
+max-height: 148px;
+padding: 4px 2px;
 }
-
 .tag-suggestions-bar::-webkit-scrollbar {
-  display: none;
+display: none;
 }
-
 .tag-suggestions-bar:empty,
 #editorModal.read-mode .tag-suggestions-bar {
-  display: none !important;
+display: none !important;
 }
-
 .tag-suggest-chip {
-  background: rgba(26, 115, 232, 0.1);
-  color: var(--accent);
-  border: 1px solid rgba(26, 115, 232, 0.22);
-  border-radius: 12px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  flex-shrink: 0;
+background: rgba(26, 115, 232, 0.1);
+color: var(--accent);
+border: 1px solid rgba(26, 115, 232, 0.22);
+border-radius: 12px;
+padding: 5px 11px;
+font-size: 13.5px;
+font-weight: 500;
+white-space: nowrap;
+cursor: pointer;
+flex-shrink: 0;
 }
-
 .tag-suggest-more {
-  font-weight: 700;
+font-weight: 700;
 }
-
 .tag-suggest-chip:active {
-  background: var(--accent);
-  color: #fff;
+background: var(--accent);
+color: #fff;
 }
-
-/* Цитата и моноширинный код */
-.block-row[data-type="quote"] {
-  border-left: 3px solid var(--accent);
-  background: rgba(26, 115, 232, 0.06);
-  padding: 6px 10px;
-  border-radius: 0 8px 8px 0;
-  margin: 2px 0;
-}
-
-.block-row[data-type="quote"] .block-text {
-  font-style: italic;
-  color: var(--muted);
-}
-
-.inline-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
-  background: rgba(0, 0, 0, 0.07);
-  padding: 1px 5px;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.inline-code.copied {
-  background: rgba(26, 115, 232, 0.22);
-  color: var(--accent);
-}
-
-
-
-
-/* Скрываем кнопки "Поделиться" и "Копировать" в режиме редактирования */
-#editorModal:not(.read-mode) #shareNoteBtn,
-#editorModal:not(.read-mode) #copyNoteBtn {
-  display: none !important;
-}
-
-
-/* Квадратные кнопки панели форматирования */
-.fmt-btn.fmt-icon-btn {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  flex-shrink: 0;
-}
-
-/* Блок сворачиваемого комментария */
-/* Блок сворачиваемого комментария */
-.block-row[data-type="comment"] {
-  flex-direction: column;
-  align-items: stretch;
-  background: rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 10px;
-  padding: 6px 10px;
-  margin: 3px 0;
-  gap: 4px;
-}
-
-.comment-toggle-header {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #92400e;
-  user-select: none;
-}
-
-body.dark .block-row[data-type="comment"] {
-  background: rgba(251, 191, 36, 0.1);
-  border-color: rgba(251, 191, 36, 0.25);
-}
-
-body.dark .comment-toggle-header {
-  color: #fbbf24;
-}
-
-
-#editorModal.read-mode .block-row[data-type="comment"] .comment-toggle-header {
-  cursor: pointer;
-}
-
-/* В режиме чтения текст комментария скрыт, пока не нажат заголовок */
-#editorModal.read-mode .block-row[data-type="comment"]:not(.expanded) .block-text {
-  display: none;
-}
-
-#editorModal.read-mode .block-row[data-type="comment"].expanded .block-text {
-  padding-top: 4px;
-  border-top: 1px dashed rgba(245, 158, 11, 0.3);
-  font-size: 14.5px;
-}
-
-#noteBlocks .block-text * {
-  background-color: transparent !important;
-}
-
-
-.editor-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 24px;
-  margin-top: 12px;
-}
-
-.editor-title-row #noteTitle {
-  flex: 1;
-  min-width: 0;
-  border: none !important;
-  outline: none !important;
-  background: transparent !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-#editorModal.read-mode .link-chip-del {
-  display: none !important;
-}
-
-.editor-archive-badge {
-    align-items: center;
-    flex-shrink: 0;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #ecf3fe;
-    background: rgb(245 111 0);
-    border: 1px solid #ff000045;
-    padding: 3px 7px;
-    border-radius: 6px;
-    user-select: none;
-}
-
-.link-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(26, 115, 232, 0.1);
-  color: var(--accent);
-  border: 1px solid rgba(26, 115, 232, 0.25);
-  border-radius: 16px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.link-chip-del {
-  background: none;
-  border: none;
-  color: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  padding: 0 2px;
-  opacity: 0.75;
-}
-
-/* Дата изменения строго по центру между шапкой и фото */
-.editor-date-bar {
-  padding: 12px 24px !important;
-  margin: 0 !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-#editorHeroImage {
-  margin-top: 0 !important;
-}
-
-
-.editor-date-bar .editor-date {
-  font-size: 12px;
-  line-height: 1;
-  color: var(--muted);
-  text-align: center;
-}
-
+/* Адаптация кнопок шапки для мобильных устройств */
 @media (max-width: 899px) {
-  .editor-date-bar {
-  padding: 12px 14px !important; 
-  }
-
-
-  
-  /* Плавающая капсула панели форматирования с чёткой рамкой и подложками кнопок */
-  .format-bar {
-    margin: 8px 14px 6px !important;
-    padding: 5px 6px !important;
-    gap: 3px !important;
-  }
-
-  .fmt-btn.fmt-icon-btn {
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
-    border-radius: 9px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-  }
-
-  .fmt-btn.fmt-icon-btn.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
+#editorModal .modal-header {
+padding: 8px 12px;
+gap: 6px;
 }
- 
-
-  /* Увеличиваем кнопки панели форматирования до комфортных 40x40 px */
-  .fmt-btn.fmt-icon-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 17px;
-    border-radius: 10px;
-  }
-
-  .fmt-btn.fmt-icon-btn svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  .format-bar {
-    gap: 8px;
-    padding: 8px 16px;
-  }
-
-  /* Увеличиваем плашки подсказок тегов и поле ввода тегов */
-  .tag-suggestion-chip {
-    font-size: 14px;
-    padding: 6px 12px;
-    border-radius: 16px;
-  }
-
-
-
-
-  .editor-date-bar {
-    padding: 4px 16px 0;
-  }
-
- /* Увеличиваем кнопки в верхней шапке редактора */
-  #editorModal .modal-header {
-    padding: 8px 12px;
-    gap: 6px;
-  }
-
-  #editorModal .modal-header .icon-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  #editorModal .modal-header .icon-btn svg {
-    width: 22px;
-    height: 22px;
-  }
-
- /* Выравниваем фото, галерею, заголовок, панель и текст строго по одной левой линии (14px) */
-  #editorHeroImage {
-    margin-left: 14px !important;
-    margin-right: 14px !important;
-    width: calc(100% - 28px) !important;
-  }
-
-  #editorGallery {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-  }
-
-  .editor-title-row {
-    padding: 0 14px;
-    margin-top: 8px;
-  }
-
-  #noteBlocks {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-  }
-
-  /* Плавающая рамочка-капсула форматирования в стиле iOS 26 (все 9 кнопок в один ряд без скролла) */
-  .format-bar {
-    margin: 8px 14px 4px;
-    padding: 4px 5px;
-    gap: 2px;
-    border-radius: 14px;
-    overflow-x: hidden;
-  }
-
-  .fmt-btn.fmt-icon-btn {
-    width: 37px;
-    height: 37px;
-    font-size: 16px;
-    border-radius: 10px;
-    border: none;
-    background: transparent;
-  }
-
-  .fmt-btn.fmt-icon-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
-
-  .fmt-btn.fmt-icon-btn svg {
-    width: 19px;
-    height: 19px;
-  }
-
-
-  /* Все 9 кнопок форматирования в один ряд без прокрутки на iPhone 13 (390px) */
-  .format-bar {
-    padding: 8px 12px;
-    gap: 5px;
-    justify-content: space-between;
-  }
-
-  .fmt-btn.fmt-icon-btn {
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
-    border-radius: 9px;
-  }
-
-  .fmt-btn.fmt-icon-btn svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  /* Увеличиваем плашки подсказок тегов и поле ввода тегов */
-  .tag-suggestion-chip {
-    font-size: 14px;
-    padding: 6px 12px;
-    border-radius: 16px;
-  }
-
-  #noteTags {
-    font-size: 16px;
-    padding: 10px 14px;
-  }
+#editorModal .modal-header .icon-btn {
+width: 44px;
+height: 44px;
 }
-
-
-/* Квадратные серые подложки под каждой кнопкой внутри капсулы */
-.format-bar .fmt-btn.fmt-icon-btn {
-  background: rgba(128, 128, 128, 0.11) !important;
-  border: 1px solid rgba(128, 128, 128, 0.2) !important;
-  color: var(--text) !important;
+#editorModal .modal-header .icon-btn svg {
+width: 22px;
+height: 22px;
 }
-
-body.dark .format-bar .fmt-btn.fmt-icon-btn {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+#noteTags {
+font-size: 16px;
 }
-
-.format-bar .fmt-btn.fmt-icon-btn.active {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #fff !important;
 }
