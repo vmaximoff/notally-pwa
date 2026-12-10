@@ -490,6 +490,21 @@
   </div>
 </div>
 
+<!-- Окно сканирования QR или вставки ключа настроек -->
+<div class="confirm-overlay" id="importConfigModal" style="display:none;">
+  <div class="confirm-box" style="text-align:left; max-width:360px;">
+    <h3 style="margin:0 0 8px;">Перенос настроек облака</h3>
+    <video id="qrScannerVideo" playsinline style="display:none; width:100%; border-radius:10px; margin-bottom:10px; background:#000;"></video>
+    <p id="qrScannerHint" style="font-size:13px; color:var(--muted); margin:0 0 8px;">
+      Наведите камеру на QR-код с другого устройства или вставьте скопированный ключ ниже:
+    </p>
+    <input type="text" id="importConfigKeyInput" placeholder="JOTALLY_CFG:..." style="width:100%; margin-bottom:12px;">
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" class="fmt-btn" id="closeImportConfigBtn">Отмена</button>
+      <button type="button" class="primary-btn" id="applyImportConfigBtn" style="padding:8px 14px;">Применить</button>
+    </div>
+  </div>
+</div>
 
 
 
