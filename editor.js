@@ -1106,84 +1106,102 @@ function extractMainBodyOnly(bodyStr) {
   }).join('\n');
 }
 
-async function saveAndCloseEditor() {
-  var noteToSave = currentNote;
-  currentNote = null;
+
 
   document.getElementById('editorModal').classList.remove('open');
+
 
 async function saveAndCloseEditor() {
   var noteToSave = currentNote;
   currentNote = null;
 
   var modal = document.getElementById('editorModal');
-  modal.classList.remove('open');
-  modal.style.height = '';
-  modal.style.top = '';
-  modal.style.bottom = '';
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.height = '';
+    modal.style.top = '';
+    modal.style.bottom = '';
+  }
   if (typeof highlightActiveCard === 'function') highlightActiveCard();
 
+  if (!noteToSave) return;
 
-  
-  if (typeof highlightActiveCard === 'function') highlightActiveCard();
-
-  if (!noteToSave || noteToSave.deleted) return;
+  if (noteToSave.deleted) {
+    await renderNotes();
+    return;
+  }
 
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
 
-  var hasImages = noteToSave.images && noteToSave.images.length > 0;
-  var hasLinks = noteToSave.links && noteToSave.links.length > 0;
+  if (!title && !body && noteToSave.images.length === 0 && noteToSave.links.length === 0) {
+    await renderNotes();
+    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+    return;
+  }
 
-  if (!title && !body && !hasImages && !hasLinks && !noteToSave.pinned) return;
+  var isChanged = (
+    title !== (noteToSave.title || '') ||
+    body !== (noteToSave.body || '') ||
+    JSON.stringify(tags) !== JSON.stringify(noteToSave.tags || [])
+  );
 
-  var mainChanged =
-    title !== noteToSave.title ||
-    extractMainBodyOnly(body) !== extractMainBodyOnly(noteToSave.body) ||
-    JSON.stringify(tags) !== JSON.stringify(noteToSave.tags || []);
+  var onlyCommentChanged = false;
+  if (isChanged && title === (noteToSave.title || '') && JSON.stringify(tags) === JSON.stringify(noteToSave.tags || [])) {
+    var oldNonComment = (noteToSave.body || '').split('\n').filter(function(l) { return l.indexOf('// ') !== 0; }).join('\n');
+    var newNonComment = body.split('\n').filter(function(l) { return l.indexOf('// ') !== 0; }).join('\n');
+    if (oldNonComment === newNonComment && body !== (noteToSave.body || '')) {
+      onlyCommentChanged = true;
+    }
+  }
 
   noteToSave.title = title;
   noteToSave.body = body;
   noteToSave.tags = tags;
-  // Если менялся только комментарий — прибавляем +1 мс (чтобы сработал облачный sync), но дата и группа в ленте не меняются
-  noteToSave.updatedAt = mainChanged ? Date.now() : ((noteToSave.updatedAt || Date.now()) + 1);
+  if (isChanged) {
+    noteToSave.updatedAt = onlyCommentChanged ? ((noteToSave.updatedAt || Date.now()) + 1) : Date.now();
+  }
 
   await saveLocalNote(noteToSave);
   await renderNotes();
-  if (currentScreen === 'tasks') await renderTasksScreen();
   if (typeof updateMenuBadges === 'function') await updateMenuBadges();
-
-  scheduleSync();
+  if (isChanged) scheduleSync();
 }
 
-async function saveCurrentNoteSilently() {
-  var modal = document.getElementById('editorModal');
-  if (!modal || !modal.classList.contains('open') || !currentNote || currentNote.deleted) return;
 
+async function saveCurrentNoteSilently() {
+  if (!currentNote || currentNote.deleted) return;
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
-  var hasImages = currentNote.images && currentNote.images.length > 0;
-  var hasLinks = currentNote.links && currentNote.links.length > 0;
 
-  if (!title && !body && !hasImages && !hasLinks && !currentNote.pinned) return;
+  if (!title && !body && currentNote.images.length === 0 && currentNote.links.length === 0) {
+    return;
+  }
 
-  var tagsChanged = JSON.stringify(tags) !== JSON.stringify(currentNote.tags || []);
-  if (title === currentNote.title && body === currentNote.body && !tagsChanged) return;
+  var isChanged = (
+    title !== (currentNote.title || '') ||
+    body !== (currentNote.body || '') ||
+    JSON.stringify(tags) !== JSON.stringify(currentNote.tags || [])
+  );
 
-  var mainChanged =
-    title !== currentNote.title ||
-    extractMainBodyOnly(body) !== extractMainBodyOnly(currentNote.body) ||
-    tagsChanged;
+  if (!isChanged) return;
+
+  var onlyCommentChanged = false;
+  if (title === (currentNote.title || '') && JSON.stringify(tags) === JSON.stringify(currentNote.tags || [])) {
+    var oldNonComment = (currentNote.body || '').split('\n').filter(function(l) { return l.indexOf('// ') !== 0; }).join('\n');
+    var newNonComment = body.split('\n').filter(function(l) { return l.indexOf('// ') !== 0; }).join('\n');
+    if (oldNonComment === newNonComment && body !== (currentNote.body || '')) {
+      onlyCommentChanged = true;
+    }
+  }
 
   currentNote.title = title;
   currentNote.body = body;
   currentNote.tags = tags;
-  currentNote.updatedAt = mainChanged ? Date.now() : ((currentNote.updatedAt || Date.now()) + 1);
-
+  currentNote.updatedAt = onlyCommentChanged ? ((currentNote.updatedAt || Date.now()) + 1) : Date.now();
   await saveLocalNote(currentNote);
   scheduleSync();
 }
-
 
