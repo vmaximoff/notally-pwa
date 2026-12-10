@@ -384,19 +384,27 @@ function bindUIEvents() {
     };
   }
 
-  var scanQrBtn = document.getElementById('scanConfigQrBtn');
+   var scanQrBtn = document.getElementById('scanConfigQrBtn');
   if (scanQrBtn) {
     scanQrBtn.onclick = async function() {
       var modal = document.getElementById('importConfigModal');
       var inp = document.getElementById('importConfigKeyInput');
       if (inp) inp.value = '';
+
       if (modal) {
-        // Переносим модалку в корень body и поднимаем поверх #settingsModal
         document.body.appendChild(modal);
-        modal.style.position = 'fixed';
-        modal.style.inset = '0';
-        modal.style.zIndex = '99999';
-        modal.style.display = 'flex';
+        modal.style.cssText = 'position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0, 0, 0, 0.55); box-sizing:border-box;';
+
+        var box = modal.firstElementChild;
+        if (box) {
+          box.style.cssText = 'width:100%; max-width:360px; max-height:90dvh; overflow-y:auto; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 12px 32px rgba(0, 0, 0, 0.28); text-align:left; box-sizing:border-box;';
+        }
+
+        var vidEl = document.getElementById('qrScannerVideo');
+        if (vidEl) {
+          vidEl.style.cssText = 'display:none; width:100%; max-height:230px; object-fit:cover; border-radius:10px; margin-bottom:10px; background:#000;';
+        }
+
         modal.classList.add('open');
       }
 
@@ -430,6 +438,7 @@ function bindUIEvents() {
       }
     };
   }
+
 
   var closeImportCfgBtn = document.getElementById('closeImportConfigBtn');
   if (closeImportCfgBtn) {
