@@ -21,6 +21,11 @@ body {
   padding-bottom: 108px;
 }
 
+html, body {
+  background-color: var(--bg);
+}
+
+
 /* Шапка и поиск */
 header {
   position: sticky;
