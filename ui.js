@@ -810,6 +810,7 @@ function toggleProviderFields(provider) {
 
   document.getElementById('closeSettingsBtn').onclick = function() {
     document.getElementById('settingsModal').classList.remove('open');
+    var qrBox = document.getElementById('configQrBox'); if (qrBox) qrBox.style.display = 'none';
   };
 
   document.getElementById('saveSettingsBtn').onclick = function() {
