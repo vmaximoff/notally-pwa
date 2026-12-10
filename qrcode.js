@@ -1,3 +1,5 @@
+
+
 // Автономный оффлайн-генератор QR-кодов (Zero-Dependencies SVG)
 window.renderQrSvg = (function() {
   var EXP = new Uint8Array(256), LOG = new Uint8Array(256);
@@ -27,17 +29,19 @@ window.renderQrSvg = (function() {
     return res.slice(data.length);
   }
 
-  // Таблица версий 1..15 (уровень коррекции L: [totalDataBytes, ecBytesPerBlock, numBlocks])
+  // Таблица версий 1..20 (уровень коррекции L: [totalDataBytes, ecBytesPerBlock, numBlocks])
   var VERSIONS = [
     null,
 , [34, 10, 1], [55, 15, 1], [80, 20, 1], [108, 26, 1],
 , [156, 20, 2], [194, 24, 2], [232, 30, 2], [274, 18, 4],
-, [370, 24, 4], [428, 26, 4], [461, 30, 4], [523, 22, 6]
+, [370, 24, 4], [428, 26, 4], [461, 30, 4], [523, 22, 6],
+, [647, 28, 6], [721, 30, 6], [795, 28, 7], [861, 28, 8]
   ];
   var ALIGN = [
     [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
 , [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54],
-, [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70]
+, [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70],
+, [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]
   ];
 
   return function(text) {
@@ -65,7 +69,7 @@ window.renderQrSvg = (function() {
     }
     for (var i = bits.length / 8, p = 0; i < dataCap; i++, p ^= 1) codewords[i] = p ? 17 : 236;
 
-    // Разбиение на блоки и генерация EC
+    // Разбиение на блоки и генерация кодов коррекции ошибок (Reed-Solomon)
     var shortLen = Math.floor(dataCap / blocks), longBlocks = dataCap % blocks;
     var dataBlocks = [], ecBlocks = [], offset = 0;
     for (var b = 0; b < blocks; b++) {
@@ -83,7 +87,7 @@ window.renderQrSvg = (function() {
       for (var b = 0; b < blocks; b++) finalBytes.push(ecBlocks[b][i]);
 
     var size = ver * 4 + 17;
-    var mat = Array.from({ length: size }, function() { return new Int8Array(size); }); // 0=empty, 1=white, 2=black, +4=reserved
+    var mat = Array.from({ length: size }, function() { return new Int8Array(size); });
 
     function setMod(r, c, dark, res) {
       if (r >= 0 && r < size && c >= 0 && c < size) mat[r][c] = (dark ? 2 : 1) | (res ? 4 : 0);
@@ -113,10 +117,23 @@ window.renderQrSvg = (function() {
     }
     setMod(size - 8, 8, true, true);
 
-    // Резервируем зоны format info
+    // Резервируем зоны format info и version info (для версий >= 7)
     for (var i = 0; i < 9; i++) {
       if (i !== 6) { setMod(8, i, false, true); setMod(i, 8, false, true); }
       if (i < 8) { setMod(8, size - 1 - i, false, true); setMod(size - 1 - i, 8, false, true); }
+    }
+    if (ver >= 7) {
+      var VER_BITS = [
+        0,0,0,0,0,0,0, 0x07C94, 0x085BC, 0x09A99, 0x0A4D3, 0x0BBF6,
+        0x0C762, 0x0D847, 0x0E60D, 0x0F928, 0x10B78, 0x1145D, 0x12A17, 0x13532, 0x149A6
+      ];
+      var vb = VER_BITS[ver];
+      for (var i = 0; i < 18; i++) {
+        var bit = ((vb >> i) & 1) === 1;
+        var r = Math.floor(i / 3), c = size - 11 + (i % 3);
+        setMod(r, c, bit, true);
+        setMod(c, r, bit, true);
+      }
     }
 
     // Заполнение данными зигзагом с маской 0 ((r + c) % 2 === 0)
