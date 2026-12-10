@@ -1111,6 +1111,20 @@ async function saveAndCloseEditor() {
   currentNote = null;
 
   document.getElementById('editorModal').classList.remove('open');
+
+async function saveAndCloseEditor() {
+  var noteToSave = currentNote;
+  currentNote = null;
+
+  var modal = document.getElementById('editorModal');
+  modal.classList.remove('open');
+  modal.style.height = '';
+  modal.style.top = '';
+  modal.style.bottom = '';
+  if (typeof highlightActiveCard === 'function') highlightActiveCard();
+
+
+  
   if (typeof highlightActiveCard === 'function') highlightActiveCard();
 
   if (!noteToSave || noteToSave.deleted) return;
