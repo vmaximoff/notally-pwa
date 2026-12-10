@@ -789,8 +789,15 @@ async function openEditor(note) {
   };
 
   var modal = document.getElementById('editorModal');
-  modal.style.backgroundColor = resolveCardColor(currentNote.color);
-  modal.classList.toggle('eink-pastel', isPastelDarkCard(currentNote.color));
+  var isCustomColor = !!(currentNote.color && currentNote.color.toLowerCase() !== '#ffffff');
+  if (isCustomColor) {
+    modal.style.backgroundColor = resolveCardColor(currentNote.color);
+    modal.classList.toggle('eink-pastel', isPastelDarkCard(currentNote.color));
+  } else {
+    modal.style.backgroundColor = '';
+    modal.classList.remove('eink-pastel');
+  }
+
 
   document.getElementById('noteTitle').value = currentNote.title;
 
