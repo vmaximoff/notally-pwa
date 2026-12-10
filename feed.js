@@ -98,9 +98,12 @@ function createNoteCard(note) {
   }
 
 
-  
-  card.style.backgroundColor = resolveCardColor(note.color);
-  if (isPastelDarkCard(note.color)) card.classList.add('eink-pastel');
+   var isCustomColor = !!(note.color && note.color.toLowerCase() !== '#ffffff');
+  if (isCustomColor) {
+    card.style.backgroundColor = resolveCardColor(note.color);
+    if (isPastelDarkCard(note.color)) card.classList.add('eink-pastel');
+  }
+
 
   card.onclick = function() { openEditor(note); };
 
