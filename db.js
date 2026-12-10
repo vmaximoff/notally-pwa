@@ -56,9 +56,21 @@ function getLocalImage(hash) {
 }
 
 function saveLocalImage(imgObj) {
-  if (!db) { memoryImages[imgObj.hash] = imgObj; return Promise.resolve(); }
+  if (!imgObj || !imgObj.hash) return Promise.resolve();
+  if (imgObj.base64 && typeof imgObj.base64 === 'object' && typeof imgObj.base64.base64 === 'string') {
+    imgObj.dataUrl = imgObj.base64.dataUrl || ('data:image/webp;base64,' + imgObj.base64.base64);
+    imgObj.base64 = imgObj.base64.base64;
+  }
+  if (typeof imgObj.base64 !== 'string' || imgObj.base64.indexOf('[object') !== -1) {
+    return Promise.resolve();
+  }
+  if (!db) {
+    memoryImages[imgObj.hash] = imgObj;
+    return Promise.resolve();
+  }
   return dbOp('images', 'readwrite', function(s) { return s.put(imgObj); });
 }
+
 
 function compressImageToWebP(file) {
   return new Promise(function(resolve) {
