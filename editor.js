@@ -892,14 +892,21 @@ function renderColorPicker() {
     dot.style.backgroundColor = resolveCardColor(c);
     dot.onclick = function() {
       currentNote.color = c;
-    document.getElementById('editorModal').style.backgroundColor = resolveCardColor(c);
-     document.getElementById('editorModal').classList.toggle('eink-pastel', isPastelDarkCard(c));
-
+      var modal = document.getElementById('editorModal');
+      var isCustom = !!(c && c.toLowerCase() !== '#ffffff');
+      if (isCustom) {
+        modal.style.backgroundColor = resolveCardColor(c);
+        modal.classList.toggle('eink-pastel', isPastelDarkCard(c));
+      } else {
+        modal.style.backgroundColor = '';
+        modal.classList.remove('eink-pastel');
+      }
       renderColorPicker();
     };
     container.appendChild(dot);
   });
 }
+
 
 function openLightbox(dataUrl) {
   document.getElementById('lightboxImg').src = dataUrl;
