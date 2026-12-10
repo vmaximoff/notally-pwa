@@ -65,16 +65,18 @@ function applyTheme() {
     if (icon) icon.innerHTML = ICON_MOON_SVG;
     if (text) text.textContent = 'Тёмная тема';
   }
-  var isDarkNow = document.body.classList.contains('dark');
+ 
+    var isDarkNow = document.body.classList.contains('dark');
   var activeColor = isDarkNow ? '#121212' : '#f4f6f8';
 
   document.documentElement.style.backgroundColor = activeColor;
+  document.body.style.backgroundColor = activeColor;
   document.documentElement.style.colorScheme = isDarkNow ? 'dark' : 'light';
 
-  var metaLight = document.getElementById('metaThemeColorLight');
-  var metaDark = document.getElementById('metaThemeColorDark');
-  if (metaLight) metaLight.setAttribute('content', activeColor);
-  if (metaDark) metaDark.setAttribute('content', activeColor);
+  var metaTheme = document.getElementById('metaThemeColor');
+  if (metaTheme) metaTheme.setAttribute('content', activeColor);
+
+
 
 
 }
