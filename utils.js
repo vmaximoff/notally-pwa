@@ -31,8 +31,11 @@ var DARK_COLOR_MAP = {
 
 function isPastelDarkCard(hex) {
   var c = (hex || '#ffffff').toLowerCase();
-  return themeMode === 'dark' && c !== '#ffffff' && c !== '#e8eaed';
+  if (themeMode !== 'dark') return false;
+  var resolved = (DARK_COLOR_MAP[c] || '#242f3d').toLowerCase();
+  return resolved !== '#242f3d' && resolved !== '#2f3e50' && resolved !== '#1e1e1e' && resolved !== '#2c2e33';
 }
+
 
 function resolveCardColor(hex) {
   var c = (hex || '#ffffff').toLowerCase();
