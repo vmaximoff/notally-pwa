@@ -535,6 +535,9 @@ function bindUIEvents() {
   }
 
   document.getElementById('imageInput').onchange = async function(e) {
+    var imgPicker = document.getElementById('imageSourcePicker');
+    if (imgPicker) imgPicker.classList.remove('open');
+
     var files = Array.from(e.target.files || []);
     if (!files.length || !currentNote) return;
 
@@ -542,7 +545,7 @@ function bindUIEvents() {
       setStatus(files.length > 1 ? ('Сжатие фото ' + (i + 1) + ' из ' + files.length + '...') : 'Сжатие фото...');
       var compressed = await compressImageToWebP(files[i]);
       if (compressed && compressed.hash) {
-        await saveLocalImage(compressed);
+        await saveLocalImage({ hash: compressed.hash, dataUrl: compressed.dataUrl, base64: compressed.base64, synced: false });
         if (!currentNote.images) currentNote.images = [];
         if (currentNote.images.indexOf(compressed.hash) === -1) {
           currentNote.images.push(compressed.hash);
@@ -554,6 +557,7 @@ function bindUIEvents() {
     await renderEditorImages();
     setStatus(files.length > 1 ? ('Добавлено фото: ' + files.length) : 'Фото добавлено');
   };
+
 
 
   document.getElementById('cameraInput').onchange = async function(e) {
