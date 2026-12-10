@@ -214,7 +214,7 @@ body.dark #editorModal:not(.eink-pastel) .format-bar .fmt-btn.fmt-icon-btn {
 .block-row[data-type="subh"] .block-text {
   font-size: 18px;
   font-weight: 700;
-  color: #000;
+  color: inherit;
   margin-top: 4px;
 }
 
