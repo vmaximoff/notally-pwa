@@ -320,16 +320,38 @@ function bindUIEvents() {
     }
   }
 
-  var showQrBtn = document.getElementById('showConfigQrBtn');
+   var showQrBtn = document.getElementById('showConfigQrBtn');
   if (showQrBtn) {
     showQrBtn.onclick = function() {
       var box = document.getElementById('configQrBox');
       var holder = document.getElementById('configQrCanvas');
-      if (!box || !holder) return;
+
+      // Если контейнера нет в index.html — создаём его автоматически сразу под кнопками
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'configQrBox';
+        box.style.cssText = 'display:none; flex-direction:column; align-items:center; gap:8px; padding:12px; margin-top:8px; background:#ffffff; border-radius:12px; border:1px solid var(--border);';
+        holder = document.createElement('div');
+        holder.id = 'configQrCanvas';
+        var copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'fmt-btn';
+        copyBtn.style.cssText = 'font-size:12.5px; padding:6px 12px; color:#202124;';
+        copyBtn.textContent = 'Скопировать ключ текстом';
+        copyBtn.onclick = async function() {
+          await navigator.clipboard.writeText(buildTransferPayload());
+          setStatus('Ключ настроек скопирован');
+        };
+        box.appendChild(holder);
+        box.appendChild(copyBtn);
+        showQrBtn.parentElement.parentElement.appendChild(box);
+      }
+
       if (box.style.display === 'flex') {
         box.style.display = 'none';
         return;
       }
+
       var tokenStr = buildTransferPayload();
       holder.innerHTML = '';
       if (typeof renderQrSvg === 'function') {
@@ -345,11 +367,13 @@ function bindUIEvents() {
         } else {
           holder.innerHTML = '<div style="font-size:12px; color:#555; text-align:center;">Ключ слишком длинный для QR.<br>Нажмите «Скопировать ключ текстом» ниже.</div>';
         }
+      } else {
+        holder.innerHTML = '<div style="font-size:12px; color:#d93025; text-align:center;">Модуль qrcode.js не подключён.<br>Используйте «Скопировать ключ текстом» ниже.</div>';
       }
       box.style.display = 'flex';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
   }
-
 
   var copyKeyBtn = document.getElementById('copyConfigKeyBtn');
   if (copyKeyBtn) {
@@ -360,16 +384,19 @@ function bindUIEvents() {
     };
   }
 
-
-    var scanQrBtn = document.getElementById('scanConfigQrBtn');
+  var scanQrBtn = document.getElementById('scanConfigQrBtn');
   if (scanQrBtn) {
     scanQrBtn.onclick = async function() {
       var modal = document.getElementById('importConfigModal');
       var inp = document.getElementById('importConfigKeyInput');
       if (inp) inp.value = '';
       if (modal) {
+        // Переносим модалку в корень body и поднимаем поверх #settingsModal
+        document.body.appendChild(modal);
+        modal.style.position = 'fixed';
+        modal.style.inset = '0';
+        modal.style.zIndex = '99999';
         modal.style.display = 'flex';
-        modal.style.zIndex = '250';
         modal.classList.add('open');
       }
 
@@ -415,6 +442,23 @@ function bindUIEvents() {
       }
     };
   }
+
+  var applyImportCfgBtn = document.getElementById('applyImportConfigBtn');
+  if (applyImportCfgBtn) {
+    applyImportCfgBtn.onclick = function() {
+      var val = document.getElementById('importConfigKeyInput').value;
+      if (applyTransferPayload(val)) {
+        stopQrScanner();
+        var m = document.getElementById('importConfigModal');
+        if (m) {
+          m.classList.remove('open');
+          m.style.display = 'none';
+        }
+        setStatus('Настройки перенесены — нажмите «Сохранить»');
+      }
+    };
+  }
+
 
   var applyImportCfgBtn = document.getElementById('applyImportConfigBtn');
   if (applyImportCfgBtn) {
