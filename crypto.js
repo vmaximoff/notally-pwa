@@ -12,13 +12,21 @@
   }
 
   function b64ToBuf(b64) {
-    var bin = atob(b64);
+    if (!b64) return new ArrayBuffer(0);
+    var s = String(b64);
+    var commaIdx = s.indexOf(',');
+    if (commaIdx !== -1) s = s.slice(commaIdx + 1);
+    s = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4 !== 0) s += '=';
+
+    var bin = atob(s);
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) {
       bytes[i] = bin.charCodeAt(i);
     }
     return bytes.buffer;
   }
+
 
   async function deriveKey(password, saltBytes) {
     var enc = new TextEncoder();
