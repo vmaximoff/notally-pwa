@@ -65,6 +65,12 @@ function applyTheme() {
     if (icon) icon.innerHTML = ICON_MOON_SVG;
     if (text) text.textContent = 'Тёмная тема';
   }
+    var isDarkNow = document.body.classList.contains('dark');
+  var metaTheme = document.getElementById('metaThemeColor');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', isDarkNow ? '#121212' : '#f4f6f8');
+  }
+
 }
 
 
