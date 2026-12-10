@@ -1,5 +1,3 @@
-
-
 // Автономный оффлайн-генератор QR-кодов (Zero-Dependencies SVG)
 window.renderQrSvg = (function() {
   var EXP = new Uint8Array(256), LOG = new Uint8Array(256);
@@ -29,7 +27,6 @@ window.renderQrSvg = (function() {
     return res.slice(data.length);
   }
 
-  // Таблица версий 1..20 (уровень коррекции L: [totalDataBytes, ecBytesPerBlock, numBlocks])
   var VERSIONS = [
     null,
 , [34, 10, 1], [55, 15, 1], [80, 20, 1], [108, 26, 1],
@@ -55,7 +52,7 @@ window.renderQrSvg = (function() {
     function pushBits(val, len) {
       for (var i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
     }
-    pushBits(4, 4); // Byte mode
+    pushBits(4, 4);
     pushBits(raw.length, ver < 10 ? 8 : 16);
     for (var i = 0; i < raw.length; i++) pushBits(raw[i], 8);
     pushBits(0, Math.min(4, dataCap * 8 - bits.length));
@@ -69,7 +66,6 @@ window.renderQrSvg = (function() {
     }
     for (var i = bits.length / 8, p = 0; i < dataCap; i++, p ^= 1) codewords[i] = p ? 17 : 236;
 
-    // Разбиение на блоки и генерация кодов коррекции ошибок (Reed-Solomon)
     var shortLen = Math.floor(dataCap / blocks), longBlocks = dataCap % blocks;
     var dataBlocks = [], ecBlocks = [], offset = 0;
     for (var b = 0; b < blocks; b++) {
@@ -117,7 +113,6 @@ window.renderQrSvg = (function() {
     }
     setMod(size - 8, 8, true, true);
 
-    // Резервируем зоны format info и version info (для версий >= 7)
     for (var i = 0; i < 9; i++) {
       if (i !== 6) { setMod(8, i, false, true); setMod(i, 8, false, true); }
       if (i < 8) { setMod(8, size - 1 - i, false, true); setMod(size - 1 - i, 8, false, true); }
@@ -136,7 +131,6 @@ window.renderQrSvg = (function() {
       }
     }
 
-    // Заполнение данными зигзагом с маской 0 ((r + c) % 2 === 0)
     var bitIdx = 0, up = true;
     for (var col = size - 1; col > 0; col -= 2) {
       if (col === 6) col--;
@@ -155,7 +149,6 @@ window.renderQrSvg = (function() {
       up = !up;
     }
 
-    // Записываем format info для Level L (01), Mask 0 (000) -> 0x77C4
     var fmt = 0x77C4;
     for (var i = 0; i < 15; i++) {
       var b = ((fmt >> i) & 1) === 1;
