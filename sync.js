@@ -3,14 +3,21 @@ var syncTimer = null;
 function utf8ToB64(str) { return btoa(unescape(encodeURIComponent(str))); }
 function b64ToUtf8(b64) { return decodeURIComponent(escape(atob(b64))); }
 
-function base64ToBlob(base64, mime) {
-  var byteChars = atob(base64);
+function base64ToBlob(base64, mimeType) {
+  var s = String(base64 || '');
+  var commaIdx = s.indexOf(',');
+  if (commaIdx !== -1) s = s.slice(commaIdx + 1);
+  s = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4 !== 0) s += '=';
+
+  var byteChars = atob(s);
   var byteNumbers = new Array(byteChars.length);
   for (var i = 0; i < byteChars.length; i++) {
     byteNumbers[i] = byteChars.charCodeAt(i);
   }
-  return new Blob([new Uint8Array(byteNumbers)], { type: mime || 'image/webp' });
+  return new Blob([new Uint8Array(byteNumbers)], { type: mimeType || 'image/webp' });
 }
+
 
 function blobToBase64(blob) {
   return new Promise(function(resolve) {
