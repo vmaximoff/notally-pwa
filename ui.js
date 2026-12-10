@@ -174,6 +174,25 @@ function bindUIEvents() {
   }
 
 
+  var squashGhBtn = document.getElementById('squashGhHistoryBtn');
+  if (squashGhBtn) {
+    squashGhBtn.onclick = async function() {
+      if (typeof isSyncing !== 'undefined' && isSyncing) {
+        setStatus('Дождитесь окончания синхронизации...');
+        return;
+      }
+      squashGhBtn.disabled = true;
+      if (typeof window.squashGitHubHistory === 'function') {
+        await window.squashGitHubHistory(true);
+      }
+      squashGhBtn.disabled = false;
+    };
+  }
+
+
+
+  
+
   var dbxAuthBtn = document.getElementById('dbxAuthBtn');
   if (dbxAuthBtn) {
     dbxAuthBtn.onclick = async function() {
