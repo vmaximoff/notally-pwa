@@ -388,25 +388,35 @@ function bindUIEvents() {
   if (scanQrBtn) {
     scanQrBtn.onclick = async function() {
       var modal = document.getElementById('importConfigModal');
-      var inp = document.getElementById('importConfigKeyInput');
-      if (inp) inp.value = '';
+      if (!modal) return;
 
-      if (modal) {
-        document.body.appendChild(modal);
-        modal.style.cssText = 'position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0, 0, 0, 0.55); box-sizing:border-box;';
+      document.body.appendChild(modal);
+      modal.style.cssText = 'position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0, 0, 0, 0.6); backdrop-filter:blur(3px); box-sizing:border-box;';
 
-        var box = modal.firstElementChild;
-        if (box) {
-          box.style.cssText = 'width:100%; max-width:360px; max-height:90dvh; overflow-y:auto; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 12px 32px rgba(0, 0, 0, 0.28); text-align:left; box-sizing:border-box;';
+      // Если внутренняя карточка ещё не обёрнута — оборачиваем содержимое в аккуратный контейнер
+      var card = modal.querySelector('.qr-modal-card');
+      if (!card) {
+        card = document.createElement('div');
+        card.className = 'qr-modal-card';
+        while (modal.firstChild) {
+          card.appendChild(modal.firstChild);
         }
-
-        var vidEl = document.getElementById('qrScannerVideo');
-        if (vidEl) {
-          vidEl.style.cssText = 'display:none; width:100%; max-height:230px; object-fit:cover; border-radius:10px; margin-bottom:10px; background:#000;';
-        }
-
-        modal.classList.add('open');
+        modal.appendChild(card);
       }
+      card.style.cssText = 'width:100%; max-width:340px; max-height:88dvh; overflow-y:auto; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 12px 32px rgba(0, 0, 0, 0.32); text-align:left; box-sizing:border-box;';
+
+      var inp = document.getElementById('importConfigKeyInput');
+      if (inp) {
+        inp.value = '';
+        inp.style.cssText = 'width:100%; box-sizing:border-box; padding:10px 12px; margin-bottom:14px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-size:14px;';
+      }
+
+      var vidEl = document.getElementById('qrScannerVideo');
+      if (vidEl) {
+        vidEl.style.cssText = 'display:none; width:100%; height:220px; object-fit:cover; border-radius:12px; margin-bottom:12px; background:#000;';
+      }
+
+      modal.classList.add('open');
 
       if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
