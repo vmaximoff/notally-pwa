@@ -328,6 +328,88 @@ async function runParallelPool(items, concurrency, workerFn) {
 }
 
 // --- Единый 2-фазный процесс синхронизации ---
+
+// Сжатие истории GitHub до 1 актуального коммита (очистка старых ревизий и удалённых фото)
+window.squashGitHubHistory = async function(isManual) {
+  var cfg = getSyncConfig();
+  if (cfg.provider !== 'github' || !ghDriver.isConfigured(cfg)) {
+    if (isManual) setStatus('Сжатие истории доступно только для GitHub');
+    return false;
+  }
+
+  var baseUrl = 'https://github.com' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo);
+  var headers = {
+    'Authorization': 'Bearer ' + cfg.token,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+
+  try {
+    if (isManual) setStatus('GitHub: сжатие истории репозитория...');
+
+    // 1. Узнаём основную ветку (main / master)
+    var repoRes = await fetch(baseUrl + '?_t=' + Date.now(), { headers: headers, cache: 'no-store' });
+    if (!repoRes.ok) throw new Error('Repo HTTP ' + repoRes.status);
+    var repoInfo = await repoRes.json();
+    var branch = repoInfo.default_branch || 'main';
+
+    // 2. Получаем SHA последнего коммита ветки
+    var refRes = await fetch(baseUrl + '/git/ref/heads/' + encodeURIComponent(branch) + '?_t=' + Date.now(), { headers: headers, cache: 'no-store' });
+    if (!refRes.ok) throw new Error('Ref HTTP ' + refRes.status);
+    var refData = await refRes.json();
+    var latestSha = refData.object && refData.object.sha;
+    if (!latestSha) return false;
+
+    // 3. Получаем tree.sha текущего снимка файлов
+    var commitRes = await fetch(baseUrl + '/git/commits/' + latestSha, { headers: headers, cache: 'no-store' });
+    if (!commitRes.ok) throw new Error('Commit HTTP ' + commitRes.status);
+    var commitData = await commitRes.json();
+
+    // Если у коммита уже нет родителей (история уже сжата до 1 коммита) — пропускаем лишний force-push
+    if (!isManual && (!commitData.parents || commitData.parents.length === 0)) {
+      localStorage.setItem('gh_last_squash_ts', String(Date.now()));
+      return true;
+    }
+
+    var treeSha = commitData.tree && commitData.tree.sha;
+    if (!treeSha) throw new Error('Не найден tree.sha');
+
+    // 4. Создаём новый корневой коммит без родителей (parents: [])
+    var newCommitRes = await fetch(baseUrl + '/git/commits', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        message: 'Jotally snapshot (' + new Date().toISOString().slice(0, 10) + ')',
+        tree: treeSha,
+        parents: []
+      })
+    });
+    if (!newCommitRes.ok) throw new Error('Create commit HTTP ' + newCommitRes.status);
+    var newCommitData = await newCommitRes.json();
+
+    // 5. Переводим основную ветку на новый одиночный коммит (force: true)
+    var patchRes = await fetch(baseUrl + '/git/refs/heads/' + encodeURIComponent(branch), {
+      method: 'PATCH',
+      headers: headers,
+      body: JSON.stringify({
+        sha: newCommitData.sha,
+        force: true
+      })
+    });
+    if (!patchRes.ok) throw new Error('Update ref HTTP ' + patchRes.status);
+
+    localStorage.setItem('gh_last_squash_ts', String(Date.now()));
+    if (isManual) setStatus('GitHub: история сжата до 1 коммита');
+    return true;
+  } catch (e) {
+    console.warn('GitHub squash failed:', e);
+    if (isManual) setStatus('Ошибка сжатия GitHub: ' + (e.message || e));
+    return false;
+  }
+};
+
+
+
 var isSyncing = false;
 
 async function syncWithCloud() {
@@ -590,7 +672,19 @@ await driver.deleteImage(cloudImages[c]);
 }
 }
 }
-setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+
+      // Автоматическое сжатие истории GitHub раз в 14 дней
+      if (cfg.provider === 'github') {
+        var lastSquash = Number(localStorage.getItem('gh_last_squash_ts') || '0');
+        var SQUASH_INTERVAL = 14 * 24 * 60 * 60 * 1000;
+        if (Date.now() - lastSquash > SQUASH_INTERVAL) {
+          await window.squashGitHubHistory(false);
+        }
+      }
+
+      setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+
+     
 } catch (err) {
 console.error(err);
 setStatus('Ошибка ' + label + ': ' + (err.message || err));
