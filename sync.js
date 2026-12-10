@@ -519,21 +519,39 @@ async function syncWithCloud() {
         setStatus(label + ': загрузка фото (0/' + totalMediaOps + ')...');
 
         // Параллельная выгрузка новых фото в облако (4 потока)
+          
+        
         await runParallelPool(toUpload, 4, async function(imgRecord) {
-          var b64Payload = imgRecord.base64 || (imgRecord.dataUrl ? imgRecord.dataUrl.split(',')[1] : '');
-          if (b64Payload) {
+          try {
+            var b64Payload = (typeof imgRecord.base64 === 'string' && imgRecord.base64.indexOf('[object') === -1)
+              ? imgRecord.base64
+              : (typeof imgRecord.dataUrl === 'string' && imgRecord.dataUrl.indexOf('data:image/') === 0 && imgRecord.dataUrl.indexOf('[object') === -1
+                  ? imgRecord.dataUrl.split(',')[1]
+                  : '');
+
+            if (!b64Payload || b64Payload.length < 16) {
+              // Удаляем битую запись из локальной базы, чтобы она больше не мешала
+              if (imgRecord && imgRecord.hash) await deleteLocalImage(imgRecord.hash);
+              doneMediaOps++;
+              return;
+            }
+
             var outB64 = (cfg.e2eeEnabled && cfg.e2eePassword)
               ? await encryptCloudImageB64(b64Payload, cfg.e2eePassword)
               : b64Payload;
             await driver.uploadImage(imgRecord.hash, outB64);
             imgRecord.base64 = b64Payload;
+            imgRecord.dataUrl = 'data:image/webp;base64,' + b64Payload;
             imgRecord[syncKey] = true;
             existingRemoteHashes[imgRecord.hash] = true;
             await saveLocalImage(imgRecord);
+          } catch (imgErr) {
+            console.warn('Пропуск битого фото при выгрузке:', imgRecord && imgRecord.hash, imgErr);
           }
           doneMediaOps++;
           setStatus(label + ': фото (' + doneMediaOps + '/' + totalMediaOps + ')...');
         });
+
 
         // Параллельное скачивание недостающих фото из облака (4 потока)
         var downloadedAny = false;
