@@ -68,7 +68,9 @@ function applyTheme() {
  
     var isDarkNow = document.body.classList.contains('dark');
    document.documentElement.classList.toggle('dark', isDarkNow);
-  var activeColor = isDarkNow ? '#121212' : '#f4f6f8';
+  
+  var activeColor = isDarkNow ? '#17212b' : '#f4f6f8';
+
 
   document.documentElement.style.backgroundColor = activeColor;
   document.body.style.backgroundColor = activeColor;
