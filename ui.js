@@ -747,4 +747,29 @@ document.getElementById('menuTasksBtn').onclick = function() {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   }
+
+
+
+  var menuUpdateAppBtn = document.getElementById('menuUpdateAppBtn');
+  if (menuUpdateAppBtn) {
+    menuUpdateAppBtn.onclick = async function() {
+      closeDrawer();
+      setStatus('Обновление приложения...');
+      try {
+        if ('caches' in window) {
+          var keys = await caches.keys();
+          await Promise.all(keys.map(function(k) { return caches.delete(k); }));
+        }
+        if ('serviceWorker' in navigator) {
+          var regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(function(r) { return r.unregister(); }));
+        }
+      } catch (e) {}
+      window.location.href = window.location.pathname + '?v=' + Date.now();
+    };
+  }
+
+
+
+  
 }
