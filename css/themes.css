@@ -200,6 +200,20 @@ body.dark #editorModal.eink-pastel .block-row[data-type="comment"] {
 }
 
 
+body.dark .card:not(.eink-pastel),
+body.dark .card:not(.eink-pastel) .card-title,
+body.dark .card:not(.eink-pastel) .card-body,
+body.dark .card:not(.eink-pastel) .card-body * {
+  color: #f5f5f5 !important;
+}
+
+body.dark #editorModal:not(.eink-pastel),
+body.dark #editorModal:not(.eink-pastel) .editor-title,
+body.dark #editorModal:not(.eink-pastel) .block-text {
+  color: #f5f5f5 !important;
+}
+
+
 html.dark,
 body.dark {
   background-color: #121212;
