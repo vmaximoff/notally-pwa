@@ -248,6 +248,166 @@ function bindUIEvents() {
     switchScreen('tags');
   };
 
+
+  function buildTransferPayload() {
+    var payload = {
+      p: document.getElementById('cloudProvider').value,
+      go: document.getElementById('ghOwner').value.trim(),
+      gr: document.getElementById('ghRepo').value.trim(),
+      gt: document.getElementById('ghToken').value.trim(),
+      yc: document.getElementById('ydClientId').value.trim(),
+      yt: document.getElementById('ydToken').value.trim(),
+      yp: document.getElementById('ydProxy').value.trim(),
+      da: document.getElementById('dbxAppKey').value.trim(),
+      dr: document.getElementById('dbxRefreshToken').value.trim(),
+      ee: document.getElementById('e2eeEnabled').checked ? 1 : 0,
+      ep: document.getElementById('e2eePassword').value
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return 'JOTALLY_CFG:' + btoa(bin);
+  }
+
+  function applyTransferPayload(rawStr) {
+    var clean = (rawStr || '').trim();
+    if (clean.indexOf('JOTALLY_CFG:') !== 0) {
+      alert('Неверный формат ключа переноса');
+      return false;
+    }
+    try {
+      var bin = atob(clean.slice('JOTALLY_CFG:'.length));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var obj = JSON.parse(new TextDecoder().decode(bytes));
+
+      if (obj.p) {
+        document.getElementById('cloudProvider').value = obj.p;
+        toggleProviderFields(obj.p);
+      }
+      if (obj.go !== undefined) document.getElementById('ghOwner').value = obj.go;
+      if (obj.gr !== undefined) document.getElementById('ghRepo').value = obj.gr;
+      if (obj.gt !== undefined) document.getElementById('ghToken').value = obj.gt;
+      if (obj.yc !== undefined) document.getElementById('ydClientId').value = obj.yc;
+      if (obj.yt !== undefined) document.getElementById('ydToken').value = obj.yt;
+      if (obj.yp !== undefined) document.getElementById('ydProxy').value = obj.yp;
+      if (obj.da !== undefined) document.getElementById('dbxAppKey').value = obj.da;
+      if (obj.dr !== undefined) document.getElementById('dbxRefreshToken').value = obj.dr;
+
+      var e2eeCheck = document.getElementById('e2eeEnabled');
+      var e2eePass = document.getElementById('e2eePassword');
+      var e2eeBox = document.getElementById('e2eePasswordBox');
+      if (e2eeCheck) e2eeCheck.checked = !!obj.ee;
+      if (e2eePass) e2eePass.value = obj.ep || '';
+      if (e2eeBox) e2eeBox.style.display = obj.ee ? 'flex' : 'none';
+      return true;
+    } catch (e) {
+      alert('Не удалось прочитать ключ настроек');
+      return false;
+    }
+  }
+
+  var qrStream = null;
+  function stopQrScanner() {
+    if (qrStream) {
+      qrStream.getTracks().forEach(function(t) { t.stop(); });
+      qrStream = null;
+    }
+    var vid = document.getElementById('qrScannerVideo');
+    if (vid) {
+      vid.srcObject = null;
+      vid.style.display = 'none';
+    }
+  }
+
+  var showQrBtn = document.getElementById('showConfigQrBtn');
+  if (showQrBtn) {
+    showQrBtn.onclick = function() {
+      var box = document.getElementById('configQrBox');
+      var img = document.getElementById('configQrImg');
+      if (!box || !img) return;
+      if (box.style.display === 'flex') {
+        box.style.display = 'none';
+        return;
+      }
+      var tokenStr = buildTransferPayload();
+      // Отрисовка QR через стандартный QR-энкодер (или API)
+      img.src = 'https://qrserver.com' + encodeURIComponent(tokenStr);
+      box.style.display = 'flex';
+    };
+  }
+
+  var copyKeyBtn = document.getElementById('copyConfigKeyBtn');
+  if (copyKeyBtn) {
+    copyKeyBtn.onclick = async function() {
+      var tokenStr = buildTransferPayload();
+      await navigator.clipboard.writeText(tokenStr);
+      setStatus('Ключ настроек скопирован');
+    };
+  }
+
+  var scanQrBtn = document.getElementById('scanConfigQrBtn');
+  if (scanQrBtn) {
+    scanQrBtn.onclick = async function() {
+      var modal = document.getElementById('importConfigModal');
+      var inp = document.getElementById('importConfigKeyInput');
+      if (inp) inp.value = '';
+      if (modal) modal.classList.add('open');
+
+      if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          var detector = new BarcodeDetector({ formats: ['qr_code'] });
+          qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          var vid = document.getElementById('qrScannerVideo');
+          vid.srcObject = qrStream;
+          vid.style.display = 'block';
+          await vid.play();
+
+          var scanLoop = async function() {
+            if (!qrStream) return;
+            try {
+              var codes = await detector.detect(vid);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                if (applyTransferPayload(codes[0].rawValue)) {
+                  stopQrScanner();
+                  modal.classList.remove('open');
+                  setStatus('Настройки перенесены — нажмите «Сохранить»');
+                  return;
+                }
+              }
+            } catch (e) {}
+            requestAnimationFrame(scanLoop);
+          };
+          requestAnimationFrame(scanLoop);
+        } catch (err) {
+          // Если камера недоступна — остаётся поле ручной вставки ключа
+        }
+      }
+    };
+  }
+
+  var closeImportCfgBtn = document.getElementById('closeImportConfigBtn');
+  if (closeImportCfgBtn) {
+    closeImportCfgBtn.onclick = function() {
+      stopQrScanner();
+      document.getElementById('importConfigModal').classList.remove('open');
+    };
+  }
+
+  var applyImportCfgBtn = document.getElementById('applyImportConfigBtn');
+  if (applyImportCfgBtn) {
+    applyImportCfgBtn.onclick = function() {
+      var val = document.getElementById('importConfigKeyInput').value;
+      if (applyTransferPayload(val)) {
+        stopQrScanner();
+        document.getElementById('importConfigModal').classList.remove('open');
+        setStatus('Настройки перенесены — нажмите «Сохранить»');
+      }
+    };
+  }
+
+
+  
 //обработчик для мобильных экранов — он удержит верхнюю шапку редактора на месте и прижмёт нижнюю панель с кнопками форматирования над клавиатурой
   if (window.visualViewport) {
     var syncModalToViewport = function() {
