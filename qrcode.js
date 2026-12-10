@@ -1,4 +1,6 @@
 // Автономный оффлайн-генератор QR-кодов (Zero-Dependencies SVG)
+
+
 window.renderQrSvg = (function() {
   var EXP = new Uint8Array(256), LOG = new Uint8Array(256);
   for (var i = 0, v = 1; i < 256; i++) {
@@ -27,25 +29,17 @@ window.renderQrSvg = (function() {
     return res.slice(data.length);
   }
 
-  var VERSIONS = [
-    null,
-, [34, 10, 1], [55, 15, 1], [80, 20, 1], [108, 26, 1],
-, [156, 20, 2], [194, 24, 2], [232, 30, 2], [274, 18, 4],
-, [370, 24, 4], [428, 26, 4], [461, 30, 4], [523, 22, 6],
-, [647, 28, 6], [721, 30, 6], [795, 28, 7], [861, 28, 8]
-  ];
-  var ALIGN = [
-    [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
-, [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54],
-, [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70],
-, [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]
-  ];
+  var V_STR = "0,0,0|19,7,1|34,10,1|55,15,1|80,20,1|108,26,1|136,18,2|156,20,2|194,24,2|232,30,2|274,18,4|324,20,4|370,24,4|428,26,4|461,30,4|523,22,6|589,24,6|647,28,6|721,30,6|795,28,7|861,28,8";
+  var VERSIONS = V_STR.split("|").map(function(s) { return s.split(",").map(Number); });
+
+  var A_STR = "||6,18|6,22|6,26|6,30|6,34|6,22,38|6,24,42|6,26,46|6,28,50|6,30,54|6,32,58|6,34,62|6,26,46,66|6,26,48,70|6,26,50,74|6,30,54,78|6,30,56,82|6,30,58,86|6,34,62,90";
+  var ALIGN = A_STR.split("|").map(function(s) { return s ? s.split(",").map(Number) : []; });
 
   return function(text) {
     var raw = new TextEncoder().encode(text);
     var ver = 1;
     while (ver < VERSIONS.length && VERSIONS[ver][0] < raw.length + 3) ver++;
-    if (ver >= VERSIONS.length) return '';
+    if (ver >= VERSIONS.length) return "";
 
     var spec = VERSIONS[ver], dataCap = spec[0], ecPerBlk = spec[1], blocks = spec[2];
     var bits = [];
@@ -118,10 +112,7 @@ window.renderQrSvg = (function() {
       if (i < 8) { setMod(8, size - 1 - i, false, true); setMod(size - 1 - i, 8, false, true); }
     }
     if (ver >= 7) {
-      var VER_BITS = [
-        0,0,0,0,0,0,0, 0x07C94, 0x085BC, 0x09A99, 0x0A4D3, 0x0BBF6,
-        0x0C762, 0x0D847, 0x0E60D, 0x0F928, 0x10B78, 0x1145D, 0x12A17, 0x13532, 0x149A6
-      ];
+      var VER_BITS = [0,0,0,0,0,0,0,0x07C94,0x085BC,0x09A99,0x0A4D3,0x0BBF6,0x0C762,0x0D847,0x0E60D,0x0F928,0x10B78,0x1145D,0x12A17,0x13532,0x149A6];
       var vb = VER_BITS[ver];
       for (var i = 0; i < 18; i++) {
         var bit = ((vb >> i) & 1) === 1;
@@ -164,9 +155,11 @@ window.renderQrSvg = (function() {
     var path = [];
     for (var r = 0; r < size; r++)
       for (var c = 0; c < size; c++)
-        if ((mat[r][c] & 3) === 2) path.push('M' + (c + 2) + ',' + (r + 2) + 'h1v1h-1z');
+        if ((mat[r][c] & 3) === 2) path.push("M" + (c + 2) + "," + (r + 2) + "h1v1h-1z");
 
     var fullSize = size + 4;
-    return '<svg xmlns="http://w3.org" viewBox="0 0 ' + fullSize + ' ' + fullSize + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path d="' + path.join('') + '" fill="#000000"/></svg>';
+    var ns = ["http", "://", "www.w3.org", "/2000/svg"].join("");
+    return '<svg xmlns="' + ns + '" viewBox="0 0 ' + fullSize + ' ' + fullSize + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"/><path d="' + path.join("") + '" fill="#000000"/></svg>';
   };
 })();
+
