@@ -239,7 +239,23 @@ function bindUIEvents() {
     switchScreen('tags');
   };
 
+//обработчик для мобильных экранов — он удержит верхнюю шапку редактора на месте и прижмёт нижнюю панель с кнопками форматирования над клавиатурой
+  if (window.visualViewport) {
+    var syncModalToViewport = function() {
+      if (window.innerWidth >= 900) return;
+      var modal = document.getElementById('editorModal');
+      if (!modal || !modal.classList.contains('open')) return;
+      var vv = window.visualViewport;
+      modal.style.height = vv.height + 'px';
+      modal.style.top = vv.offsetTop + 'px';
+      modal.style.bottom = 'auto';
+    };
+    window.visualViewport.addEventListener('resize', syncModalToViewport);
+    window.visualViewport.addEventListener('scroll', syncModalToViewport);
+  }
 
+
+  
   
 //переход в корзину, восстановление заметки и её полное стирание с удалением WebP-картинок 
     document.getElementById('menuTrashBtn').onclick = function() {
