@@ -535,11 +535,26 @@ function bindUIEvents() {
   }
 
   document.getElementById('imageInput').onchange = async function(e) {
-    var imgPicker = document.getElementById('imageSourcePicker');
-    if (imgPicker) imgPicker.classList.remove('open');
-    await handleSelectedImageFile(e.target.files[0]);
+    var files = Array.from(e.target.files || []);
+    if (!files.length || !currentNote) return;
+
+    for (var i = 0; i < files.length; i++) {
+      setStatus(files.length > 1 ? ('Сжатие фото ' + (i + 1) + ' из ' + files.length + '...') : 'Сжатие фото...');
+      var compressed = await compressImageToWebP(files[i]);
+      if (compressed && compressed.hash) {
+        await saveLocalImage(compressed);
+        if (!currentNote.images) currentNote.images = [];
+        if (currentNote.images.indexOf(compressed.hash) === -1) {
+          currentNote.images.push(compressed.hash);
+        }
+      }
+    }
+
     e.target.value = '';
+    await renderEditorImages();
+    setStatus(files.length > 1 ? ('Добавлено фото: ' + files.length) : 'Фото добавлено');
   };
+
 
   document.getElementById('cameraInput').onchange = async function(e) {
     var imgPicker = document.getElementById('imageSourcePicker');
