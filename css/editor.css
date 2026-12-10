@@ -562,4 +562,8 @@ height: 22px;
 #noteTags {
 font-size: 16px;
 }
+  #editorModal.open {
+    height: 100dvh;
+    bottom: auto;
+  }
 }
