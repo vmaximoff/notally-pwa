@@ -395,7 +395,9 @@ function renderEditorBlocks(bodyText) {
       container.appendChild(fresh);
       focusBlockText(fresh.querySelector('.block-text'), true);
     }
+    updateEditorMetaBar();
   };
+
 
   container.onpaste = function(e) {
     e.preventDefault();
@@ -722,6 +724,35 @@ async function openLinkPicker() {
 }
 
 
+function updateEditorMetaBar() {
+  var edDate = document.getElementById('editorDate');
+  if (!edDate || !currentNote) return;
+
+  var parts = [];
+  if (currentNote.updatedAt) {
+    var d = new Date(currentNote.updatedAt);
+    var timeStr = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    parts.push('Изм. ' + formatEditDate(currentNote.updatedAt) + ' в ' + timeStr);
+  } else {
+    parts.push('Новая заметка');
+  }
+
+  var imgCount = (currentNote.images || []).length;
+  if (imgCount > 0) {
+    parts.push('Фото: ' + imgCount);
+  }
+
+  var rawBody = typeof serializeEditorBlocks === 'function' ? serializeEditorBlocks() : (currentNote.body || '');
+  var cleanWords = rawBody
+    .replace(/^(\/\/\s*\d{2}\.\d{2}\.\d{2}\s*\|\s*|##\s*|>\s*|-\s*|\[[ xX]\]\s*)/gm, '')
+    .trim();
+  if (cleanWords) {
+    var wordsCount = cleanWords.split(/\s+/).filter(Boolean).length;
+    parts.push('Слов: ' + wordsCount);
+  }
+
+  edDate.textContent = parts.join('  •  ');
+}
 
 
 
@@ -763,10 +794,7 @@ async function openEditor(note) {
 
   document.getElementById('noteTitle').value = currentNote.title;
 
-  var edDate = document.getElementById('editorDate');
-  if (edDate) {
-    edDate.textContent = isExisting ? 'Изм.: ' + formatEditDate(currentNote.updatedAt) : 'Новая заметка';
-  }
+
 
   document.getElementById('noteTags').value = currentNote.tags.join(' ');
 
@@ -799,6 +827,9 @@ async function openEditor(note) {
   await renderBacklinks(currentNote.id);
   renderColorPicker();
   await renderEditorImages();
+
+    updateEditorMetaBar();
+
 
   applyEditorMode(isExisting);
   applyPinButtonState();
@@ -875,6 +906,7 @@ async function renderEditorImages() {
 
   if (!currentNote.images || currentNote.images.length === 0) {
     box.classList.remove('has-images');
+     updateEditorMetaBar();
     return;
   }
 
@@ -948,6 +980,8 @@ async function renderEditorImages() {
     }
     box.appendChild(subRow);
   }
+
+  updateEditorMetaBar();
 }
 
 
@@ -1108,7 +1142,7 @@ function extractMainBodyOnly(bodyStr) {
 
 
 
-  document.getElementById('editorModal').classList.remove('open');
+
 
 
 async function saveAndCloseEditor() {
