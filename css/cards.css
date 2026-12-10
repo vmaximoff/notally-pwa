@@ -126,8 +126,9 @@
   font-weight: 700;
   font-size: 15px;
   margin: 6px 0 3px;
-  color: #000;
+  color: inherit;
 }
+
 
 .card-li {
   display: flex;
