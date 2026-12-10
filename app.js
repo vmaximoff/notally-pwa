@@ -1,16 +1,32 @@
+window.swRegistration = null;
+
+function revealUpdateMenuButton() {
+  var btn = document.getElementById('menuUpdateAppBtn');
+  if (btn) btn.style.display = 'flex';
+}
+
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then(function(reg) {
+    window.swRegistration = reg;
+
+    if (reg.waiting) {
+      revealUpdateMenuButton();
+    }
+
+    reg.addEventListener('updatefound', function() {
+      var newWorker = reg.installing;
+      if (!newWorker) return;
+      newWorker.addEventListener('statechange', function() {
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          revealUpdateMenuButton();
+        }
+      });
+    });
+
     reg.update().catch(function() {});
   }).catch(function() {});
-
-  var refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function() {
-    if (!refreshing) {
-      refreshing = true;
-      window.location.reload();
-    }
-  });
 }
+
 
 if (navigator.storage && navigator.storage.persist) {
   navigator.storage.persist().catch(function() {});
