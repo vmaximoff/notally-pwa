@@ -917,8 +917,14 @@ async function renderEditorImages() {
   for (var i = 0; i < currentNote.images.length; i++) {
     var hash = currentNote.images[i];
     var imgData = await getLocalImage(hash);
+    if (!imgData && typeof ensureCloudImageLocal === 'function') {
+      setStatus('Загрузка фото из облака...');
+      imgData = await ensureCloudImageLocal(hash);
+      setStatus('Готово');
+    }
     if (imgData) loaded.push({ hash: hash, dataUrl: imgData.dataUrl });
   }
+
 
   if (loaded.length === 0) {
     box.classList.remove('has-images');
