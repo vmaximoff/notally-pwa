@@ -178,14 +178,12 @@
   transition: transform 0.22s ease;
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
-  display: flex;
-  flex-direction: column;
   height: 100vh;
   height: 100dvh;
   max-height: 100dvh;
   overflow: hidden;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
 }
 
 .drawer.open {
@@ -196,9 +194,10 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 14px;
-  margin-bottom: 10px;
+  padding-bottom: 10px;
+  margin-bottom: 6px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .drawer-title {
@@ -208,20 +207,16 @@
 }
 
 .drawer-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px 10px;
-   flex: 1 1 auto;
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 6px 10px 14px;
+  padding: 2px 2px 8px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 128, 0.35) transparent;
+  scrollbar-color: rgba(128, 128, 128, 0.4) transparent;
 }
 
 .drawer-nav::-webkit-scrollbar {
@@ -233,51 +228,61 @@
 }
 
 .drawer-nav::-webkit-scrollbar-thumb {
-  background: rgba(128, 128, 128, 0.35);
+  background: rgba(128, 128, 128, 0.4);
   border-radius: 999px;
 }
 
+button.drawer-item,
 .drawer-item {
+  -webkit-appearance: none;
+  appearance: none;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 9px 12px;
-  border: none;
-  background: transparent;
+  padding: 8px 10px;
+  margin: 0;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
   color: var(--text);
+  font-family: inherit;
   text-align: left;
   border-radius: 10px;
   font-size: 14.5px;
   line-height: 1.25;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
+button.drawer-item:hover,
 .drawer-item:hover {
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(128, 128, 128, 0.1) !important;
 }
 
+button.drawer-item.active,
 .drawer-item.active {
-  background: rgba(26, 115, 232, 0.12);
-  color: var(--accent);
+  background: rgba(26, 115, 232, 0.12) !important;
+  color: var(--accent) !important;
   font-weight: 600;
 }
 
+.drawer-item .tasks-nav-badge {
+  margin-left: auto;
+}
 
 .drawer-divider {
   height: 1px;
   background: var(--border);
-  margin: 4px 12px;
+  margin: 4px 10px;
   flex-shrink: 0;
   opacity: 0.7;
 }
 
-
-
-
 .drawer-icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -285,16 +290,22 @@
   flex-shrink: 0;
 }
 
+.drawer-item.active .drawer-icon {
+  color: var(--accent);
+}
+
 .drawer-footer {
-  margin-top: auto;
-  padding-top: 14px;
+  flex-shrink: 0;
+  margin-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: 5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
+
 
 .stat-row {
   display: flex;
