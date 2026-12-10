@@ -84,18 +84,27 @@ function importBackupFromFile(file) {
 
       for (var i = 0; i < imgHashes.length; i++) {
         var hash = imgHashes[i];
-        var b64 = imagesMap[hash];
-        if (!b64) continue;
+        var entry = imagesMap[hash];
+        if (!entry) continue;
+
+        var b64 = (typeof entry === 'string') ? entry : (entry.base64 || '');
+        var dUrl = (typeof entry === 'object' && entry.dataUrl)
+          ? entry.dataUrl
+          : (b64 ? 'data:image/webp;base64,' + b64 : '');
+
+        if (!b64 || b64.indexOf('[object') !== -1) continue;
+
         var existingImg = await getLocalImage(hash);
         if (!existingImg) {
           await saveLocalImage({
             hash: hash,
             base64: b64,
-            dataUrl: 'data:image/webp;base64,' + b64
+            dataUrl: dUrl
           });
           addedImages++;
         }
       }
+
 
       // 2. Умное слияние заметок (побеждает более свежая updatedAt)
       var allLocal = await getAllNotes();
