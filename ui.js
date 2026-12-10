@@ -360,13 +360,18 @@ function bindUIEvents() {
     };
   }
 
-  var scanQrBtn = document.getElementById('scanConfigQrBtn');
+
+    var scanQrBtn = document.getElementById('scanConfigQrBtn');
   if (scanQrBtn) {
     scanQrBtn.onclick = async function() {
       var modal = document.getElementById('importConfigModal');
       var inp = document.getElementById('importConfigKeyInput');
       if (inp) inp.value = '';
-      if (modal) modal.classList.add('open');
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.style.zIndex = '250';
+        modal.classList.add('open');
+      }
 
       if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
@@ -385,6 +390,7 @@ function bindUIEvents() {
                 if (applyTransferPayload(codes[0].rawValue)) {
                   stopQrScanner();
                   modal.classList.remove('open');
+                  modal.style.display = 'none';
                   setStatus('Настройки перенесены — нажмите «Сохранить»');
                   return;
                 }
@@ -393,9 +399,7 @@ function bindUIEvents() {
             requestAnimationFrame(scanLoop);
           };
           requestAnimationFrame(scanLoop);
-        } catch (err) {
-          // Если камера недоступна — остаётся поле ручной вставки ключа
-        }
+        } catch (err) {}
       }
     };
   }
@@ -404,7 +408,11 @@ function bindUIEvents() {
   if (closeImportCfgBtn) {
     closeImportCfgBtn.onclick = function() {
       stopQrScanner();
-      document.getElementById('importConfigModal').classList.remove('open');
+      var m = document.getElementById('importConfigModal');
+      if (m) {
+        m.classList.remove('open');
+        m.style.display = 'none';
+      }
     };
   }
 
@@ -414,11 +422,16 @@ function bindUIEvents() {
       var val = document.getElementById('importConfigKeyInput').value;
       if (applyTransferPayload(val)) {
         stopQrScanner();
-        document.getElementById('importConfigModal').classList.remove('open');
+        var m = document.getElementById('importConfigModal');
+        if (m) {
+          m.classList.remove('open');
+          m.style.display = 'none';
+        }
         setStatus('Настройки перенесены — нажмите «Сохранить»');
       }
     };
   }
+
 
 
   
