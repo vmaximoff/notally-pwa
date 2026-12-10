@@ -324,18 +324,32 @@ function bindUIEvents() {
   if (showQrBtn) {
     showQrBtn.onclick = function() {
       var box = document.getElementById('configQrBox');
-      var img = document.getElementById('configQrImg');
-      if (!box || !img) return;
+      var holder = document.getElementById('configQrCanvas');
+      if (!box || !holder) return;
       if (box.style.display === 'flex') {
         box.style.display = 'none';
         return;
       }
       var tokenStr = buildTransferPayload();
-      // Отрисовка QR через стандартный QR-энкодер (или API)
-      img.src = 'https://qrserver.com' + encodeURIComponent(tokenStr);
+      holder.innerHTML = '';
+      if (typeof renderQrSvg === 'function') {
+        var svgHtml = renderQrSvg(tokenStr);
+        if (svgHtml) {
+          holder.innerHTML = svgHtml;
+          var svg = holder.querySelector('svg');
+          if (svg) {
+            svg.style.width = '210px';
+            svg.style.height = '210px';
+            svg.style.display = 'block';
+          }
+        } else {
+          holder.innerHTML = '<div style="font-size:12px; color:#555; text-align:center;">Ключ слишком длинный для QR.<br>Нажмите «Скопировать ключ текстом» ниже.</div>';
+        }
+      }
       box.style.display = 'flex';
     };
   }
+
 
   var copyKeyBtn = document.getElementById('copyConfigKeyBtn');
   if (copyKeyBtn) {
