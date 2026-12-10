@@ -1,4 +1,4 @@
-/* Тёмная тема */
+/* Тёмная тема в эстетике Telegram */
 html.dark,
 body.dark {
   --bg: #17212b;
@@ -14,54 +14,56 @@ body.dark {
 body.dark header,
 body.dark .modal-header,
 body.dark .meta-footer,
-body.dark .status-bar {
-  background: #1a1b1e;
-  border-color: #2c2e33;
-}
-
 body.dark .status-bar,
-body.dark .modal-header,
-body.dark .meta-footer,
 body.dark .drawer {
   background: #17212b;
   border-color: #101921;
 }
 
-body.dark .search-bar,
-body.dark .tags-input {
-  background: #242f3d;
-  color: #f5f5f5;
+body.dark #editorModal:not(.eink-pastel) {
+  background: #17212b;
 }
 
 body.dark .card:not(.eink-pastel) {
-  background: #242f3d;
-  border-color: #101921;
+  background: #242f3d !important;
+  border-color: #101921 !important;
+  color: #f5f5f5 !important;
+}
+
+body.dark .card:not(.eink-pastel) .card-title,
+body.dark .card:not(.eink-pastel) .card-subh,
+body.dark .card:not(.eink-pastel) .card-body,
+body.dark .card:not(.eink-pastel) .card-body * {
+  color: #f5f5f5 !important;
+}
+
+body.dark #editorModal:not(.eink-pastel),
+body.dark #editorModal:not(.eink-pastel) .editor-title,
+body.dark #editorModal:not(.eink-pastel) .block-text,
+body.dark #editorModal:not(.eink-pastel) .block-row[data-type="subh"] .block-text {
+  color: #f5f5f5 !important;
 }
 
 body.dark .icon-btn,
 body.dark .search-box,
+body.dark .search-bar,
 body.dark .settings-form input {
-  color: #e8eaed;
-  background: #252526;
-  border-color: #3c4043;
+  color: #f5f5f5;
+  background: #242f3d;
+  border-color: #101921;
 }
 
 body.dark .search-box::placeholder {
-  color: #9aa0a6;
-}
-
-body.dark .card-subh,
-body.dark .block-row[data-type="subh"] .block-text {
-  color: #ffffff;
+  color: #7f91a4;
 }
 
 body.dark .block-text:empty::before {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(245, 245, 245, 0.35);
 }
 
 body.dark .mini-tag {
   background: rgba(255, 255, 255, 0.1);
-  color: #bdc1c6;
+  color: #cbd5e1;
 }
 
 body.dark .fmt-btn {
@@ -84,7 +86,7 @@ body.dark .color-dot.active {
 body.dark .fab,
 body.dark .btn-primary,
 body.dark .tag-chip.active {
-  color: #121212;
+  color: #ffffff;
   font-weight: 600;
 }
 
@@ -97,7 +99,8 @@ body.dark .outlinks-box:not(:empty),
 body.dark .readonly-tags-box:not(:empty),
 body.dark .backlinks-box.has-links,
 body.dark #editorModal.eink-pastel .meta-footer .backlinks-box.has-links {
-  background: rgba(255, 255, 255, 0.08);
+  background: #242f3d;
+  color: #f5f5f5;
 }
 
 body.dark .link-meta-badge,
@@ -107,7 +110,7 @@ body.dark #editorModal.eink-pastel .meta-footer .link-count-badge {
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* Тёмный текст на пастельных E-Ink карточках в тёмной теме */
+/* Тёмный текст на цветных пастельных E-Ink карточках в тёмной теме */
 body.dark .card.eink-pastel,
 body.dark #editorModal.eink-pastel {
   --text: #1f2024;
@@ -133,23 +136,23 @@ body.dark #editorModal.eink-pastel .icon-btn {
 }
 
 body.dark #editorModal.eink-pastel .meta-footer {
-  --text: #e8eaed;
-  --muted: #9aa0a6;
-  color: #e8eaed;
+  --text: #f5f5f5;
+  --muted: #7f91a4;
+  color: #f5f5f5;
 }
 
 body.dark #editorModal.eink-pastel .meta-footer .tags-input,
 body.dark #editorModal.eink-pastel .meta-footer .outlinks-box:not(:empty),
 body.dark #editorModal.eink-pastel .meta-footer .readonly-tags-box:not(:empty) {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e8eaed;
+  background: #242f3d;
+  color: #f5f5f5;
 }
 
-/* Возвращаем светлые иконки для тёмной шапки модального окна на цветных карточках */
+/* Возвращаем сине-графитовые иконки в шапке редактора на цветных карточках */
 body.dark #editorModal.eink-pastel .modal-header .icon-btn {
-  color: #e8eaed;
-  background: #252526;
-  border-color: #3c4043;
+  color: #f5f5f5;
+  background: #242f3d;
+  border-color: #101921;
 }
 
 /* Полностью оранжевая кнопка Pin с белой иконкой внутри в активном состоянии */
@@ -162,24 +165,23 @@ body.dark #editorModal.eink-pastel .modal-header #pinNoteBtn.pinned {
 }
 
 body.dark #editorModal.eink-pastel .image-source-popover .popover-action-btn {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e8eaed;
+  background: #242f3d;
+  color: #f5f5f5;
 }
 
 body.dark .tag-suggest-chip,
 body.dark #editorModal.eink-pastel .meta-footer .tag-suggest-chip {
-  background: rgba(138, 180, 248, 0.14);
-  border-color: rgba(138, 180, 248, 0.28);
-  color: #8ab4f8;
+  background: rgba(82, 136, 193, 0.18);
+  border-color: rgba(82, 136, 193, 0.35);
+  color: #8bb8e8;
 }
-
 
 body.dark .inline-code {
   background: rgba(255, 255, 255, 0.12);
 }
 
 body.dark .block-row[data-type="quote"] {
-  background: rgba(138, 180, 248, 0.08);
+  background: rgba(82, 136, 193, 0.12);
 }
 
 body.dark .card.eink-pastel .inline-code,
@@ -190,32 +192,11 @@ body.dark #editorModal.eink-pastel .inline-code {
 /* Контрастный цвет комментариев на пастельных E-Ink карточках в тёмной теме */
 body.dark .card.eink-pastel .card-comment-badge,
 body.dark #editorModal.eink-pastel .comment-toggle-header {
- color: #92400e;
+  color: #92400e;
 }
 
 body.dark .card.eink-pastel .card-comment-badge,
 body.dark #editorModal.eink-pastel .block-row[data-type="comment"] {
- background: rgba(0, 0, 0, 0.06);
+  background: rgba(0, 0, 0, 0.06);
   border-color: rgba(0, 0, 0, 0.14);
 }
-
-
-body.dark .card:not(.eink-pastel),
-body.dark .card:not(.eink-pastel) .card-title,
-body.dark .card:not(.eink-pastel) .card-body,
-body.dark .card:not(.eink-pastel) .card-body * {
-  color: #f5f5f5 !important;
-}
-
-body.dark #editorModal:not(.eink-pastel),
-body.dark #editorModal:not(.eink-pastel) .editor-title,
-body.dark #editorModal:not(.eink-pastel) .block-text {
-  color: #f5f5f5 !important;
-}
-
-
-html.dark,
-body.dark {
-  background-color: #121212;
-}
-
