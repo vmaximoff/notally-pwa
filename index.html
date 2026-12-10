@@ -443,7 +443,19 @@
       </div>
     </div>
 
-    
+        <!-- Перенос настроек облака на другое устройство -->
+    <div style="border-top: 1px solid var(--border); padding-top: 12px; display:flex; flex-direction:column; gap:8px;">
+      <div style="font-size:13px; font-weight:600; color:var(--muted);">Перенос настроек на другое устройство:</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="fmt-btn" id="showConfigQrBtn" style="flex:1; padding:8px 10px; font-size:13px;">Показать QR-код</button>
+        <button type="button" class="fmt-btn" id="scanConfigQrBtn" style="flex:1; padding:8px 10px; font-size:13px;">Сканировать / Вставить</button>
+      </div>
+      <div id="configQrBox" style="display:none; flex-direction:column; align-items:center; gap:8px; padding:12px; background:#ffffff; border-radius:12px; border:1px solid var(--border);">
+        <img id="configQrImg" alt="QR настроек" style="width:210px; height:210px; display:block;">
+        <button type="button" class="fmt-btn" id="copyConfigKeyBtn" style="font-size:12.5px; padding:6px 12px;">Скопировать ключ текстом</button>
+      </div>
+    </div>
+
 
     <button type="button" class="btn-primary" id="saveSettingsBtn">Сохранить и синхронизировать</button>
   </div>
