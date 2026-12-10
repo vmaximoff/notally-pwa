@@ -476,13 +476,25 @@ async function syncWithCloud() {
         }
       });
 
+      var modeChanged = (cfg.e2eeEnabled !== remoteWasEncrypted);
       for (var u = 0; u < allUploadCandidates.length; u++) {
         var uHash = allUploadCandidates[u];
         var rec = await getLocalImage(uHash);
-        if (rec && (!existingRemoteHashes[uHash] || !rec[syncKey])) {
+        if (!rec) continue;
+
+        if (existingRemoteHashes[uHash] && !modeChanged) {
+          if (!rec[syncKey]) {
+            rec[syncKey] = true;
+            await saveLocalImage(rec);
+          }
+          continue;
+        }
+
+        if (!existingRemoteHashes[uHash] || !rec[syncKey]) {
           toUpload.push(rec);
         }
       }
+
 
       var toDownload = [];
       var allDownloadCandidates = Object.keys(downloadSet);
