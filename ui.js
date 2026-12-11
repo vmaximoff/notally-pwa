@@ -969,6 +969,7 @@ function toggleProviderFields(provider) {
 
 
 
+
   
   document.getElementById('cloudProvider').onchange = function(e) {
     toggleProviderFields(e.target.value);
