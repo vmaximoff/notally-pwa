@@ -782,7 +782,14 @@ function autoResizeNoteTitle() {
   if (titleEl.scrollHeight > 0) {
     titleEl.style.height = titleEl.scrollHeight + 'px';
   }
+  requestAnimationFrame(function() {
+    titleEl.style.height = 'auto';
+    if (titleEl.scrollHeight > 0) {
+      titleEl.style.height = titleEl.scrollHeight + 'px';
+    }
+  });
 }
+
 
 
 async function openEditor(note) {
