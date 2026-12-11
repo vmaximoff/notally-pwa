@@ -118,15 +118,15 @@ The `notally_pwa_db` database consists of two object stores:
 * `archived`: Moves the note to **Archive** (hidden from the main feed while remaining searchable and accessible via tag filters).
 * deleted & purged: Implements the Tombstones pattern. Soft deletion sets deleted: true (visible in Trash and restorable). Permanent purging wipes content and WebP images, leaving a minimal tombstone { id, deleted: true, purged: true, updatedAt } to propagate deletion across devices.
 
-images Store (keyPath: hash)
+#### images Store (keyPath: hash)
 
 json { "hash": "sha256_or_fnv_hash", "dataUrl": "data:image/webp;base64,...", "base64": "...", "synced_github_enc": true, "synced_yandex_plain": true } 
 * Attached images are resized via <canvas> to image/webp (max width 1280px, quality 0.8), deduplicated by content hash, and tracked via synced_<provider>_<enc|plain> flags.
 
-3. Modular Architecture & Data Flow
+### 3. Modular Architecture & Data Flow
 
 
-Data, Cryptography & Utilities Layer
+#### Data, Cryptography & Utilities Layer
 
 * db.js: IndexedDB initialization (notally_pwa_db with in-memory fallback for restricted private browsing), CRUD operations, WebP compression, storage usage stats, and local orphaned image cleanup (cleanupOrphanLocalImages).
 * crypto.js: Client-side End-to-End Encryption (E2EE) using native Web Crypto API (PBKDF2 with 100,000 SHA-256 iterations + AES-256-GCM with a random 12-byte IV) for both the note index (__encrypted) and individual media files (images/<hash>.enc).
@@ -134,7 +134,7 @@ Data, Cryptography & Utilities Layer
 * backup.js: Serializes active notes (including createdAt and archived) and linked base64 images into a single JSON file and performs timestamp-based merge on import (incoming.updatedAt > local.updatedAt).
 * qrcode.js: Zero-dependency offline SVG QR code generator (window.renderQrSvg) requiring no external CDNs.
 
-Two-Phase Synchronization & Garbage Collection Layer (sync.js)
+#### Two-Phase Synchronization & Garbage Collection Layer (sync.js)
 
 1. Local GC: Before syncing, removes any images from IndexedDB not referenced by any active, archived, or trashed note.
 2. Phase 1 — Fast Text Index Exchange (notally_index.json, 1–2s):
@@ -148,7 +148,7 @@ Two-Phase Synchronization & Garbage Collection Layer (sync.js)
 	* Purges orphaned files from the cloud images/ folder.
 	* For GitHub, automatically (every 14 days) or manually from settings, creates an orphan root commit (parents: []) on top of the current tree.sha and force-updates the branch (force: true), reclaiming space from deleted revisions.
 
-Presentation & Controllers Layer
+#### Presentation & Controllers Layer
 
 * app.js: Entry point — registers and monitors sw.js updates, requests navigator.storage.persist(), initializes UI/DB, hooks setStatus for the mobile editor status bar, and handles launch parameters (?action=new|tasks|important and share_target).
 * ui.js: Centralized DOM event binding, side drawer (Drawer) management, theme toggling, layout switching, cloud provider settings, and QR config transfer (JOTALLY_CFG:... + BarcodeDetector camera scanner).
