@@ -192,6 +192,19 @@ function bindUIEvents() {
   }
 
 
+  var noteTitleInput = document.getElementById('noteTitle');
+  if (noteTitleInput) {
+    noteTitleInput.oninput = function() {
+      autoResizeNoteTitle();
+    };
+    noteTitleInput.onkeydown = function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var firstBlock = document.querySelector('#noteBlocks .block-text');
+        if (firstBlock) focusBlockText(firstBlock, false);
+      }
+    };
+  }
 
   
 
