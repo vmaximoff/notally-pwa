@@ -941,6 +941,18 @@ if (menuDocsBtn) {
     closeDrawer();
   };
 
+
+    var menuLangBtn = document.getElementById('menuLangBtn');
+  if (menuLangBtn) {
+    menuLangBtn.onclick = function() {
+      if (typeof toggleAppLanguage === 'function') {
+        toggleAppLanguage();
+      }
+      closeDrawer();
+    };
+  }
+
+
   document.getElementById('menuSyncBtn').onclick = function() {
     closeDrawer();
     syncWithGitHub();
