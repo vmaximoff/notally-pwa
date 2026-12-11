@@ -2,6 +2,7 @@ function openDrawer() {
   document.getElementById('sideDrawer').classList.add('open');
   document.getElementById('drawerBackdrop').classList.add('open');
   if (window.swRegistration) window.swRegistration.update().catch(function() {});
+   if (typeof updateNotesBadge === 'function') updateNotesBadge();
   if (typeof updateTasksBadge === 'function') updateTasksBadge();
   if (typeof updatePhotosBadge === 'function') updatePhotosBadge();
   if (typeof updateDocsBadge === 'function') updateDocsBadge();
