@@ -416,23 +416,100 @@ function renderEditorBlocks(bodyText) {
     e.preventDefault();
     var text = (e.clipboardData || window.clipboardData).getData('text/plain');
     if (!text) return;
-    // Убираем переносы строк внутри одной строки блока или заменяем на пробел
-    var cleanText = text.replace(/\r?\n+/g, ' ');
-    if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
-      document.execCommand('insertText', false, cleanText);
-    } else {
-      var sel = window.getSelection();
-      if (!sel.rangeCount) return;
-      var range = sel.getRangeAt(0);
-      range.deleteContents();
-      var textNode = document.createTextNode(cleanText);
-      range.insertNode(textNode);
-      range.setStartAfter(textNode);
-      range.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(range);
+
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    var range = sel.getRangeAt(0);
+
+    var row = getCurrentBlockRow();
+    if (!row) {
+      row = container.lastElementChild || createBlockRow('text', '', false);
+      if (!row.parentNode) container.appendChild(row);
     }
+    var ed = row.querySelector('.block-text');
+    var currentType = row.dataset.type || 'text';
+
+    // Вспомогательная функция вставки текста в текущую позицию курсора
+    function insertInlineText(targetEd, str) {
+      targetEd.focus();
+      if (document.queryCommandSupported && document.queryCommandSupported('insertText')) {
+        document.execCommand('insertText', false, str);
+      } else {
+        var r = sel.getRangeAt(0);
+        r.deleteContents();
+        var tn = document.createTextNode(str);
+        r.insertNode(tn);
+        r.setStartAfter(tn);
+        r.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+    }
+
+    // Разбиваем вставляемый текст по переносам строк (сохраняя пустые строки-отступы между абзацами)
+    var lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+
+    // Если в тексте всего одна строка — вставляем как обычный фрагмент в курсор
+    if (lines.length === 1) {
+      insertInlineText(ed, lines[0]);
+      updateEditorMetaBar();
+      return;
+    }
+
+    // Если строк несколько — делим текущий блок по курсору на «до» и «после»
+    range.deleteContents();
+    var preRange = range.cloneRange();
+    preRange.selectNodeContents(ed);
+    preRange.setEnd(range.startContainer, range.startOffset);
+    var beforeText = preRange.toString();
+
+    var postRange = range.cloneRange();
+    postRange.selectNodeContents(ed);
+    postRange.setStart(range.endContainer, range.endOffset);
+    var afterText = postRange.toString();
+
+    // Первая вставляемая строка дописывается в текущий блок
+    ed.textContent = beforeText + lines[0];
+
+    // Хелпер создания нового блока с распознаванием базовой разметки при вставке
+    function buildPastedBlock(lineStr, isLast) {
+      var suffix = isLast ? afterText : '';
+      var full = lineStr + suffix;
+      if (full.indexOf('## ') === 0) return createBlockRow('subh', full.slice(3), false);
+      if (full.indexOf('> ') === 0) return createBlockRow('quote', full.slice(2), false);
+      if (full.indexOf('[ ] ') === 0) return createBlockRow('check', full.slice(4), false);
+      if (full.indexOf('[x] ') === 0 || full.indexOf('[X] ') === 0) return createBlockRow('check', full.slice(4), true);
+      if (full.indexOf('- ') === 0 || full.indexOf('• ') === 0) return createBlockRow('bullet', full.slice(2), false);
+      var inheritType = (currentType === 'bullet' || currentType === 'check') ? currentType : 'text';
+      return createBlockRow(inheritType, full, false);
+    }
+
+    var insertAfterNode = row;
+    var lastNewEd = ed;
+    var lastInsertedLen = lines[lines.length - 1].length;
+
+    for (var i = 1; i < lines.length; i++) {
+      var isLast = (i === lines.length - 1);
+      var newRow = buildPastedBlock(lines[i], isLast);
+      container.insertBefore(newRow, insertAfterNode.nextSibling);
+      insertAfterNode = newRow;
+      lastNewEd = newRow.querySelector('.block-text');
+    }
+
+    // Ставим курсор в конец вставленного фрагмента
+    lastNewEd.focus();
+    if (lastNewEd.firstChild) {
+      var endRange = document.createRange();
+      var pos = Math.min(lastInsertedLen, lastNewEd.firstChild.length);
+      endRange.setStart(lastNewEd.firstChild, pos);
+      endRange.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(endRange);
+    }
+
+    updateEditorMetaBar();
   };
+
 
 
   
