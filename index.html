@@ -71,6 +71,19 @@
       <span class="header-title" id="headerTitle">Все заметки</span>
       <input type="search" id="searchInput" class="search-box" placeholder="Поиск по тексту и #тегам..." />
       <button type="button" class="icon-btn" id="viewToggleBtn" title="Переключить вид">☰</button>
+
+      <div class="bulk-action-bar" id="bulkActionBar" style="display:none;">
+  <button type="button" class="icon-btn" id="bulkCancelBtn" title="Отмена">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+  <span class="bulk-count-text" id="bulkCountText">Выбрано: 0</span>
+  <div class="bulk-actions-right">
+    <button type="button" class="fmt-btn" id="bulkSelectAllBtn">Выбрать все</button>
+    <button type="button" class="fmt-btn bulk-delete-btn" id="bulkDeleteBtn">Удалить</button>
+  </div>
+</div>
+
+      
     </header>
 
     <main class="grid" id="notesGrid"></main>
