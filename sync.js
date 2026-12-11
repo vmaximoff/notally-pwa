@@ -685,7 +685,7 @@ await driver.deleteImage(cloudImages[c]);
         }
       }
 
-      setStatus(label + ': обновлено в ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
+      setStatus(label + ': ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
 
      
 } catch (err) {
