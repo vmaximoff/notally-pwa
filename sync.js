@@ -677,20 +677,27 @@ await renderEditorImages();
 if (typeof cleanupOrphanLocalImages === 'function') {
 await cleanupOrphanLocalImages();
 }
-if (driver.listImages && driver.deleteImage) {
-var usedCloudHashes = {};
-Object.keys(remoteMap).forEach(function(id) {
-var rNote = remoteMap[id];
-if (!rNote || rNote.purged) return;
-(rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
-});
-var cloudImages = await driver.listImages();
-for (var c = 0; c < cloudImages.length; c++) {
-if (!usedCloudHashes[cloudImages[c].hash]) {
-await driver.deleteImage(cloudImages[c]);
-}
-}
-}
+
+
+            if (driver.listImages && driver.deleteImage) {
+        var usedCloudHashes = {};
+        Object.keys(remoteMap).forEach(function(id) {
+          var rNote = remoteMap[id];
+          if (!rNote || rNote.purged) return;
+          (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
+          (rNote.attachments || []).forEach(function(att) {
+            if (att && att.hash) usedCloudHashes[att.hash] = true;
+          });
+        });
+
+        var cloudImages = await driver.listImages();
+        for (var c = 0; c < cloudImages.length; c++) {
+          if (!usedCloudHashes[cloudImages[c].hash]) {
+            await driver.deleteImage(cloudImages[c]);
+          }
+        }
+      }
+
 
       // Автоматическое сжатие истории GitHub раз в 14 дней
       if (cfg.provider === 'github') {
