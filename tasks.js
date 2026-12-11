@@ -550,3 +550,18 @@ async function updateDocsBadge() {
   });
   badge.textContent = totalDocs > 0 ? String(totalDocs) : '';
 }
+
+
+async function updateNotesBadge() {
+  var badge = document.getElementById('notesNavBadge');
+  if (!badge) return;
+  var all = await getAllNotes();
+  var activeCount = 0;
+  all.forEach(function(n) {
+    if (!n.deleted && !n.archived) {
+      activeCount++;
+    }
+  });
+  badge.textContent = activeCount > 0 ? String(activeCount) : '';
+}
+
