@@ -363,6 +363,7 @@ async function switchScreen(screen) {
   var menuTasks = document.getElementById('menuTasksBtn');
   var menuTags = document.getElementById('menuTagsBtn');
   var menuPhotos = document.getElementById('menuPhotosBtn');
+  var menuDocs = document.getElementById('menuDocsBtn');
   var menuGraph = document.getElementById('menuGraphBtn');
   var menuArchive = document.getElementById('menuArchiveBtn');
   var menuTrash = document.getElementById('menuTrashBtn');
@@ -372,6 +373,7 @@ async function switchScreen(screen) {
   if (menuTasks) menuTasks.classList.toggle('active', screen === 'tasks');
   if (menuTags) menuTags.classList.toggle('active', screen === 'tags');
   if (menuPhotos) menuPhotos.classList.toggle('active', screen === 'photos');
+  if (menuDocs) menuDocs.classList.toggle('active', screen === 'docs');
   if (menuGraph) menuGraph.classList.toggle('active', screen === 'graph');
   if (menuArchive) menuArchive.classList.toggle('active', screen === 'archive');
   if (menuTrash) menuTrash.classList.toggle('active', screen === 'trash');
@@ -380,6 +382,7 @@ async function switchScreen(screen) {
   var tasksView = document.getElementById('tasksView');
   var tagsView = document.getElementById('tagsView');
   var photosView = document.getElementById('photosGalleryView');
+  var docsView = document.getElementById('docsDirectoryView');
   var graphView = document.getElementById('graphView');
   var viewBtn = document.getElementById('viewToggleBtn');
   var addBtn = document.getElementById('addNoteBtn');
@@ -401,6 +404,7 @@ async function switchScreen(screen) {
     if (grid) grid.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (tasksView) tasksView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
@@ -412,6 +416,7 @@ async function switchScreen(screen) {
     if (grid) grid.style.display = 'none';
     if (tasksView) tasksView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
@@ -423,6 +428,7 @@ async function switchScreen(screen) {
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -434,18 +440,32 @@ async function switchScreen(screen) {
     if (grid) grid.style.display = 'none';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (photosView) photosView.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = 'none';
     if (addBtn) addBtn.style.display = 'none';
     if (searchInput) searchInput.placeholder = 'Поиск по фото (заметки и #теги)...';
     if (typeof renderPhotosGallery === 'function') await renderPhotosGallery();
+  } else if (screen === 'docs') {
+    if (headerTitle) headerTitle.textContent = 'Документы';
+    if (grid) grid.style.display = 'none';
+    if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
+    if (graphView) graphView.style.display = 'none';
+    if (docsView) docsView.style.display = 'flex';
+    if (viewBtn) viewBtn.style.display = 'none';
+    if (addBtn) addBtn.style.display = 'none';
+    if (searchInput) searchInput.placeholder = 'Поиск по PDF и заметкам...';
+    if (typeof renderDocsDirectory === 'function') await renderDocsDirectory();
   } else if (screen === 'graph') {
     if (headerTitle) headerTitle.textContent = 'Карта связей';
     if (grid) grid.style.display = 'none';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
     if (addBtn) addBtn.style.display = 'none';
@@ -456,6 +476,7 @@ async function switchScreen(screen) {
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -467,6 +488,7 @@ async function switchScreen(screen) {
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -478,6 +500,7 @@ async function switchScreen(screen) {
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -489,6 +512,7 @@ async function switchScreen(screen) {
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
     if (photosView) photosView.style.display = 'none';
+    if (docsView) docsView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -497,6 +521,7 @@ async function switchScreen(screen) {
     await renderNotes();
   }
 }
+
 
 
 async function updatePhotosBadge() {
@@ -510,4 +535,18 @@ async function updatePhotosBadge() {
     }
   });
   badge.textContent = totalPhotos > 0 ? String(totalPhotos) : '';
+}
+
+
+async function updateDocsBadge() {
+  var badge = document.getElementById('docsNavBadge');
+  if (!badge) return;
+  var all = await getAllNotes();
+  var totalDocs = 0;
+  all.forEach(function(n) {
+    if (!n.deleted && Array.isArray(n.attachments)) {
+      totalDocs += n.attachments.length;
+    }
+  });
+  badge.textContent = totalDocs > 0 ? String(totalDocs) : '';
 }
