@@ -806,6 +806,7 @@ async function openEditor(note) {
     links: (note.links || []).slice(),
     color: note.color || '#ffffff',
     images: (note.images || []).slice(),
+    attachments: Array.isArray(note.attachments) ? JSON.parse(JSON.stringify(note.attachments)) : [],
     pinned: !!note.pinned,
     archived: !!note.archived,
     createdAt: getNoteCreatedTimestamp(note),
@@ -819,12 +820,14 @@ async function openEditor(note) {
     links: [],
     color: '#ffffff',
     images: [],
+    attachments: [],
     pinned: (currentScreen === 'important'),
     archived: false,
     createdAt: Date.now(),
     updatedAt: Date.now(),
     deleted: false
   };
+
 
 
   var modal = document.getElementById('editorModal');
@@ -874,9 +877,10 @@ async function openEditor(note) {
   renderOutlinks();
   await renderBacklinks(currentNote.id);
   renderColorPicker();
+  renderEditorAttachments();
   await renderEditorImages();
 
-    updateEditorMetaBar();
+  updateEditorMetaBar();
 
 
   applyEditorMode(isExisting);
