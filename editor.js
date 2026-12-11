@@ -600,13 +600,12 @@ function renderOutlinks() {
     delBtn.className = 'link-chip-del';
     delBtn.textContent = '✕';
     delBtn.title = 'Убрать связь';
-     delBtn.onclick = function(e) {
+    delBtn.onclick = function(e) {
       e.stopPropagation();
-      currentNote.attachments = currentNote.attachments.filter(function(item) { return item.hash !== att.hash; });
-      currentNote._attachmentsDirty = true;
-      renderEditorAttachments();
-      updateEditorMetaBar();
+      currentNote.links = currentNote.links.filter(function(id) { return id !== targetId; });
+      renderOutlinks();
     };
+
 
     chip.appendChild(delBtn);
 
@@ -1060,7 +1059,7 @@ function renderEditorAttachments() {
       chip.appendChild(sizeEl);
     }
 
-    var delBtn = document.createElement('button');
+      var delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'pdf-chip-del';
     delBtn.textContent = '×';
@@ -1068,9 +1067,21 @@ function renderEditorAttachments() {
     delBtn.onclick = function(e) {
       e.stopPropagation();
       currentNote.attachments = currentNote.attachments.filter(function(item) { return item.hash !== att.hash; });
+      currentNote._attachmentsDirty = true;
       renderEditorAttachments();
       updateEditorMetaBar();
     };
+
+
+    delBtn.onclick = function(e) {
+      e.stopPropagation();
+      currentNote.attachments = currentNote.attachments.filter(function(item) { return item.hash !== att.hash; });
+      currentNote._attachmentsDirty = true;
+      renderEditorAttachments();
+      updateEditorMetaBar();
+    };
+
+
     chip.appendChild(delBtn);
 
     chip.onclick = function() {
