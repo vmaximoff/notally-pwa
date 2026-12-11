@@ -543,6 +543,7 @@ async function syncWithCloud() {
         });
       }
 
+
       var uploadSet = {};
       var downloadSet = {};
 
@@ -553,12 +554,18 @@ async function syncWithCloud() {
           if (!existingRemoteHashes[h]) uploadSet[h] = true;
           downloadSet[h] = true;
         });
+        (n.attachments || []).forEach(function(att) {
+          if (att && att.hash) {
+            if (!existingRemoteHashes[att.hash]) uploadSet[att.hash] = true;
+            downloadSet[att.hash] = true;
+          }
+        });
       });
 
-      // Проверяем локальные записи картинок (что нужно догрузить в облако, а чего нет локально)
+      // Проверяем локальные записи картинок и PDF (что нужно догрузить в облако, а чего нет локально)
       var toUpload = [];
       var allUploadCandidates = Object.keys(uploadSet);
-      // Также проверяем все локальные картинки на случай смены режима шифрования
+      // Также проверяем все локальные файлы на случай смены режима шифрования
       Object.keys(remoteMap).forEach(function(id) {
         var n = remoteMap[id];
         if (n && !n.deleted && Array.isArray(n.images)) {
@@ -566,7 +573,16 @@ async function syncWithCloud() {
             if (allUploadCandidates.indexOf(h) === -1) allUploadCandidates.push(h);
           });
         }
+        if (n && !n.deleted && Array.isArray(n.attachments)) {
+          n.attachments.forEach(function(att) {
+            if (att && att.hash && allUploadCandidates.indexOf(att.hash) === -1) {
+              allUploadCandidates.push(att.hash);
+            }
+          });
+        }
       });
+
+      
 
       var modeChanged = (cfg.e2eeEnabled !== remoteWasEncrypted);
       for (var u = 0; u < allUploadCandidates.length; u++) {
