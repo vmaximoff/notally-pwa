@@ -1008,8 +1008,10 @@ async function openPdfAttachment(att) {
   var fileName = att.name || 'document.pdf';
 
   // На мобильных устройствах в standalone PWA используем нативный Share / Просмотр, на ПК — новую вкладку
-  var isStandaloneMobile = (window.innerWidth < 900) && (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone);
-  if (isStandaloneMobile && navigator.share && navigator.canShare) {
+  var blobUrl = URL.createObjectURL(blob);
+  var isIosStandalone = /iPad|iPhone|iPod/.test(navigator.userAgent) && (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone);
+
+  if (isIosStandalone && navigator.share && navigator.canShare) {
     var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
     if (navigator.canShare({ files: [pdfFile] })) {
       try {
@@ -1020,6 +1022,16 @@ async function openPdfAttachment(att) {
       }
     }
   }
+
+  var win = window.open(blobUrl, '_blank', 'noopener');
+  if (!win) {
+    var a = document.createElement('a');
+    a.href = blobUrl;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.click();
+  }
+
 
   var blobUrl = URL.createObjectURL(blob);
   window.open(blobUrl, '_blank', 'noopener');
