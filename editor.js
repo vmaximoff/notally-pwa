@@ -774,6 +774,12 @@ function updateEditorMetaBar() {
   if (edCreatedEl) edCreatedEl.textContent = createdStr;
 }
 
+function autoResizeNoteTitle() {
+  var titleEl = document.getElementById('noteTitle');
+  if (!titleEl) return;
+  titleEl.style.height = 'auto';
+  titleEl.style.height = titleEl.scrollHeight + 'px';
+}
 
 
 async function openEditor(note) {
@@ -823,6 +829,8 @@ async function openEditor(note) {
 
 
   document.getElementById('noteTitle').value = currentNote.title;
+
+    autoResizeNoteTitle();
 
 
 
