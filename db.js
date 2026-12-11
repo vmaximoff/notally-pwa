@@ -168,11 +168,21 @@ async function cleanupOrphanLocalImages() {
   allNotes.forEach(function(n) {
     if (n.purged) return;
     (n.images || []).forEach(function(h) { usedHashes[h] = true; });
+    (n.attachments || []).forEach(function(att) {
+      if (att && att.hash) usedHashes[att.hash] = true;
+    });
   });
 
-  // Защищаем картинки текущей открытой в редакторе заметки (если она ещё не сохранена)
-  if (typeof currentNote !== 'undefined' && currentNote && currentNote.images) {
-    currentNote.images.forEach(function(h) { usedHashes[h] = true; });
+  // Защищаем картинки и PDF текущей открытой в редакторе заметки (если она ещё не сохранена)
+  if (typeof currentNote !== 'undefined' && currentNote) {
+    if (currentNote.images) {
+      currentNote.images.forEach(function(h) { usedHashes[h] = true; });
+    }
+    if (currentNote.attachments) {
+      currentNote.attachments.forEach(function(att) {
+        if (att && att.hash) usedHashes[att.hash] = true;
+      });
+    }
   }
 
   var storedKeys = await getAllLocalImageKeys();
@@ -187,6 +197,7 @@ async function cleanupOrphanLocalImages() {
   }
   return removedCount;
 }
+
 
 
 async function removeBacklinksToNote(deletedId) {
