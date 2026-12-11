@@ -752,6 +752,16 @@ function updateEditorMetaBar() {
   }
 
   edDate.textContent = parts.join('  •  ');
+
+
+  var createdStr = 'Создано: ' + formatFullDateDDMMYYYY(getNoteCreatedTimestamp(currentNote));
+  var countEl = document.getElementById('countText');
+  if (countEl) countEl.textContent = createdStr;
+
+  var edCreatedEl = document.getElementById('editorCreatedText');
+  if (edCreatedEl) edCreatedEl.textContent = createdStr;
+}
+
 }
 
 
@@ -772,6 +782,7 @@ async function openEditor(note) {
     images: (note.images || []).slice(),
     pinned: !!note.pinned,
     archived: !!note.archived,
+    createdAt: getNoteCreatedTimestamp(note),
     updatedAt: note.updatedAt,
     deleted: !!note.deleted
   } : {
@@ -784,9 +795,11 @@ async function openEditor(note) {
     images: [],
     pinned: (currentScreen === 'important'),
     archived: false,
+    createdAt: Date.now(),
     updatedAt: Date.now(),
     deleted: false
   };
+
 
   var modal = document.getElementById('editorModal');
   var isCustomColor = !!(currentNote.color && currentNote.color.toLowerCase() !== '#ffffff');
