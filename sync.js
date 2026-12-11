@@ -51,7 +51,10 @@ function getSyncConfig() {
 function setStatus(text) {
   var el = document.getElementById('statusText');
   if (el) el.textContent = text;
+  var edEl = document.getElementById('editorStatusText');
+  if (edEl) edEl.textContent = text;
 }
+
 
 function scheduleSync() {
   clearTimeout(syncTimer);
