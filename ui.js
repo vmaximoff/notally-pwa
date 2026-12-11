@@ -1089,9 +1089,11 @@ function toggleProviderFields(provider) {
     if (currentScreen === 'tasks') renderTasksScreen();
     else if (currentScreen === 'tags' && !activeTagFilter) renderTagsScreen();
     else if (currentScreen === 'photos' && typeof renderPhotosGallery === 'function') renderPhotosGallery(e.target.value);
+    else if (currentScreen === 'docs' && typeof renderDocsDirectory === 'function') renderDocsDirectory(e.target.value);
     else if (currentScreen === 'graph' && typeof renderGraphScreen === 'function') renderGraphScreen();
     else renderNotes(e.target.value);
   };
+
 
 
 
