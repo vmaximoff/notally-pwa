@@ -93,6 +93,14 @@ function createNoteCard(note) {
      var card = document.createElement('div');
   card.className = 'card';
   card.dataset.noteId = note.id;
+
+  var checkBadge = document.createElement('div');
+  checkBadge.className = 'card-select-check';
+  checkBadge.textContent = '✓';
+  card.appendChild(checkBadge);
+  if (selectedNoteIds[note.id]) card.classList.add('bulk-selected');
+
+  
   if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === note.id) {
     card.classList.add('active-card');
   }
@@ -104,8 +112,64 @@ function createNoteCard(note) {
     if (isPastelDarkCard(note.color)) card.classList.add('eink-pastel');
   }
 
+  (function(cardEl, noteObj) {
+    var pressTimer = null;
+    var startX = 0;
+    var startY = 0;
+    var longPressTriggered = false;
 
-  card.onclick = function() { openEditor(note); };
+    cardEl.oncontextmenu = function(e) {
+      e.preventDefault();
+    };
+
+    cardEl.onpointerdown = function(e) {
+      if (e.button && e.button !== 0) return;
+      if (e.target && e.target.closest('input[type="checkbox"], a')) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      longPressTriggered = false;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(function() {
+        longPressTriggered = true;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (err) {}
+        }
+        toggleNoteSelection(noteObj.id);
+      }, 450);
+    };
+
+    cardEl.onpointermove = function(e) {
+      if (!pressTimer) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+    };
+
+    cardEl.onpointerup = function() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    };
+
+    cardEl.onpointercancel = function() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    };
+
+    cardEl.onclick = function(e) {
+      if (e.target && e.target.closest('input[type="checkbox"], a')) return;
+      if (longPressTriggered) {
+        longPressTriggered = false;
+        return;
+      }
+      if (isBulkSelectMode) {
+        toggleNoteSelection(noteObj.id);
+        return;
+      }
+      openEditor(noteObj);
+    };
+  })(card, note);
+
 
   if (note.images && note.images.length > 0) {
     card.classList.add('has-thumb');
