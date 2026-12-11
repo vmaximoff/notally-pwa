@@ -6,6 +6,7 @@
 # Jotally — минималистичный Local-First блокнот (PWA) / Minimalist Local-First Notes (PWA)
 
 <img width="1654" height="994" alt="image" src="https://github.com/user-attachments/assets/51bd0ea0-672c-4b50-9708-dc8b153d5878" />
+<img width="494" height="996" alt="image" src="https://github.com/user-attachments/assets/cc32e574-eada-4609-b908-22ecc28e27a6" />
 
 
 [Русский](#русский) | [English](#english)
