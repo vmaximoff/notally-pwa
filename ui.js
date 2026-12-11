@@ -3,6 +3,7 @@ function openDrawer() {
   document.getElementById('drawerBackdrop').classList.add('open');
   if (window.swRegistration) window.swRegistration.update().catch(function() {});
   if (typeof updateTasksBadge === 'function') updateTasksBadge();
+  if (typeof updatePhotosBadge === 'function') updatePhotosBadge();
   if (typeof getStorageStats === 'function') {
     getStorageStats().then(function(stats) {
       var elN = document.getElementById('statNotes');
