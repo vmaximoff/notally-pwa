@@ -239,8 +239,6 @@ function bindUIEvents() {
             });
             currentNote._attachmentsDirty = true;
           }
-
-          }
         } catch (err) {
           alert(err.message || 'Ошибка чтения PDF');
         }
