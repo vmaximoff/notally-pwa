@@ -279,3 +279,129 @@ function highlightActiveCard() {
 }
 
 
+var photoSortMode = localStorage.getItem('notally_photo_sort') || 'created';
+
+async function renderPhotosGallery(filter) {
+  filter = (filter !== undefined) ? filter : (document.getElementById('searchInput').value || '');
+  var view = document.getElementById('photosGalleryView');
+  if (!view) return;
+  view.innerHTML = '';
+
+  var allNotes = await getAllNotes();
+  var q = filter.trim().toLowerCase();
+
+  // Собираем все фото из активных (не удалённых) заметок
+  var items = [];
+  allNotes.forEach(function(note) {
+    if (note.deleted || !Array.isArray(note.images) || note.images.length === 0) return;
+
+    if (q) {
+      var tagsStr = (note.tags || []).join(' ');
+      var haystack = ((note.title || '') + ' ' + (note.body || '') + ' ' + tagsStr).toLowerCase();
+      if (haystack.indexOf(q) === -1) return;
+    }
+
+    var ts = (photoSortMode === 'updated')
+      ? (Number(note.updatedAt) || Date.now())
+      : getNoteCreatedTimestamp(note);
+
+    note.images.forEach(function(hash) {
+      items.push({
+        hash: hash,
+        note: note,
+        ts: ts
+      });
+    });
+  });
+
+  items.sort(function(a, b) { return b.ts - a.ts; });
+
+  var countEl = document.getElementById('countText');
+  if (countEl) countEl.textContent = 'Фото: ' + items.length;
+
+  // Панель переключения сортировки (как в каталоге тегов)
+  var sortBar = document.createElement('div');
+  sortBar.className = 'tags-sort-bar';
+
+  var btnCreated = document.createElement('button');
+  btnCreated.type = 'button';
+  btnCreated.className = 'tag-chip' + (photoSortMode === 'created' ? ' active' : '');
+  btnCreated.textContent = 'По дате создания';
+  btnCreated.onclick = function() {
+    photoSortMode = 'created';
+    localStorage.setItem('notally_photo_sort', photoSortMode);
+    renderPhotosGallery();
+  };
+
+  var btnUpdated = document.createElement('button');
+  btnUpdated.type = 'button';
+  btnUpdated.className = 'tag-chip' + (photoSortMode === 'updated' ? ' active' : '');
+  btnUpdated.textContent = 'По дате изменения';
+  btnUpdated.onclick = function() {
+    photoSortMode = 'updated';
+    localStorage.setItem('notally_photo_sort', photoSortMode);
+    renderPhotosGallery();
+  };
+
+  sortBar.appendChild(btnCreated);
+  sortBar.appendChild(btnUpdated);
+  view.appendChild(sortBar);
+
+  if (items.length === 0) {
+    var empty = document.createElement('div');
+    empty.style.cssText = 'text-align:center; color:var(--muted); padding:32px 12px; font-size:14px;';
+    empty.textContent = 'Фотографий пока нет';
+    view.appendChild(empty);
+    return;
+  }
+
+  // Группировка по датам: Сегодня, Вчера, Неделя, Месяц, Месяц-Год
+  var groupsMap = {};
+  items.forEach(function(item) {
+    var info = getDateGroupInfo(item.ts);
+    if (!groupsMap[info.key]) {
+      groupsMap[info.key] = { label: info.label, order: info.order, list: [] };
+    }
+    groupsMap[info.key].list.push(item);
+  });
+
+  var sortedGroups = Object.keys(groupsMap)
+    .map(function(k) { return groupsMap[k]; })
+    .sort(function(a, b) { return a.order - b.order; });
+
+  sortedGroups.forEach(function(grp) {
+    var sec = document.createElement('div');
+    sec.className = 'notes-group';
+
+    var header = document.createElement('div');
+    header.className = 'notes-group-title';
+    header.textContent = grp.label;
+    sec.appendChild(header);
+
+    var gridRow = document.createElement('div');
+    gridRow.className = 'photos-grid-row';
+
+    grp.list.forEach(function(item) {
+      var tile = document.createElement('div');
+      tile.className = 'photo-tile';
+      tile.title = item.note.title || 'Открыть заметку';
+      tile.onclick = function() {
+        openEditor(item.note);
+      };
+
+      getLocalImage(item.hash).then(function(imgData) {
+        if (imgData && imgData.dataUrl) {
+          var img = document.createElement('img');
+          img.src = imgData.dataUrl;
+          img.loading = 'lazy';
+          tile.appendChild(img);
+        }
+      });
+
+      gridRow.appendChild(tile);
+    });
+
+    sec.appendChild(gridRow);
+    view.appendChild(sec);
+  });
+}
