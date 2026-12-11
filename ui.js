@@ -4,6 +4,7 @@ function openDrawer() {
   if (window.swRegistration) window.swRegistration.update().catch(function() {});
   if (typeof updateTasksBadge === 'function') updateTasksBadge();
   if (typeof updatePhotosBadge === 'function') updatePhotosBadge();
+  if (typeof updateDocsBadge === 'function') updateDocsBadge();
   if (typeof getStorageStats === 'function') {
     getStorageStats().then(function(stats) {
       var elN = document.getElementById('statNotes');
@@ -311,6 +312,16 @@ function bindUIEvents() {
     };
   }
 
+
+var menuDocsBtn = document.getElementById('menuDocsBtn');
+if (menuDocsBtn) {
+  menuDocsBtn.onclick = function() {
+    closeDrawer();
+    switchScreen('docs');
+  };
+}
+
+  
 
     var menuGraphBtn = document.getElementById('menuGraphBtn');
   if (menuGraphBtn) {
