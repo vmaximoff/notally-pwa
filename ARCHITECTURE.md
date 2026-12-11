@@ -32,7 +32,8 @@
   "deleted": false,
   "purged": false,
   "createdAt": 1733580000000,
-  "updatedAt": 1733580123456
+  "updatedAt": 1733580123456,
+   "attachments": [{ "hash": "...", "name": "document.pdf", "size": 1048576 }]
 }
 ```
 * `body`: Хранится в чистом текстовом/Markdown-представлении, что упрощает сквозной поиск, diff-синхронизацию и бэкапы.
@@ -110,7 +111,8 @@ The `notally_pwa_db` database consists of two object stores:
   "deleted": false,
   "purged": false,
   "createdAt": 1733580000000,
-  "updatedAt": 1733580123456
+  "updatedAt": 1733580123456,
+   "attachments": [{ "hash": "...", "name": "document.pdf", "size": 1048576 }]
 }
 ```
 * `body`: Stored in plain text / lightweight Markdown format for fast full-text search, diff sync, and portable backups.
