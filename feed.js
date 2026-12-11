@@ -578,3 +578,127 @@ async function renderDocsDirectory(filter) {
   }
 }
 
+
+
+var selectedNoteIds = {};
+var isBulkSelectMode = false;
+
+function getSelectedNotesCount() {
+  return Object.keys(selectedNoteIds).length;
+}
+
+function updateBulkActionBar() {
+  var bar = document.getElementById('bulkActionBar');
+  var countEl = document.getElementById('bulkCountText');
+  var delBtn = document.getElementById('bulkDeleteBtn');
+  var count = getSelectedNotesCount();
+
+  if (count === 0) {
+    isBulkSelectMode = false;
+    if (bar) bar.style.display = 'none';
+  } else {
+    isBulkSelectMode = true;
+    if (bar) bar.style.display = 'flex';
+    if (countEl) countEl.textContent = 'Выбрано: ' + count;
+    if (delBtn) {
+      delBtn.textContent = (currentScreen === 'trash') ? 'Стереть навсегда' : 'Удалить';
+    }
+  }
+
+  document.querySelectorAll('#notesGrid .card').forEach(function(cardEl) {
+    var nid = cardEl.dataset.noteId;
+    cardEl.classList.toggle('bulk-selected', !!(nid && selectedNoteIds[nid]));
+  });
+}
+
+function clearBulkSelection() {
+  selectedNoteIds = {};
+  isBulkSelectMode = false;
+  updateBulkActionBar();
+}
+
+function toggleNoteSelection(noteId) {
+  if (!noteId) return;
+  if (selectedNoteIds[noteId]) {
+    delete selectedNoteIds[noteId];
+  } else {
+    selectedNoteIds[noteId] = true;
+  }
+  updateBulkActionBar();
+}
+
+function selectAllVisibleNotes() {
+  document.querySelectorAll('#notesGrid .card').forEach(function(cardEl) {
+    var nid = cardEl.dataset.noteId;
+    if (nid) selectedNoteIds[nid] = true;
+  });
+  updateBulkActionBar();
+}
+
+async function deleteSelectedNotesBulk() {
+  var ids = Object.keys(selectedNoteIds);
+  if (ids.length === 0) return;
+
+  var isTrashScreen = (currentScreen === 'trash');
+  var confirmMsg = isTrashScreen
+    ? ('Стереть навсегда выбранные заметки (' + ids.length + ' шт.) и их файлы без возможности восстановления?')
+    : ('Переместить выбранные заметки (' + ids.length + ' шт.) в корзину?');
+
+  if (!confirm(confirmMsg)) return;
+
+  var allNotes = await getAllNotes();
+  var notesMap = {};
+  allNotes.forEach(function(n) { notesMap[n.id] = n; });
+
+  for (var i = 0; i < ids.length; i++) {
+    var id = ids[i];
+    var note = notesMap[id];
+    if (!note) continue;
+
+    if (isTrashScreen) {
+      var imgs = (note.images || []).slice();
+      for (var j = 0; j < imgs.length; j++) {
+        await deleteLocalImage(imgs[j]);
+      }
+      var atts = (note.attachments || []).slice();
+      for (var a = 0; a < atts.length; a++) {
+        if (atts[a] && atts[a].hash) await deleteLocalImage(atts[a].hash);
+      }
+      await saveLocalNote({
+        id: id,
+        title: '',
+        body: '',
+        tags: [],
+        links: [],
+        images: [],
+        attachments: [],
+        color: '#ffffff',
+        pinned: false,
+        archived: false,
+        deleted: true,
+        purged: true,
+        updatedAt: Date.now()
+      });
+      if (typeof removeBacklinksToNote === 'function') await removeBacklinksToNote(id);
+    } else {
+      note.deleted = true;
+      note.archived = false;
+      note.pinned = false;
+      note.updatedAt = Date.now();
+      await saveLocalNote(note);
+      if (typeof removeBacklinksToNote === 'function') await removeBacklinksToNote(id);
+    }
+  }
+
+  clearBulkSelection();
+  await renderNotes();
+  if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+  if (typeof updateNotesBadge === 'function') await updateNotesBadge();
+  if (typeof updateTasksBadge === 'function') await updateTasksBadge();
+  if (typeof updatePhotosBadge === 'function') await updatePhotosBadge();
+  if (typeof updateDocsBadge === 'function') await updateDocsBadge();
+  if (typeof scheduleSync === 'function') scheduleSync();
+  setStatus(isTrashScreen ? ('Стерто навсегда: ' + ids.length) : ('Перемещено в корзину: ' + ids.length));
+}
+
+
