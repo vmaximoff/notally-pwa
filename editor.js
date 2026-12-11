@@ -600,11 +600,14 @@ function renderOutlinks() {
     delBtn.className = 'link-chip-del';
     delBtn.textContent = '✕';
     delBtn.title = 'Убрать связь';
-    delBtn.onclick = function(e) {
+     delBtn.onclick = function(e) {
       e.stopPropagation();
-      currentNote.links = currentNote.links.filter(function(id) { return id !== targetId; });
-      renderOutlinks();
+      currentNote.attachments = currentNote.attachments.filter(function(item) { return item.hash !== att.hash; });
+      currentNote._attachmentsDirty = true;
+      renderEditorAttachments();
+      updateEditorMetaBar();
     };
+
     chip.appendChild(delBtn);
 
     box.appendChild(chip);
