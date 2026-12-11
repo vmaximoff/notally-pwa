@@ -24,7 +24,10 @@
 - **Плашки статусов и метаданные:** в редакторе отображаются цветные статусные плашки (`ВАЖНОЕ`, `АРХИВ`, `КОРЗИНА`), живая мета-строка с временем изменения, количеством фото и слов, а в нижней служебной строке — дата первичного создания заметки (`Исх. ДД.ММ.ГГГГ`).
 - **Медиа и галерея:** пакетная загрузка изображений из галереи и съёмка с камеры с автоматическим сжатием в `WebP` на клиенте, просмотр в лайтбоксе с копированием в буфер обмена, а также отдельный экран **«Фото»** (сетка 4×N с группировкой по датам и переключателем сортировки по дате создания или изменения).
 - **Двусторонние связи и Карта связей (Graph View):** связывание заметок между собой с отображением исходящих и входящих ссылок (backlinks). Интерактивный граф на HTML5 Canvas с раздельной шкалой масштабирования координат, семантическим скрытием подписей на дальнем зуме (LOD), фильтрами `# Теги` и `Связанные`.
-- **Прикрепление PDF-документов (до 20 МБ)** в виде плашек под заголовком заметки, а также отдельный раздел «Документы» со счётчиком в меню и сортировкой по дате или алфавиту.
+- **PDF-документы и раздел «Документы»:** прикрепление PDF-файлов (до 20 МБ) в виде плашек под полоской заголовка заметки (с E2EE-шифрованием и синхронизацией в облако), а также отдельный экран **«Документы»** со счётчиком в меню и сортировкой по дате или алфавиту.
+- **Локализация на лету (`RU ↔ EN`):** мгновенное переключение языка интерфейса в боковом меню (`i18n.js`) без перезагрузки и без затрагивания пользовательских заметок и имён файлов.
+- **Потоковые резервные копии (`Blob chunks`):** экспорт и импорт полного JSON-бэкапа порциями без ограничения на размер файла и без риска нехватки памяти на мобильных устройствах.
+
 
 #### Облачная синхронизация и приватность
 - **Три облачных провайдера на выбор:** GitHub (REST API), Яндекс Диск (OAuth + опциональный CORS-прокси) и Dropbox (OAuth PKCE).
@@ -90,7 +93,10 @@ A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal kn
 - **Status Badges & Metadata:** color-coded status badges in the editor (`ВАЖНОЕ` / Important, `АРХИВ` / Archive, `КОРЗИНА` / Trash), a live metadata bar showing last edit time, photo count, and word count, plus the original creation date (`Исх. DD.MM.YYYY`) in the bottom status bar.
 - **Media & Photos Gallery:** batch image picking from gallery and camera capture with client-side `WebP` compression, lightbox viewer with clipboard copy, and a dedicated **Photos** gallery (4 square tiles per row, grouped by date with a toggle between creation date and modification date).
 - **Bidirectional Links & Graph View:** note-to-note linking with outgoing links and backlinks. Interactive HTML5 Canvas graph with decoupled coordinate scaling, semantic Level-of-Detail (LOD) label filtering, and `# Tags` / `Connected` filters.
-- **PDF document attachments (up to 20 MB)** displayed as chips below the note title, plus a dedicated "Documents" directory with a drawer counter and sorting by date or alphabetically.
+- **PDF Attachments & "Documents" Directory:** attach PDF files (up to 20 MB) as chips beneath the note title (with E2EE and cloud sync), plus a dedicated **Documents** screen with a drawer counter and sorting by date or alphabetically.
+- **On-the-Fly Localization (`RU ↔ EN`):** instant UI language switching in the side drawer (`i18n.js`) without page reloads and without altering user note content or filenames.
+- **Streaming Chunked Backups (`Blob chunks`):** export and import full JSON backups in chunks with no file size ceiling and zero mobile OOM risk.
+
 
 #### Cloud Sync & Privacy
 - **Three Cloud Providers:** GitHub (REST API), Yandex Disk (OAuth + optional CORS proxy), and Dropbox (OAuth PKCE).
