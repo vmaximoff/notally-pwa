@@ -171,6 +171,18 @@ function applyPinButtonState() {
   var btn = document.getElementById('pinNoteBtn');
   if (!btn || !currentNote) return;
   btn.classList.toggle('pinned', !!currentNote.pinned);
+
+  var statusBadgeEl = document.getElementById('editorArchiveBadge');
+  if (statusBadgeEl && !currentNote.deleted && !currentNote.archived) {
+    statusBadgeEl.classList.remove('badge-trash', 'badge-important');
+    if (currentNote.pinned) {
+      statusBadgeEl.textContent = 'ВАЖНОЕ';
+      statusBadgeEl.classList.add('badge-important');
+      statusBadgeEl.style.display = 'inline-flex';
+    } else {
+      statusBadgeEl.style.display = 'none';
+    }
+  }
 }
 
 
@@ -855,8 +867,25 @@ async function openEditor(note) {
   var isTrashed = !!currentNote.deleted;
   var isArchived = !!currentNote.archived && !isTrashed;
 
-  var archBadgeEl = document.getElementById('editorArchiveBadge');
-  if (archBadgeEl) archBadgeEl.style.display = isArchived ? 'inline-flex' : 'none';
+  var statusBadgeEl = document.getElementById('editorArchiveBadge');
+  if (statusBadgeEl) {
+    statusBadgeEl.classList.remove('badge-trash', 'badge-important');
+    if (isTrashed) {
+      statusBadgeEl.textContent = 'КОРЗИНА';
+      statusBadgeEl.classList.add('badge-trash');
+      statusBadgeEl.style.display = 'inline-flex';
+    } else if (isArchived) {
+      statusBadgeEl.textContent = 'АРХИВ';
+      statusBadgeEl.style.display = 'inline-flex';
+    } else if (currentNote.pinned) {
+      statusBadgeEl.textContent = 'ВАЖНОЕ';
+      statusBadgeEl.classList.add('badge-important');
+      statusBadgeEl.style.display = 'inline-flex';
+    } else {
+      statusBadgeEl.style.display = 'none';
+    }
+  }
+
 
   
   document.getElementById('pinNoteBtn').style.display = (isTrashed || isArchived) ? 'none' : '';
