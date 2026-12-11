@@ -262,3 +262,12 @@ body.dark #editorModal[style*="36, 47, 61"] .block-row[data-type="subh"] .block-
   color: #f5f5f5 !important;
 }
 
+
+body.dark #editorModal:not(.eink-pastel) #noteTitle {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+body.dark #editorModal.eink-pastel #noteTitle {
+  border-bottom-color: rgba(0, 0, 0, 0.16);
+}
+
