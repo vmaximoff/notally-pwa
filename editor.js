@@ -1027,16 +1027,26 @@ async function openPdfAttachment(att) {
 
 function renderEditorAttachments() {
   var box = document.getElementById('editorAttachments');
-  if (!box) return;
+  if (!box) {
+    var titleEl = document.getElementById('noteTitle');
+    if (!titleEl) return;
+    box = document.createElement('div');
+    box.id = 'editorAttachments';
+    box.className = 'editor-attachments';
+    var anchor = titleEl.closest('.editor-title-row') || titleEl;
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+  }
   box.innerHTML = '';
 
   var list = (currentNote && Array.isArray(currentNote.attachments)) ? currentNote.attachments : [];
   if (list.length === 0) {
     box.classList.remove('has-files');
+    box.style.display = 'none';
     return;
   }
 
   box.classList.add('has-files');
+  box.style.display = 'flex';
   list.forEach(function(att) {
     var chip = document.createElement('div');
     chip.className = 'pdf-attachment-chip';
@@ -1059,7 +1069,7 @@ function renderEditorAttachments() {
       chip.appendChild(sizeEl);
     }
 
-      var delBtn = document.createElement('button');
+    var delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'pdf-chip-del';
     delBtn.textContent = '×';
@@ -1071,17 +1081,6 @@ function renderEditorAttachments() {
       renderEditorAttachments();
       updateEditorMetaBar();
     };
-
-
-    delBtn.onclick = function(e) {
-      e.stopPropagation();
-      currentNote.attachments = currentNote.attachments.filter(function(item) { return item.hash !== att.hash; });
-      currentNote._attachmentsDirty = true;
-      renderEditorAttachments();
-      updateEditorMetaBar();
-    };
-
-
     chip.appendChild(delBtn);
 
     chip.onclick = function() {
