@@ -264,10 +264,10 @@ body.dark #editorModal[style*="36, 47, 61"] .block-row[data-type="subh"] .block-
 
 
 body.dark #editorModal:not(.eink-pastel) #noteTitle {
-  border-bottom-color: rgba(255, 255, 255, 0.16);
+  border-bottom-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 body.dark #editorModal.eink-pastel #noteTitle {
-  border-bottom-color: rgba(0, 0, 0, 0.16);
+  border-bottom-color: rgba(0, 0, 0, 0.16) !important;
 }
 
