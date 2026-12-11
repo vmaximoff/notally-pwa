@@ -1,6 +1,7 @@
 function openDrawer() {
   document.getElementById('sideDrawer').classList.add('open');
   document.getElementById('drawerBackdrop').classList.add('open');
+  if (window.swRegistration) window.swRegistration.update().catch(function() {});
   if (typeof updateTasksBadge === 'function') updateTasksBadge();
   if (typeof getStorageStats === 'function') {
     getStorageStats().then(function(stats) {
