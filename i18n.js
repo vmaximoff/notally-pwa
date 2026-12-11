@@ -28,6 +28,8 @@
     'Размер базы:': 'Database size:',
     'Картинок': 'Images',
     'Размер базы': 'Database size',
+    'Только локально (без облака)': 'Local only (no cloud)',
+
 
     // Поиск и плейсхолдеры
     'Поиск по заметкам и #тегам': 'Search notes and #tags',
