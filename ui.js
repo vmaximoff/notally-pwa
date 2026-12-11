@@ -206,6 +206,49 @@ function bindUIEvents() {
     };
   }
 
+
+
+  var pdfInputEl = document.getElementById('pdfInput');
+  if (pdfInputEl) {
+    pdfInputEl.onchange = async function(e) {
+      var imgPicker = document.getElementById('imageSourcePicker');
+      if (imgPicker) imgPicker.classList.remove('open');
+
+      var files = Array.from(e.target.files || []);
+      if (!files.length || !currentNote) return;
+
+      for (var i = 0; i < files.length; i++) {
+        try {
+          setStatus('Загрузка PDF (' + (i + 1) + '/' + files.length + ')...');
+          var parsed = await readPdfFileWithHash(files[i]);
+          await saveLocalImage({
+            hash: parsed.hash,
+            base64: parsed.base64,
+            dataUrl: parsed.dataUrl,
+            mimeType: 'application/pdf',
+            synced: false
+          });
+          if (!currentNote.attachments) currentNote.attachments = [];
+          var already = currentNote.attachments.some(function(a) { return a.hash === parsed.hash; });
+          if (!already) {
+            currentNote.attachments.push({
+              hash: parsed.hash,
+              name: parsed.name,
+              size: parsed.size
+            });
+          }
+        } catch (err) {
+          alert(err.message || 'Ошибка чтения PDF');
+        }
+      }
+
+      e.target.value = '';
+      renderEditorAttachments();
+      updateEditorMetaBar();
+      setStatus('PDF прикреплён');
+    };
+  }
+
   
 
   var dbxAuthBtn = document.getElementById('dbxAuthBtn');
