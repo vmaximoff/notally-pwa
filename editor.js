@@ -762,8 +762,6 @@ function updateEditorMetaBar() {
   if (edCreatedEl) edCreatedEl.textContent = createdStr;
 }
 
-}
-
 
 
 async function openEditor(note) {
