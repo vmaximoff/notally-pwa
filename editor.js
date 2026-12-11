@@ -921,7 +921,8 @@ async function openEditor(note) {
   renderTagSuggestions();
 
   modal.classList.add('open');
-
+autoResizeNoteTitle();
+  
   if (typeof highlightActiveCard === 'function') highlightActiveCard();
 
   if (!isExisting) {
