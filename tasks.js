@@ -362,6 +362,7 @@ async function switchScreen(screen) {
   var menuImp = document.getElementById('menuImportantBtn');
   var menuTasks = document.getElementById('menuTasksBtn');
   var menuTags = document.getElementById('menuTagsBtn');
+  var menuPhotos = document.getElementById('menuPhotosBtn');
   var menuGraph = document.getElementById('menuGraphBtn');
   var menuArchive = document.getElementById('menuArchiveBtn');
   var menuTrash = document.getElementById('menuTrashBtn');
@@ -370,6 +371,7 @@ async function switchScreen(screen) {
   if (menuImp) menuImp.classList.toggle('active', screen === 'important');
   if (menuTasks) menuTasks.classList.toggle('active', screen === 'tasks');
   if (menuTags) menuTags.classList.toggle('active', screen === 'tags');
+  if (menuPhotos) menuPhotos.classList.toggle('active', screen === 'photos');
   if (menuGraph) menuGraph.classList.toggle('active', screen === 'graph');
   if (menuArchive) menuArchive.classList.toggle('active', screen === 'archive');
   if (menuTrash) menuTrash.classList.toggle('active', screen === 'trash');
@@ -377,6 +379,7 @@ async function switchScreen(screen) {
   var grid = document.getElementById('notesGrid');
   var tasksView = document.getElementById('tasksView');
   var tagsView = document.getElementById('tagsView');
+  var photosView = document.getElementById('photosGalleryView');
   var graphView = document.getElementById('graphView');
   var viewBtn = document.getElementById('viewToggleBtn');
   var addBtn = document.getElementById('addNoteBtn');
@@ -397,6 +400,7 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = 'Мои задачи';
     if (grid) grid.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (tasksView) tasksView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
@@ -407,6 +411,7 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = 'Теги';
     if (grid) grid.style.display = 'none';
     if (tasksView) tasksView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
@@ -417,17 +422,30 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = activeTagFilter;
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
     if (addBtn) addBtn.style.display = '';
     if (searchInput) searchInput.placeholder = 'Поиск в ' + activeTagFilter + '...';
     await renderNotes();
+  } else if (screen === 'photos') {
+    if (headerTitle) headerTitle.textContent = 'Фото';
+    if (grid) grid.style.display = 'none';
+    if (tasksView) tasksView.style.display = 'none';
+    if (tagsView) tagsView.style.display = 'none';
+    if (graphView) graphView.style.display = 'none';
+    if (photosView) photosView.style.display = 'flex';
+    if (viewBtn) viewBtn.style.display = 'none';
+    if (addBtn) addBtn.style.display = 'none';
+    if (searchInput) searchInput.placeholder = 'Поиск по фото (заметки и #теги)...';
+    if (typeof renderPhotosGallery === 'function') await renderPhotosGallery();
   } else if (screen === 'graph') {
     if (headerTitle) headerTitle.textContent = 'Карта связей';
     if (grid) grid.style.display = 'none';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'block';
     if (viewBtn) viewBtn.style.display = 'none';
     if (addBtn) addBtn.style.display = 'none';
@@ -437,6 +455,7 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = 'Важные';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -447,6 +466,7 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = 'Архив';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -457,6 +477,7 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = 'Корзина';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -467,6 +488,7 @@ async function switchScreen(screen) {
     if (headerTitle) headerTitle.textContent = 'Все заметки';
     if (tasksView) tasksView.style.display = 'none';
     if (tagsView) tagsView.style.display = 'none';
+    if (photosView) photosView.style.display = 'none';
     if (graphView) graphView.style.display = 'none';
     if (grid) grid.style.display = 'flex';
     if (viewBtn) viewBtn.style.display = '';
@@ -475,10 +497,3 @@ async function switchScreen(screen) {
     await renderNotes();
   }
 }
-
-
-
-
-
-
-
