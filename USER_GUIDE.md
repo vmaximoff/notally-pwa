@@ -9,26 +9,26 @@
 
 Jotally — это лёгкий, быстрый и приватный блокнот для заметок, списков дел, фотографий и PDF-документов. Он работает без регистрации, полностью доступен без интернета, а при желании умеет шифровать ваши записи и синхронизировать их между телефоном и компьютером через ваше личное облако.
 
-**Адрес приложения:** `https://github.io`
+**Адрес приложения:** `[https://github.io](https://vmaximoff.github.io/notally-pwa/)`
 
 ### 1. Как установить приложение на телефон и компьютер
 
 Jotally устанавливается прямо из браузера за 10 секунд — без магазинов приложений (App Store / Google Play). После установки на рабочем столе появится обычная иконка, и программа будет открываться на весь экран как стандартное приложение.
 
 #### Android (браузер Chrome)
-1. Откройте ссылку `https://github.io` в **Google Chrome**.
+1. Откройте ссылку `[https://github.io](https://vmaximoff.github.io/notally-pwa/)` в **Google Chrome**.
 2. Нажмите на **три точки (`⋮`)** в правом верхнем углу экрана.
 3. Выберите пункт **«Добавить на главный экран»** (или **«Установить приложение»**).
 4. Нажмите **«Установить»** — иконка Jotally появится на рабочем столе телефона.
 
 #### iPhone и iPad (браузер Safari)
-1. Откройте ссылку `https://github.io` в стандартном браузере **Safari** *(важно: на iOS установка работает только через Safari)*.
+1. Откройте ссылку `[https://github.io](https://vmaximoff.github.io/notally-pwa/)` в стандартном браузере **Safari** *(важно: на iOS установка работает только через Safari)*.
 2. Нажмите на кнопку **«Поделиться»** внизу экрана (квадрат со стрелкой вверх).
 3. Пролистайте меню вниз и нажмите **«На экран „Домой“»**.
 4. Нажмите **«Добавить»** в правом верхнем углу.
 
 #### Windows (Chrome или Edge)
-1. Откройте ссылку `https://github.io` в **Google Chrome** или **Microsoft Edge**.
+1. Откройте ссылку `[https://github.io](https://vmaximoff.github.io/notally-pwa/)` в **Google Chrome** или **Microsoft Edge**.
 2. В правой части адресной строки нажмите на значок **установки** (монитор со стрелкой вниз) или откройте меню браузера (`⋮`) → **«Сохранить и поделиться» → «Установить приложение»**.
 3. Подтвердите установку — ярлык появится на Рабочем столе и в меню «Пуск».
 
@@ -86,20 +86,20 @@ Jotally устанавливается прямо из браузера за 10 
 
 Jotally is a lightweight, fast, and private notebook for notes, to-do lists, photos, and PDF documents. It requires no sign-up, works completely offline, and can optionally encrypt your notes and sync them across your phone and computer using your own cloud storage.
 
-**App URL:** `https://github.io`
+**App URL:** `[https://github.io](https://vmaximoff.github.io/notally-pwa/)`
 
 ### 1. How to Install the App on Your Phone & Computer
 
 Jotally installs directly from your browser in 10 seconds—no app stores (App Store / Google Play) required. Once installed, a regular app icon appears on your home screen or desktop, and it opens full-screen just like a native app.
 
 #### Android (Google Chrome)
-1. Open `https://github.io` in **Google Chrome**.
+1. Open `[https://github.io](https://vmaximoff.github.io/notally-pwa/)` in **Google Chrome**.
 2. Tap the **three dots (`⋮`)** in the top-right corner of the screen.
 3. Select **"Add to Home screen"** (or **"Install app"**).
 4. Tap **"Install"** — the Jotally icon will appear on your home screen.
 
 #### iPhone & iPad (Safari)
-1. Open `https://github.io` in **Safari** *(note: on iOS, installation only works via Safari)*.
+1. Open `[https://github.io](https://vmaximoff.github.io/notally-pwa/)` in **Safari** *(note: on iOS, installation only works via Safari)*.
 2. Tap the **Share** button at the bottom of the screen (square with an arrow pointing up).
 3. Scroll down the menu and tap **"Add to Home Screen"**.
 4. Tap **"Add"** in the top-right corner.
