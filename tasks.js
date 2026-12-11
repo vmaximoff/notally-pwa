@@ -497,3 +497,17 @@ async function switchScreen(screen) {
     await renderNotes();
   }
 }
+
+
+async function updatePhotosBadge() {
+  var badge = document.getElementById('photosNavBadge');
+  if (!badge) return;
+  var all = await getAllNotes();
+  var totalPhotos = 0;
+  all.forEach(function(n) {
+    if (!n.deleted && Array.isArray(n.images)) {
+      totalPhotos += n.images.length;
+    }
+  });
+  badge.textContent = totalPhotos > 0 ? String(totalPhotos) : '';
+}
