@@ -23,6 +23,11 @@
     'Светлая тема': 'Light Theme',
     'Заметок': 'Notes',
     'Размер': 'Size',
+    'Заметок:': 'Notes:',
+    'Картинок:': 'Images:',
+    'Размер базы:': 'Database size:',
+    'Картинок': 'Images',
+    'Размер базы': 'Database size',
 
     // Поиск и плейсхолдеры
     'Поиск по заметкам и #тегам': 'Search notes and #tags',
@@ -169,7 +174,14 @@
     [/^Эта заметка будет удалена\.$/, 'This note will be deleted.'],
     [/^(\d+)\s+(?:день|дня|дней)\s+назад$/, '$1d ago'],
     [/^сегодня$/, 'today'],
-    [/^вчера$/, 'yesterday']
+    [/^вчера$/, 'yesterday'],
+    [/^Картинок:\s*(\d+)$/, 'Images: $1'],
+    [/^Размер базы:\s*(.+)$/, 'Database size: $1'],
+    [/^([\d.,]+)\s*Б$/, '$1 B'],
+    [/^([\d.,]+)\s*КБ$/, '$1 KB'],
+    [/^([\d.,]+)\s*МБ$/, '$1 MB'],
+    [/^([\d.,]+)\s*ГБ$/, '$1 GB']
+
   ];
 
   // Месяцы в заголовках групп (например, "Декабрь-2026" -> "December-2026")
@@ -186,6 +198,14 @@
     var trailing = raw.match(/\s*$/)[0];
     var core = raw.slice(leading.length, raw.length - trailing.length);
     if (!core) return raw;
+
+        if (core.indexOf(' • ') !== -1) {
+      var translatedParts = core.split(' • ').map(function(part) {
+        return translateString(part.trim());
+      });
+      return leading + translatedParts.join(' • ') + trailing;
+    }
+
 
     if (Object.prototype.hasOwnProperty.call(EXACT_DICT, core)) {
       return leading + EXACT_DICT[core] + trailing;
@@ -210,6 +230,9 @@
   function isUserContentNode(node) {
     var el = (node.nodeType === 1) ? node : node.parentElement;
     if (!el || !el.closest) return false;
+    if (el.closest('.comment-toggle-header, .card-comment-badge')) return false;
+    // Заголовок сворачиваемого комментария ("Комментарий 11.12.26") переводим, а сам текст комментария — нет
+    if (el.closest('.comment-toggle-header')) return false;
     return !!el.closest(
       '#noteTitle, #noteBlocks, .card-title, .card-body, .mini-tag, .readonly-tag-pill, ' +
       '.tag-suggest-chip, .tag-dir-name, .doc-row-name, .pdf-chip-name, .link-chip, ' +
@@ -217,6 +240,7 @@
       '#graphPreviewTitle, #confirmNoteName, script, style'
     );
   }
+
 
   function processElementAttributes(el) {
     if (!el || el.nodeType !== 1) return;
