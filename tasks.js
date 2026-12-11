@@ -344,6 +344,8 @@ var updateTasksBadge = updateMenuBadges;
 
 
 async function switchScreen(screen) {
+    if (typeof clearBulkSelection === 'function') clearBulkSelection();
+
   if (typeof saveCurrentNoteSilently === 'function') {
     await saveCurrentNoteSilently();
   }
