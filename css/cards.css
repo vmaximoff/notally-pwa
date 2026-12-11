@@ -813,3 +813,36 @@ body.dark .bulk-delete-btn {
 .card.bulk-selected .card-select-check {
   display: flex;
 }
+
+
+
+.bulk-actions-right .fmt-btn {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  font-size: 13px !important;
+  font-weight: 500;
+  border: 1px solid var(--border) !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.bulk-actions-right .fmt-btn:hover {
+  border-color: var(--accent) !important;
+}
+
+.bulk-delete-btn {
+  border-radius: 999px !important;
+  padding: 6px 14px !important;
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #dc2626 !important;
+  border: 1px solid rgba(220, 38, 38, 0.35) !important;
+  font-weight: 600 !important;
+}
+
+body.dark .bulk-delete-btn {
+  background: rgba(248, 113, 113, 0.16) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
