@@ -295,10 +295,11 @@ window.ensureCloudImageLocal = async function(hash) {
       var b64 = cloudB64 ? await decryptCloudImageB64(cloudB64, cfg.e2eePassword) : null;
       if (!b64) return null;
 
+      var isPdf = (b64.indexOf('JVBERi') === 0);
       var newImg = {
         hash: hash,
         base64: b64,
-        dataUrl: 'data:image/webp;base64,' + b64
+        dataUrl: (isPdf ? 'data:application/pdf;base64,' : 'data:image/webp;base64,') + b64
       };
       newImg[syncKey] = true;
       await saveLocalImage(newImg);
@@ -313,6 +314,7 @@ window.ensureCloudImageLocal = async function(hash) {
 
   return await inFlightImages[hash];
 };
+
 
 
 
