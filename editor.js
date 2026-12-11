@@ -1185,6 +1185,7 @@ async function saveAndCloseEditor() {
   var modal = document.getElementById('editorModal');
   if (modal) {
     modal.classList.remove('open');
+    if (typeof renderNotes === 'function') await renderNotes();
     modal.style.height = '';
     modal.style.top = '';
     modal.style.bottom = '';
