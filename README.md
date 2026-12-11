@@ -13,9 +13,8 @@
 
 ## Русский
 
-Лёгкое автономное (Local-First) PWA-приложение для ведения заметок, задач и личной базы знаний в стиле Google Keep / Notally с поддержкой сквозного шифрования (E2EE) и синхронизацией через собственные облачные хранилища.
+Лёгкое автономное (Local-First) PWA-приложение для ведения заметок, задач и личной базы знаний в стиле Google Keep / Notally с поддержкой сквозного шифрования (E2EE) и синхронизацией через собственные облачные хранилища. Установка PWA - https://vmaximoff.github.io/notally-pwa/
 
-**Демо / Деплой:** `https://github.io`
 
 ### Основные возможности
 
@@ -25,6 +24,7 @@
 - **Плашки статусов и метаданные:** в редакторе отображаются цветные статусные плашки (`ВАЖНОЕ`, `АРХИВ`, `КОРЗИНА`), живая мета-строка с временем изменения, количеством фото и слов, а в нижней служебной строке — дата первичного создания заметки (`Исх. ДД.ММ.ГГГГ`).
 - **Медиа и галерея:** пакетная загрузка изображений из галереи и съёмка с камеры с автоматическим сжатием в `WebP` на клиенте, просмотр в лайтбоксе с копированием в буфер обмена, а также отдельный экран **«Фото»** (сетка 4×N с группировкой по датам и переключателем сортировки по дате создания или изменения).
 - **Двусторонние связи и Карта связей (Graph View):** связывание заметок между собой с отображением исходящих и входящих ссылок (backlinks). Интерактивный граф на HTML5 Canvas с раздельной шкалой масштабирования координат, семантическим скрытием подписей на дальнем зуме (LOD), фильтрами `# Теги` и `Связанные`.
+- **Прикрепление PDF-документов (до 20 МБ)** в виде плашек под заголовком заметки, а также отдельный раздел «Документы» со счётчиком в меню и сортировкой по дате или алфавиту.
 
 #### Облачная синхронизация и приватность
 - **Три облачных провайдера на выбор:** GitHub (REST API), Яндекс Диск (OAuth + опциональный CORS-прокси) и Dropbox (OAuth PKCE).
@@ -57,6 +57,7 @@
 ├── graph.js                # Интерактивный граф связей (Canvas, Spatial Grid, LOD)
 ├── ui.js                   # Обработчики интерфейса, темы, QR-сканер, модальные окна настроек
 ├── backup.js               # Экспорт и импорт полного JSON-бэкапа
+|── i18n.js                 # Автоматическая локализация интерфейса RU <-> EN на лету (MutationObserver)
 ├── WORKSPACES_SPEC.md      # ТЗ на будущий релиз: общие пространства (Workspaces) и блокировка lockedBy
 ├── MESSENGER_CONCEPT.md    # Концепт-документ децентрализованного E2EE-мессенджера на базе движка
 └── css/
@@ -77,9 +78,9 @@
 
 ## English
 
-A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage.
+A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage. Setup as PWA - https://vmaximoff.github.io/notally-pwa/
 
-**Live Demo:** `https://github.io`
+
 
 ### Key Features
 
@@ -89,6 +90,7 @@ A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal kn
 - **Status Badges & Metadata:** color-coded status badges in the editor (`ВАЖНОЕ` / Important, `АРХИВ` / Archive, `КОРЗИНА` / Trash), a live metadata bar showing last edit time, photo count, and word count, plus the original creation date (`Исх. DD.MM.YYYY`) in the bottom status bar.
 - **Media & Photos Gallery:** batch image picking from gallery and camera capture with client-side `WebP` compression, lightbox viewer with clipboard copy, and a dedicated **Photos** gallery (4 square tiles per row, grouped by date with a toggle between creation date and modification date).
 - **Bidirectional Links & Graph View:** note-to-note linking with outgoing links and backlinks. Interactive HTML5 Canvas graph with decoupled coordinate scaling, semantic Level-of-Detail (LOD) label filtering, and `# Tags` / `Connected` filters.
+- **PDF document attachments (up to 20 MB)** displayed as chips below the note title, plus a dedicated "Documents" directory with a drawer counter and sorting by date or alphabetically.
 
 #### Cloud Sync & Privacy
 - **Three Cloud Providers:** GitHub (REST API), Yandex Disk (OAuth + optional CORS proxy), and Dropbox (OAuth PKCE).
