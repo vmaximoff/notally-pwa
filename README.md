@@ -15,6 +15,7 @@
 
 Лёгкое автономное (Local-First) PWA-приложение для ведения заметок, задач и личной базы знаний в стиле Google Keep / Notally с поддержкой сквозного шифрования (E2EE) и синхронизацией через собственные облачные хранилища. Установка PWA - https://vmaximoff.github.io/notally-pwa/
 
+**Инструкция для пользователей:** [Руководство по установке и работе (USER_GUIDE.md)](./USER_GUIDE.md)
 
 ### Основные возможности
 
@@ -83,6 +84,7 @@
 
 A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage. Setup as PWA - https://vmaximoff.github.io/notally-pwa/
 
+**User Guide:** [Installation & Beginner's Guide (USER_GUIDE.md)](./USER_GUIDE.md)
 
 
 ### Key Features
