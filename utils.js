@@ -69,6 +69,28 @@ function formatEditDate(timestamp) {
   return dd + '.' + mm + '.' + date.getFullYear();
 }
 
+
+function getNoteCreatedTimestamp(note) {
+  if (!note) return Date.now();
+  if (note.createdAt) return Number(note.createdAt);
+  if (note.id && note.id.indexOf('note_') === 0) {
+    var parts = note.id.split('_');
+    var parsed = Number(parts[1]);
+    if (parsed > 1500000000000 && parsed < 3000000000000) return parsed;
+  }
+  return Number(note.updatedAt) || Date.now();
+}
+
+function formatFullDateDDMMYYYY(timestamp) {
+  if (!timestamp) return '';
+  var d = new Date(timestamp);
+  var dd = ('0' + d.getDate()).slice(-2);
+  var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+  return dd + '.' + mm + '.' + d.getFullYear();
+}
+
+
+
 function parseTags(str) {
   if (!str) return [];
   var raw = str.split(/[\s,]+/);
