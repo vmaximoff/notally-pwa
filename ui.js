@@ -194,6 +194,26 @@ function bindUIEvents() {
   }
 
 
+  var bulkCancelBtn = document.getElementById('bulkCancelBtn');
+  if (bulkCancelBtn) {
+    bulkCancelBtn.onclick = function() { clearBulkSelection(); };
+  }
+
+  var bulkSelectAllBtn = document.getElementById('bulkSelectAllBtn');
+  if (bulkSelectAllBtn) {
+    bulkSelectAllBtn.onclick = function() { selectAllVisibleNotes(); };
+  }
+
+  var bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+  if (bulkDeleteBtn) {
+    bulkDeleteBtn.onclick = function() { deleteSelectedNotesBulk(); };
+  }
+
+
+
+
+  
+
   var noteTitleInput = document.getElementById('noteTitle');
   if (noteTitleInput) {
     noteTitleInput.oninput = function() {
