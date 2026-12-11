@@ -1355,21 +1355,26 @@ async function saveAndCloseEditor() {
   var title = document.getElementById('noteTitle').value.trim();
   var body = serializeEditorBlocks();
   var tags = parseTags(document.getElementById('noteTags').value);
+  var hasAttachments = Array.isArray(noteToSave.attachments) && noteToSave.attachments.length > 0;
 
-  if (!title && !body && noteToSave.images.length === 0 && noteToSave.links.length === 0) {
+  if (!title && !body && noteToSave.images.length === 0 && noteToSave.links.length === 0 && !hasAttachments) {
     await renderNotes();
     if (typeof updateMenuBadges === 'function') await updateMenuBadges();
     return;
   }
 
+  var attachmentsChanged = !!noteToSave._attachmentsDirty;
+  delete noteToSave._attachmentsDirty;
+
   var isChanged = (
     title !== (noteToSave.title || '') ||
     body !== (noteToSave.body || '') ||
-    JSON.stringify(tags) !== JSON.stringify(noteToSave.tags || [])
+    JSON.stringify(tags) !== JSON.stringify(noteToSave.tags || []) ||
+    attachmentsChanged
   );
 
   var onlyCommentChanged = false;
-  if (isChanged && title === (noteToSave.title || '') && JSON.stringify(tags) === JSON.stringify(noteToSave.tags || [])) {
+  if (isChanged && !attachmentsChanged && title === (noteToSave.title || '') && JSON.stringify(tags) === JSON.stringify(noteToSave.tags || [])) {
     var oldNonComment = (noteToSave.body || '').split('\n').filter(function(l) { return l.indexOf('// ') !== 0; }).join('\n');
     var newNonComment = body.split('\n').filter(function(l) { return l.indexOf('// ') !== 0; }).join('\n');
     if (oldNonComment === newNonComment && body !== (noteToSave.body || '')) {
@@ -1389,6 +1394,8 @@ async function saveAndCloseEditor() {
   if (typeof updateMenuBadges === 'function') await updateMenuBadges();
   if (isChanged) scheduleSync();
 }
+
+
 
 
 async function saveCurrentNoteSilently() {
