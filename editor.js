@@ -164,6 +164,7 @@ function applyEditorMode(readMode) {
       toggleBtn.title = 'Режим чтения';
     }
   }
+   autoResizeNoteTitle();
 }
 
 
