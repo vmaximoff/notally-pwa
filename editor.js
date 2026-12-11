@@ -779,7 +779,9 @@ function autoResizeNoteTitle() {
   var titleEl = document.getElementById('noteTitle');
   if (!titleEl) return;
   titleEl.style.height = 'auto';
-  titleEl.style.height = titleEl.scrollHeight + 'px';
+  if (titleEl.scrollHeight > 0) {
+    titleEl.style.height = titleEl.scrollHeight + 'px';
+  }
 }
 
 
