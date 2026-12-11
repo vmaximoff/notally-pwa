@@ -1,9 +1,11 @@
 # Jotally
 ### Open. Jot. Done. 
 ### Everything jotted, nothing lost!
-[English](#english) | [Русский](#русский)
+
 
 # Jotally — минималистичный Local-First блокнот (PWA) / Minimalist Local-First Notes (PWA)
+
+
 
 [Русский](#русский) | [English](#english)
 
@@ -11,113 +13,101 @@
 
 ## Русский
 
-**Jotally** — лёгкое, быстрое и полностью автономное прогрессивное веб-приложение (PWA) для заметок, чек-листов и личной базы знаний в духе Notally / Google Keep и упрощённого Obsidian. Работает на iOS, iPadOS, Android и десктопах без бэкенд-сервера.
+Лёгкое автономное (Local-First) PWA-приложение для ведения заметок, задач и личной базы знаний в стиле Google Keep / Notally с поддержкой сквозного шифрования (E2EE) и синхронизацией через собственные облачные хранилища.
 
-### Ключевые возможности
+**Демо / Деплой:** `https://github.io`
 
-#### Редактор и форматирование
-* **Блочная структура:** Обычный текст, подзаголовки (`##`), маркированные списки (`-`), интерактивные чек-листы (`[ ]` / `[x]`) и цитаты/выноски (`>`).
-* **Лёгкое inline-форматирование:** Выделение **жирным** (`**текст**`), моноширинный `` `код` `` (с копированием в один тап в режиме чтения) и автоматическое распознавание внешних URL-ссылок.
-* **Режим чтения и редактирования:** Заметки открываются в безопасном режиме просмотра без случайных нажатий; переключатель в шапке переводит в режим правки.
-* **Палитра карточек:** Пастельные E-Ink оттенки с автоматической адаптацией контраста в светлой и тёмной темах.
+### Основные возможности
 
-#### Организация и навигация
-* **Хронологическая лента:** Автоматическая группировка заметок по дате последнего изменения (`Сегодня`, `Вчера`, `Неделя`, `Месяц`, `Месяц-Год`) с переключением вида **Плитка / Список**.
-* **Важное (Pin):** Закрепление приоритетных заметок кнопкой в шапке редактора, оранжевая индикация в ленте и отдельный раздел в меню.
-* **Мои задачи:** Единый агрегатор всех открытых пунктов чек-листов из всех заметок с переходом к исходной заметке.
-* **Каталог тегов и автодополнение:** Отдельный раздел со всеми тегами (группировка по алфавиту или популярности со счётчиками) + умные подсказки в редакторе с разворачиваемым облаком для 100+ тегов.
-* **Двусторонние ссылки (Backlinks):** Связывание заметок между собой по ID с отображением исходящих и обратных ссылок.
-* **Корзина и автоочистка:** Удалённые заметки попадают в Корзину с возможностью восстановления или полного физического затирания контента и фото. Записи старше 30 дней удаляются автоматически.
+#### Редактор и организация заметок
+- **Блочный редактор:** обычные абзацы, подзаголовки (`##`), маркированные списки (`-`), интерактивные чек-листы (`[ ]` / `[x]`), цитаты (`>`), сворачиваемые датированные комментарии (`// ДД.ММ.ГГ | текст`), инлайн-форматирование (`**жирный**`, `` `код` `` с копированием по клику) и кликабельные ссылки.
+- **Статусы и навигация:** разделы «Все заметки», «Важные» (закреплённые), «Задачи» (единый агрегатор всех невыполненных чек-листов), «Теги» (каталог с сортировкой по популярности и алфавиту), **«Фото»** (галерея всех изображений 4 в ряд), «Карта связей», «Архив» и «Корзина» (с мягким удалением и полным стиранием).
+- **Плашки статусов и метаданные:** в редакторе отображаются цветные статусные плашки (`ВАЖНОЕ`, `АРХИВ`, `КОРЗИНА`), живая мета-строка с временем изменения, количеством фото и слов, а в нижней служебной строке — дата первичного создания заметки (`Исх. ДД.ММ.ГГГГ`).
+- **Медиа и галерея:** пакетная загрузка изображений из галереи и съёмка с камеры с автоматическим сжатием в `WebP` на клиенте, просмотр в лайтбоксе с копированием в буфер обмена, а также отдельный экран **«Фото»** (сетка 4×N с группировкой по датам и переключателем сортировки по дате создания или изменения).
+- **Двусторонние связи и Карта связей (Graph View):** связывание заметок между собой с отображением исходящих и входящих ссылок (backlinks). Интерактивный граф на HTML5 Canvas с раздельной шкалой масштабирования координат, семантическим скрытием подписей на дальнем зуме (LOD), фильтрами `# Теги` и `Связанные`.
 
-#### Медиа, PWA и резервное копирование
-* **Фото и камера:** Сжатие изображений на клиенте в `WebP` (до 1280px), Hero-обложка, полноэкранный лайтбокс, выбор между съёмкой на камеру и галереей, фоновая очистка неиспользуемых файлов.
-* **Быстрые действия (PWA):** Ярлыки при удержании иконки приложения (*Новая заметка*, *Мои задачи*, *Важное*) и приём текста/ссылок через системное меню «Поделиться» (Android).
-* **Автономные бэкапы:** Полный экспорт и умный импорт (merge по дате изменения) в единый `.json` файл вместе с вложенными изображениями.
+#### Облачная синхронизация и приватность
+- **Три облачных провайдера на выбор:** GitHub (REST API), Яндекс Диск (OAuth + опциональный CORS-прокси) и Dropbox (OAuth PKCE).
+- **Сквозное шифрование (E2EE):** опциональное клиентское шифрование заметок и изображений (`AES-256-GCM` + `PBKDF2` на базе встроенного Web Crypto API) перед отправкой в облако.
+- **Быстрая 2-фазная синхронизация:** мгновенная загрузка и слияние текстового индекса (`notally_index.json`) за 1–2 секунды с последующей параллельной загрузкой/выгрузкой изображений в 4 потока и ленивой подгрузкой фото при открытии заметки.
+- **Автоочистка истории GitHub:** автоматическое (раз в 14 дней) и ручное сжатие истории репозитория до 1 актуального корневого коммита (`squash`) для освобождения места и удаления старых ревизий фото.
+- **Перенос настроек по QR-коду:** встроенный автономный генератор QR-кодов (`qrcode.js`, SVG без внешних CDN) и сканер камерой (`BarcodeDetector`) для быстрого переноса токенов облака и мастер-пароля на новое устройство.
+- **Резервное копирование:** полный экспорт и импорт базы заметок и изображений в локальный JSON-файл.
 
-### Облачная синхронизация (Serverless)
+#### Интерфейс и PWA
+- **Три режима отображения ленты:** плитка (2 колонки), список с превью и компактный текстовый режим.
+- **Темы оформления:** светлая тема и тёмная тема в эстетике Telegram (`#17212b` / `#242f3d`) с сохранением контрастных пастельных E-Ink карточек и адаптацией системных панелей iOS / Android WebAPK.
+- **Полная автономность:** кэширование статики через Service Worker (`sw.js`), тихая фоновая проверка обновлений при открытии меню и отображение кнопки «Обновить приложение» только при появлении новой версии.
 
-Приложение хранит все данные локально в `IndexedDB` и при наличии сети синхронизируется с выбранным облаком (разрешение конфликтов по принципу *Last-Write-Wins* по полю `updatedAt`).
+### Структура проекта
 
-#### Вариант 1: GitHub (Приватный репозиторий)
-1. Создайте пустой **приватный** репозиторий на GitHub (например, `jotally-data`).
-2. Выпустите **Fine-grained Personal Access Token** с правами **Contents: Read and write** только для этого репозитория.
-3. В **Меню → Настройки облака** выберите провайдер **GitHub**, укажите владельца, имя репозитория и токен.
+```text
+├── index.html              # Разметка экранов, бокового меню, редактора и модальных окон
+├── manifest.json           # Манифест PWA (иконки, standalone-режим, системные цвета)
+├── sw.js                   # Service Worker (оффлайн-кэш статики и управление версиями)
+├── app.js                  # Точка входа, инициализация базы, фоновая регистрация и проверка SW
+├── db.js                   # Обёртка над IndexedDB (хранилища notes и images, очистка мусора)
+├── utils.js                # Сжатие в WebP, форматирование дат (createdAt/updatedAt), палитры, инлайн-разметка
+├── crypto.js               # Клиентское E2EE-шифрование (Web Crypto API: PBKDF2 + AES-GCM)
+├── sync.js                 # Драйверы GitHub / Яндекс Диск / Dropbox, 2-фазный merge, пул фото, GitHub squash
+├── qrcode.js               # Автономный оффлайн-генератор QR-кодов в SVG (Zero-Dependencies)
+├── feed.js                 # Рендер ленты заметок с группировкой по датам и галереи «Фото»
+├── editor.js               # Блочный редактор, режим чтения/правки, backlinks, шаринг и мета-панель
+├── tasks.js                # Роутер экранов (switchScreen), агрегатор задач, каталог тегов и бейджи меню
+├── graph.js                # Интерактивный граф связей (Canvas, Spatial Grid, LOD)
+├── ui.js                   # Обработчики интерфейса, темы, QR-сканер, модальные окна настроек
+├── backup.js               # Экспорт и импорт полного JSON-бэкапа
+├── WORKSPACES_SPEC.md      # ТЗ на будущий релиз: общие пространства (Workspaces) и блокировка lockedBy
+├── MESSENGER_CONCEPT.md    # Концепт-документ децентрализованного E2EE-мессенджера на базе движка
+└── css/
+    ├── base.css            # Базовые переменные, типографика, сетка и нижняя статус-строка
+    ├── cards.css           # Стили карточек, режимов отображения (плитка/список/компакт) и галереи «Фото»
+    ├── editor.css          # Стили блочного редактора, тулбара, статусных плашек и лайтбокса
+    ├── navigation.css      # Стили шапки, бокового меню (Drawer) и элементов управления графом
+    └── themes.css          # Тёмная тема (палитра Telegram) и контрастные стили E-Ink карточек
+```
 
-#### Вариант 2: Яндекс Диск (Папка приложения)
-1. Зарегистрируйте приложение на [oauth.yandex.ru](https://yandex.ru) с правом доступа **`cloud_api:disk.app_folder`**.
-2. В настройках Jotally выберите провайдер **Яндекс Диск**, вставьте **ClientID** и получите **OAuth-токен**.
-3. **CORS-прокси для скачивания:** Поскольку CDN-серверы скачивания Яндекс Диска (`downloader.disk.yandex.ru`) не отдают заголовок `Access-Control-Allow-Origin`, для работы в браузере требуется лёгкий CORS-прокси (например, бесплатный Cloudflare Worker, проксирующий запросы вида `/?url=<encoded_yandex_url>`). Укажите его адрес в поле **CORS-прокси URL**.
+### Быстрый старт
+
+1. Разместите файлы на любом статическом хостинге с HTTPS (например, GitHub Pages) или запустите локальный HTTP-сервер.
+2. Откройте приложение в браузере и при необходимости установите на домашний экран («На экран Домой» / «Установить приложение»).
+3. Для облачной синхронизации откройте **Меню → Настройки облака**, выберите провайдера (GitHub, Яндекс Диск или Dropbox), укажите ключи доступа и при желании включите E2EE-шифрование.
 
 ---
 
 ## English
 
-**Jotally** is a lightweight, fast, and fully offline Progressive Web App (PWA) for notes, checklists, and personal knowledge management inspired by Notally, Google Keep, and a streamlined Obsidian. It runs on iOS, iPadOS, Android, and desktop browsers with zero backend servers.
+A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage.
+
+**Live Demo:** `https://github.io`
 
 ### Key Features
 
-#### Editor & Formatting
-* **Block-Based Structure:** Plain text, subheadings (`##`), bulleted lists (`-`), interactive checklists (`[ ]` / `[x]`), and blockquotes/callouts (`>`).
-* **Lightweight Inline Formatting:** **Bold** (`**text**`), monospace `` `code` `` (tap to copy in read mode), and automatic external URL detection.
-* **Read & Edit Modes:** Notes open in a safe read-only mode to prevent accidental edits; a header toggle switches to editing.
-* **Card Color Palette:** Pastel E-Ink shades with automatic contrast adaptation across light and dark themes.
+#### Editor & Note Organization
+- **Block-Based Editor:** plain paragraphs, subheadings (`##`), bulleted lists (`-`), interactive checklists (`[ ]` / `[x]`), quotes (`>`), collapsible dated comments (`// DD.MM.YY | text`), inline formatting (`**bold**`, click-to-copy `` `code` ``), and clickable URLs.
+- **Views & Navigation:** All Notes, Important (pinned), Tasks (unified aggregator of all uncompleted checklist items), Tags (directory sorted by popularity or alphabetically), **Photos** (4-column media gallery), Graph View, Archive, and Trash (soft delete and permanent purge).
+- **Status Badges & Metadata:** color-coded status badges in the editor (`ВАЖНОЕ` / Important, `АРХИВ` / Archive, `КОРЗИНА` / Trash), a live metadata bar showing last edit time, photo count, and word count, plus the original creation date (`Исх. DD.MM.YYYY`) in the bottom status bar.
+- **Media & Photos Gallery:** batch image picking from gallery and camera capture with client-side `WebP` compression, lightbox viewer with clipboard copy, and a dedicated **Photos** gallery (4 square tiles per row, grouped by date with a toggle between creation date and modification date).
+- **Bidirectional Links & Graph View:** note-to-note linking with outgoing links and backlinks. Interactive HTML5 Canvas graph with decoupled coordinate scaling, semantic Level-of-Detail (LOD) label filtering, and `# Tags` / `Connected` filters.
 
-#### Organization & Navigation
-* **Chronological Feed:** Automatic grouping by last modified date (`Today`, `Yesterday`, `Week`, `Month`, `Month-Year`) with a **Grid / List** view toggle.
-* **Important (Pin):** Pin priority notes from the editor header, highlighted with an orange star in the feed and a dedicated menu view.
-* **My Tasks:** Unified aggregator of all unchecked checklist items across all notes with direct navigation to the source note.
-* **Tags Directory & Autocomplete:** Dedicated view listing all tags (grouped alphabetically or by popularity with counters) plus smart editor suggestions with an expandable tag cloud built for 100+ tags.
-* **Bidirectional Links (Backlinks):** Link notes together by ID with outgoing and incoming backlink chips.
-* **Trash & Auto-Cleanup:** Deleted notes move to Trash where they can be restored or permanently purged (wiping text and WebP images). Tombstones older than 30 days are automatically purged.
+#### Cloud Sync & Privacy
+- **Three Cloud Providers:** GitHub (REST API), Yandex Disk (OAuth + optional CORS proxy), and Dropbox (OAuth PKCE).
+- **End-to-End Encryption (E2EE):** optional client-side encryption for both notes and images (`AES-256-GCM` + `PBKDF2` via native Web Crypto API) before uploading to the cloud.
+- **Fast 2-Phase Sync:** instant text index (`notally_index.json`) sync and merge in 1–2 seconds, followed by a 4-worker parallel image upload/download pool and on-demand lazy image fetching when opening a note.
+- **GitHub History Squash:** automatic (every 14 days) and manual repository history squashing down to a single root commit (`parents: []`) to reclaim storage and purge deleted image revisions.
+- **QR Code Config Transfer:** built-in zero-dependency SVG QR generator (`qrcode.js`) and camera scanner (`BarcodeDetector`) to transfer cloud tokens and master passwords to another device in seconds.
+- **Local Backup:** full JSON export and import of notes and images.
 
-#### Media, PWA & Backups
-* **Photos & Camera:** Client-side `WebP` compression (up to 1280px), hero cover image, full-screen lightbox, camera/gallery picker popover, and background cleanup of orphaned images.
-* **PWA Quick Actions:** Home screen icon long-press shortcuts (*New Note*, *My Tasks*, *Important*) and Web Share Target support (Android) to capture text/links from other apps.
-* **Offline Backups:** Full export and smart timestamp-based merge import in a single `.json` file including embedded images.
+#### Interface & PWA
+- **Three Feed Layouts:** 2-column Masonry/Grid, List with thumbnails, and Compact text view.
+- **Themes:** Light theme and Telegram-inspired Dark theme (`#17212b` / `#242f3d`) preserving high-contrast pastel E-Ink cards and native iOS / Android WebAPK system bar styling.
+- **Full Offline Support:** static asset caching via Service Worker (`sw.js`), silent update checks when opening the drawer, and a dynamic "Update App" button shown only when a new version is available.
 
-### Cloud Synchronization (Serverless)
+### Quick Start
 
-All data is stored locally in `IndexedDB` and synced asynchronously with your chosen cloud provider when online (conflict resolution via *Last-Write-Wins* using `updatedAt`).
-
-#### Option 1: GitHub (Private Repository)
-1. Create an empty **private** repository on GitHub (e.g., `jotally-data`).
-2. Generate a **Fine-grained Personal Access Token** with **Contents: Read and write** permission scoped to that repository.
-3. Open **Menu → Cloud Settings**, select **GitHub**, and enter the owner, repository name, and token.
-
-#### Option 2: Yandex Disk (App Folder)
-1. Register an app at [oauth.yandex.ru](https://yandex.ru) with the **`cloud_api:disk.app_folder`** scope.
-2. In Jotally Cloud Settings, select **Yandex Disk**, enter your **ClientID**, and obtain an **OAuth token**.
-3. **Download CORS Proxy:** Because Yandex Disk download CDN servers (`downloader.disk.yandex.ru`) omit the `Access-Control-Allow-Origin` header, browser downloads require a lightweight CORS proxy (e.g., a free Cloudflare Worker forwarding `/?url=<encoded_yandex_url>`). Enter its URL in the **CORS Proxy URL** field.
-
----
-
-## Project Structure / Структура файлов
-
-Zero-build Vanilla JS / HTML5 / CSS3 stack. Deploy directly to any HTTPS static host (GitHub Pages, Netlify, Vercel, etc.):
-
-```text
-/
-├── index.html          # Main markup, modals, drawer menu, script/CSS imports
-├── manifest.json       # PWA manifest, icon, app shortcuts, and share_target
-├── sw.js               # Service Worker for offline caching and API bypass
-├── icon.svg            # Vector app icon
-├── db.js               # IndexedDB layer (notes, WebP compression, local GC)
-├── utils.js            # Date formatting, grouping, safe inline Markdown/URL parser
-├── sync.js             # Cloud sync drivers (GitHub API, Yandex Disk API) & cloud GC
-├── editor.js           # Block editor, tag autocomplete, backlinks, read/edit modes
-├── feed.js             # Chronological notes feed & card rendering
-├── tasks.js            # Tasks aggregator, Tags directory, screen router & badges
-├── backup.js           # Full JSON backup export & smart merge import
-├── ui.js               # DOM event bindings, themes, drawer navigation, popovers
-├── app.js              # Entry point, SW registration, launch/share URL handling
-└── css/
-    ├── base.css        # CSS variables, header, status bar, buttons, dialogs
-    ├── cards.css       # Card grid, list view, tasks view, and tags directory
-    ├── editor.css      # Editor modal, blocks, meta footer, tag suggestion bar
-    ├── navigation.css  # Side drawer, image gallery, lightbox, backlink picker
-    └── themes.css      # Dark theme (body.dark) and E-Ink pastel card overrides
-```
-
+1. Host the static files on any HTTPS server (e.g., GitHub Pages) or run a local HTTP server.
+2. Open the app in your browser and install it to your home screen ("Add to Home Screen" / "Install App").
+3. Open **Menu → Cloud Settings**, choose a provider (GitHub, Yandex Disk, or Dropbox), enter your credentials, and optionally enable E2EE.
 
 ---
 
