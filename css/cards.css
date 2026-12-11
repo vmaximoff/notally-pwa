@@ -731,3 +731,85 @@ body.dark .card-comment-badge {
 .doc-row-note-btn:hover {
   background: rgba(82, 136, 193, 0.12);
 }
+
+
+/* Режим множественного выделения карточек */
+.bulk-action-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0;
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+
+.bulk-count-text {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.bulk-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bulk-delete-btn {
+  background: rgba(220, 38, 38, 0.12) !important;
+  color: #dc2626 !important;
+  border-color: rgba(220, 38, 38, 0.35) !important;
+  font-weight: 600;
+}
+
+body.dark .bulk-delete-btn {
+  background: rgba(248, 113, 113, 0.16) !important;
+  color: #f87171 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+.card {
+  position: relative;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.card.bulk-selected {
+  outline: 2.5px solid var(--accent) !important;
+  outline-offset: -2px;
+  transform: scale(0.985);
+  transition: transform 0.12s ease;
+}
+
+.card-select-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.card.bulk-selected .card-select-check {
+  display: flex;
+}
