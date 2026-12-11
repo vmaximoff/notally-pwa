@@ -430,6 +430,10 @@ async function syncWithCloud() {
     }
 
     var cfg = getSyncConfig();
+    if (cfg.provider === 'local') {
+      setStatus('Локальный режим (без облака)');
+      return;
+    }
     var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
     var label = (cfg.provider === 'yandex') ? 'ЯДиск' : (cfg.provider === 'dropbox' ? 'Dropbox' : 'GitHub');
 
