@@ -61,6 +61,9 @@
 * **`utils.js`**: Парсинг тегов, форматирование относительных и полных дат (`formatEditDate`, `formatFullDateDDMMYYYY`, `getNoteCreatedTimestamp`), хронологическая группировка (`getDateGroupInfo`), маппинг пастельных E-Ink и Telegram-цветов (`DARK_COLOR_MAP`), безопасный DOM-парсер inline-разметки (`renderRichInline` для URL, `**bold**`, `` `code` ``).
 * **`backup.js`**: Сериализация активных заметок (включая `createdAt` и `archived`) и связанных `base64`-изображений в единый JSON-файл и слияние при импорте (`incoming.updatedAt > local.updatedAt`).
 * **`qrcode.js`**: Полностью автономный оффлайн-генератор QR-кодов в векторном SVG (`window.renderQrSvg`) без зависимости от внешних CDN.
+* **`backup.js`**: Покусочная сборка экспорта через нативный `new Blob(chunks)` (без формирования гигантской единой строки в JS) и потоковый парсер импорта порциями по `2 МБ` (`file.slice()`), снимающий лимиты длины строк V8 и позволяющий восстанавливать архивы объёмом > 500 МБ на мобильных устройствах.
+* **`i18n.js`**: Слой Zero-Touch локализации интерфейса (`RU ↔ EN`) на базе `MutationObserver`, словаря точных совпадений (`EXACT_DICT`), регулярных выражений для динамических мета-строк (`REGEX_RULES`) и фильтра исключений (`isUserContentNode`), защищающего пользовательский контент от перевода.
+
 
 #### Слой 2-фазной синхронизации и сборки мусора (`sync.js`)
 1. **Локальный GC:** Перед началом синхронизации удаляет из `IndexedDB` картинки, на которые не ссылается ни одна активная, архивная или находящаяся в корзине заметка.
@@ -135,6 +138,9 @@ json { "hash": "sha256_or_fnv_hash", "dataUrl": "data:image/webp;base64,...", "b
 * utils.js: Tag parsing, relative and full date formatting (formatEditDate, formatFullDateDDMMYYYY, getNoteCreatedTimestamp), chronological grouping (getDateGroupInfo), E-Ink / Telegram dark theme palette mapping (DARK_COLOR_MAP), and safe DOM-based inline parser (renderRichInline for URLs, **bold**, `code`).
 * backup.js: Serializes active notes (including createdAt and archived) and linked base64 images into a single JSON file and performs timestamp-based merge on import (incoming.updatedAt > local.updatedAt).
 * qrcode.js: Zero-dependency offline SVG QR code generator (window.renderQrSvg) requiring no external CDNs.
+* **`backup.js`**: Chunked export assembly via native `new Blob(chunks)` (avoiding a single giant JS string in RAM) and a streaming `2 MB` chunked import parser (`file.slice()`), bypassing V8 string length limits and supporting > 500 MB archives on mobile devices.
+* **`i18n.js`**: Zero-Touch UI localization layer (`RU ↔ EN`) powered by `MutationObserver`, exact-match dictionary (`EXACT_DICT`), regex rules for dynamic metadata strings (`REGEX_RULES`), and DOM exclusion filtering (`isUserContentNode`) to keep user content untouched.
+
 
 #### Two-Phase Synchronization & Garbage Collection Layer (sync.js)
 
