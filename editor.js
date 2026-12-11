@@ -754,7 +754,7 @@ function updateEditorMetaBar() {
   edDate.textContent = parts.join('  •  ');
 
 
-  var createdStr = 'Создано: ' + formatFullDateDDMMYYYY(getNoteCreatedTimestamp(currentNote));
+  var createdStr = 'Исх. ' + formatFullDateDDMMYYYY(getNoteCreatedTimestamp(currentNote));
   var countEl = document.getElementById('countText');
   if (countEl) countEl.textContent = createdStr;
 
