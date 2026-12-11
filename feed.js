@@ -405,3 +405,176 @@ async function renderPhotosGallery(filter) {
     view.appendChild(sec);
   });
 }
+
+
+
+var docsSortMode = localStorage.getItem('notally_docs_sort') || 'date';
+
+function createDocRowElement(item) {
+  var row = document.createElement('div');
+  row.className = 'doc-row-item';
+  row.title = 'Открыть PDF: ' + item.name;
+  row.onclick = function() {
+    if (typeof openPdfAttachment === 'function') {
+      openPdfAttachment(item.att);
+    }
+  };
+
+  var iconWrap = document.createElement('div');
+  iconWrap.className = 'doc-row-icon';
+  iconWrap.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+  row.appendChild(iconWrap);
+
+  var info = document.createElement('div');
+  info.className = 'doc-row-info';
+
+  var nameEl = document.createElement('div');
+  nameEl.className = 'doc-row-name';
+  nameEl.textContent = item.name;
+  info.appendChild(nameEl);
+
+  var metaParts = [];
+  if (item.att.size && typeof formatBytesShort === 'function') {
+    metaParts.push(formatBytesShort(item.att.size));
+  }
+  metaParts.push(formatEditDate(item.ts));
+  if (item.note.title) {
+    metaParts.push(item.note.title);
+  }
+  var metaEl = document.createElement('div');
+  metaEl.className = 'doc-row-meta';
+  metaEl.textContent = metaParts.join(' • ');
+  info.appendChild(metaEl);
+
+  row.appendChild(info);
+
+  var noteBtn = document.createElement('button');
+  noteBtn.type = 'button';
+  noteBtn.className = 'doc-row-note-btn';
+  noteBtn.textContent = 'К заметке';
+  noteBtn.title = 'Перейти в заметку';
+  noteBtn.onclick = function(e) {
+    e.stopPropagation();
+    openEditor(item.note);
+  };
+  row.appendChild(noteBtn);
+
+  return row;
+}
+
+async function renderDocsDirectory(filter) {
+  filter = (filter !== undefined) ? filter : (document.getElementById('searchInput').value || '');
+  var view = document.getElementById('docsDirectoryView');
+  if (!view) return;
+  view.innerHTML = '';
+
+  var allNotes = await getAllNotes();
+  var q = filter.trim().toLowerCase();
+
+  var items = [];
+  allNotes.forEach(function(note) {
+    if (note.deleted || !Array.isArray(note.attachments) || note.attachments.length === 0) return;
+
+    var ts = getNoteCreatedTimestamp(note);
+    note.attachments.forEach(function(att) {
+      if (!att || !att.hash) return;
+      var docName = att.name || 'Документ.pdf';
+      if (q) {
+        var tagsStr = (note.tags || []).join(' ');
+        var haystack = (docName + ' ' + (note.title || '') + ' ' + tagsStr).toLowerCase();
+        if (haystack.indexOf(q) === -1) return;
+      }
+      items.push({
+        att: att,
+        name: docName,
+        note: note,
+        ts: ts
+      });
+    });
+  });
+
+  var countEl = document.getElementById('countText');
+  if (countEl) countEl.textContent = 'Документов: ' + items.length;
+
+  // Панель переключения сортировки: По дате / По алфавиту
+  var sortBar = document.createElement('div');
+  sortBar.className = 'tags-sort-bar';
+
+  var btnDate = document.createElement('button');
+  btnDate.type = 'button';
+  btnDate.className = 'tag-chip' + (docsSortMode === 'date' ? ' active' : '');
+  btnDate.textContent = 'По дате';
+  btnDate.onclick = function() {
+    docsSortMode = 'date';
+    localStorage.setItem('notally_docs_sort', docsSortMode);
+    renderDocsDirectory();
+  };
+
+  var btnAlpha = document.createElement('button');
+  btnAlpha.type = 'button';
+  btnAlpha.className = 'tag-chip' + (docsSortMode === 'alpha' ? ' active' : '');
+  btnAlpha.textContent = 'По алфавиту';
+  btnAlpha.onclick = function() {
+    docsSortMode = 'alpha';
+    localStorage.setItem('notally_docs_sort', docsSortMode);
+    renderDocsDirectory();
+  };
+
+  sortBar.appendChild(btnDate);
+  sortBar.appendChild(btnAlpha);
+  view.appendChild(sortBar);
+
+  if (items.length === 0) {
+    var empty = document.createElement('div');
+    empty.style.cssText = 'text-align:center; color:var(--muted); padding:32px 12px; font-size:14px;';
+    empty.textContent = 'PDF-документов пока нет';
+    view.appendChild(empty);
+    return;
+  }
+
+  if (docsSortMode === 'alpha') {
+    items.sort(function(a, b) {
+      return a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' });
+    });
+    var listWrap = document.createElement('div');
+    listWrap.className = 'docs-list';
+    items.forEach(function(item) {
+      listWrap.appendChild(createDocRowElement(item));
+    });
+    view.appendChild(listWrap);
+  } else {
+    items.sort(function(a, b) { return b.ts - a.ts; });
+    var groupsMap = {};
+    items.forEach(function(item) {
+      var info = getDateGroupInfo(item.ts);
+      if (!groupsMap[info.key]) {
+        groupsMap[info.key] = { label: info.label, order: info.order, list: [] };
+      }
+      groupsMap[info.key].list.push(item);
+    });
+
+    var sortedGroups = Object.keys(groupsMap)
+      .map(function(k) { return groupsMap[k]; })
+      .sort(function(a, b) { return a.order - b.order; });
+
+    sortedGroups.forEach(function(grp) {
+      var sec = document.createElement('div');
+      sec.className = 'notes-group';
+
+      var header = document.createElement('div');
+      header.className = 'notes-group-title';
+      header.textContent = grp.label;
+      sec.appendChild(header);
+
+      var listWrap = document.createElement('div');
+      listWrap.className = 'docs-list';
+      grp.list.forEach(function(item) {
+        listWrap.appendChild(createDocRowElement(item));
+      });
+
+      sec.appendChild(listWrap);
+      view.appendChild(sec);
+    });
+  }
+}
+
