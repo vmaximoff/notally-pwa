@@ -230,12 +230,16 @@ function bindUIEvents() {
           });
           if (!currentNote.attachments) currentNote.attachments = [];
           var already = currentNote.attachments.some(function(a) { return a.hash === parsed.hash; });
-          if (!already) {
+        
+                    if (!already) {
             currentNote.attachments.push({
               hash: parsed.hash,
               name: parsed.name,
               size: parsed.size
             });
+            currentNote._attachmentsDirty = true;
+          }
+
           }
         } catch (err) {
           alert(err.message || 'Ошибка чтения PDF');
