@@ -202,3 +202,34 @@ function renderRichInline(container, rawText, interactive) {
     container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
   }
 }
+
+
+
+async function readPdfFileWithHash(file) {
+  var MAX_PDF_BYTES = 15 * 1024 * 1024; // Лимит 15 МБ
+  if (file.size > MAX_PDF_BYTES) {
+    throw new Error('Файл «' + file.name + '» превышает лимит 15 МБ');
+  }
+
+  var arrayBuf = await file.arrayBuffer();
+  var hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuf);
+  var hashArray = Array.from(new Uint8Array(hashBuffer));
+  var hashHex = hashArray.map(function(b) { return b.toString(16).padStart(2, '0'); }).join('');
+
+  var bytes = new Uint8Array(arrayBuf);
+  var binChunks = [];
+  var CHUNK = 0x8000;
+  for (var i = 0; i < bytes.length; i += CHUNK) {
+    binChunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK)));
+  }
+  var b64 = btoa(binChunks.join(''));
+
+  return {
+    hash: hashHex,
+    base64: b64,
+    dataUrl: 'data:application/pdf;base64,' + b64,
+    name: file.name || 'document.pdf',
+    size: file.size
+  };
+}
+
