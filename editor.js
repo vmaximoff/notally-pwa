@@ -973,6 +973,109 @@ function openLightbox(dataUrl) {
 }
 
 
+var ICON_PDF_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>';
+
+function formatBytesShort(bytes) {
+  if (!bytes) return '';
+  if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' КБ';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
+}
+
+async function openPdfAttachment(att) {
+  if (!att || !att.hash) return;
+  var rec = await getLocalImage(att.hash);
+  if (!rec && typeof ensureCloudImageLocal === 'function') {
+    setStatus('Загрузка PDF из облака...');
+    rec = await ensureCloudImageLocal(att.hash);
+    setStatus('Готово');
+  }
+  if (!rec || (!rec.base64 && !rec.dataUrl)) {
+    alert('Не удалось загрузить PDF-файл');
+    return;
+  }
+
+  var b64 = rec.base64 || rec.dataUrl.split(',')[1];
+  var bin = atob(b64);
+  var arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  var blob = new Blob([arr], { type: 'application/pdf' });
+  var fileName = att.name || 'document.pdf';
+
+  // На мобильных устройствах в standalone PWA используем нативный Share / Просмотр, на ПК — новую вкладку
+  var isStandaloneMobile = (window.innerWidth < 900) && (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone);
+  if (isStandaloneMobile && navigator.share && navigator.canShare) {
+    var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+    if (navigator.canShare({ files: [pdfFile] })) {
+      try {
+        await navigator.share({ files: [pdfFile], title: fileName });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+  }
+
+  var blobUrl = URL.createObjectURL(blob);
+  window.open(blobUrl, '_blank', 'noopener');
+}
+
+function renderEditorAttachments() {
+  var box = document.getElementById('editorAttachments');
+  if (!box) return;
+  box.innerHTML = '';
+
+  var list = (currentNote && Array.isArray(currentNote.attachments)) ? currentNote.attachments : [];
+  if (list.length === 0) {
+    box.classList.remove('has-files');
+    return;
+  }
+
+  box.classList.add('has-files');
+  list.forEach(function(att) {
+    var chip = document.createElement('div');
+    chip.className = 'pdf-attachment-chip';
+    chip.title = 'Открыть ' + (att.name || 'PDF');
+
+    var icon = document.createElement('span');
+    icon.className = 'pdf-chip-icon';
+    icon.innerHTML = ICON_PDF_SVG;
+    chip.appendChild(icon);
+
+    var nameEl = document.createElement('span');
+    nameEl.className = 'pdf-chip-name';
+    nameEl.textContent = att.name || 'Документ.pdf';
+    chip.appendChild(nameEl);
+
+    if (att.size) {
+      var sizeEl = document.createElement('span');
+      sizeEl.className = 'pdf-chip-size';
+      sizeEl.textContent = formatBytesShort(att.size);
+      chip.appendChild(sizeEl);
+    }
+
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'pdf-chip-del';
+    delBtn.textContent = '×';
+    delBtn.title = 'Удалить документ';
+    delBtn.onclick = function(e) {
+      e.stopPropagation();
+      currentNote.attachments = currentNote.attachments.filter(function(item) { return item.hash !== att.hash; });
+      renderEditorAttachments();
+      updateEditorMetaBar();
+    };
+    chip.appendChild(delBtn);
+
+    chip.onclick = function() {
+      openPdfAttachment(att);
+    };
+
+    box.appendChild(chip);
+  });
+}
+
+
+
 async function renderEditorImages() {
   var box = document.getElementById('editorImages');
   box.innerHTML = '';
