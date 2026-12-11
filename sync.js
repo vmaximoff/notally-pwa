@@ -314,6 +314,9 @@ window.ensureCloudImageLocal = async function(hash) {
   return await inFlightImages[hash];
 };
 
+
+
+
 // Пул для параллельного выполнения задач (по 4 потока одновременно)
 async function runParallelPool(items, concurrency, workerFn) {
   if (!items || items.length === 0) return;
@@ -895,60 +898,6 @@ var dropboxDriver = {
 
 
 
-var inFlightImages = {};
 
-// Скачивает одну картинку из облака по хэшу (с дедупликацией одновременных запросов)
-window.ensureCloudImageLocal = async function(hash) {
-  if (!hash) return null;
-  var existing = await getLocalImage(hash);
-  if (existing && existing.dataUrl) return existing;
 
-  if (inFlightImages[hash]) {
-    return await inFlightImages[hash];
-  }
-
-  inFlightImages[hash] = (async function() {
-    try {
-      var cfg = getSyncConfig();
-      var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
-      if (!driver.isConfigured(cfg)) return null;
-
-      var syncKey = 'synced_' + cfg.provider + (cfg.e2eeEnabled ? '_enc' : '_plain');
-      var cloudB64 = await driver.downloadImage(hash);
-      var b64 = cloudB64 ? await decryptCloudImageB64(cloudB64, cfg.e2eePassword) : null;
-      if (!b64) return null;
-
-      var newImg = {
-        hash: hash,
-        base64: b64,
-        dataUrl: 'data:image/webp;base64,' + b64
-      };
-      newImg[syncKey] = true;
-      await saveLocalImage(newImg);
-      return newImg;
-    } catch (e) {
-      console.warn('Image fetch failed:', hash, e);
-      return null;
-    } finally {
-      delete inFlightImages[hash];
-    }
-  })();
-
-  return await inFlightImages[hash];
-};
-
-// Вспомогательный пул для параллельного выполнения задач (по 4 потока)
-async function runParallelPool(items, concurrency, workerFn) {
-  var idx = 0;
-  var workers = [];
-  for (var w = 0; w < Math.min(concurrency, items.length); w++) {
-    workers.push((async function() {
-      while (idx < items.length) {
-        var current = items[idx++];
-        await workerFn(current);
-      }
-    })());
-  }
-  await Promise.all(workers);
-}
 
