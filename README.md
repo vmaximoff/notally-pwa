@@ -7,7 +7,7 @@
 
 <img width="1654" height="994" alt="image" src="https://github.com/user-attachments/assets/51bd0ea0-672c-4b50-9708-dc8b153d5878" />
 <img width="494" height="996" alt="image" src="https://github.com/user-attachments/assets/cc32e574-eada-4609-b908-22ecc28e27a6" />
-<img width="499" height="997" alt="image" src="https://github.com/user-attachments/assets/9668f04e-ba74-4a19-b4ee-4370bbff9082" />
+
 
 
 [Русский](#русский) | [English](#english)
@@ -82,7 +82,7 @@
 3. Для облачной синхронизации откройте **Меню → Настройки облака**, выберите провайдера (GitHub, Яндекс Диск или Dropbox), укажите ключи доступа и при желании включите E2EE-шифрование.
 
 ---
-
+<img width="499" height="997" alt="image" src="https://github.com/user-attachments/assets/9668f04e-ba74-4a19-b4ee-4370bbff9082" />
 ## English
 
 A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage. Setup as PWA - https://vmaximoff.github.io/notally-pwa/
