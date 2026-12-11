@@ -243,6 +243,15 @@ function bindUIEvents() {
     switchScreen('tags');
   };
 
+    var menuPhotosBtn = document.getElementById('menuPhotosBtn');
+  if (menuPhotosBtn) {
+    menuPhotosBtn.onclick = function() {
+      closeDrawer();
+      switchScreen('photos');
+    };
+  }
+
+
     var menuGraphBtn = document.getElementById('menuGraphBtn');
   if (menuGraphBtn) {
     menuGraphBtn.onclick = function() {
@@ -1008,9 +1017,11 @@ function toggleProviderFields(provider) {
   document.getElementById('searchInput').oninput = function(e) {
     if (currentScreen === 'tasks') renderTasksScreen();
     else if (currentScreen === 'tags' && !activeTagFilter) renderTagsScreen();
+    else if (currentScreen === 'photos' && typeof renderPhotosGallery === 'function') renderPhotosGallery(e.target.value);
     else if (currentScreen === 'graph' && typeof renderGraphScreen === 'function') renderGraphScreen();
     else renderNotes(e.target.value);
   };
+
 
 
 
