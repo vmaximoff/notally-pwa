@@ -67,7 +67,8 @@
 }
 
 .editor-title-row #noteTitle,
-.editor-title {
+.editor-title,
+#noteTitle {
   flex: 1;
   min-width: 0;
   width: 100%;
@@ -79,6 +80,30 @@
   font-size: 22px;
   font-weight: 700;
   color: var(--text);
+    width: 100%;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid rgba(128, 128, 128, 0.25);
+  border-radius: 0;
+  padding: 2px 0 8px;
+  margin-bottom: 10px;
+  font-family: inherit;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.editor-title:focus,
+#noteTitle:focus {
+  border-bottom-color: var(--accent);
 }
 
 .editor-archive-badge {
