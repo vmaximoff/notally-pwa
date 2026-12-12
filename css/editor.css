@@ -733,3 +733,15 @@ body.dark #editorModal.eink-pastel .pdf-attachment-chip {
   color: #1f2024;
 }
 
+/* Растягиваем прокручиваемую область редактора на 100% ширины, чтобы скроллбар стоял у самого правого края окна */
+#editorModal > div[class*="content"],
+#editorModal > div[class*="body"],
+#editorModal > div[class*="scroll"] {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: max(16px, calc((100% - 760px) / 2)) !important;
+  padding-right: max(16px, calc((100% - 760px) / 2)) !important;
+  box-sizing: border-box !important;
+}
