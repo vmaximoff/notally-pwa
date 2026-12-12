@@ -760,15 +760,17 @@ body.dark #editorModal.eink-pastel .pdf-attachment-chip {
 
 
 /* Растягиваем прокручиваемую область редактора вплотную к правому краю экрана */
+/* Растягиваем прокручиваемую область редактора вплотную к правому краю экрана */
 .editor-scroll-area {
-  width: calc(100% + 32px) !important;
+  width: calc(100% + 16px) !important;
   max-width: none !important;
-  margin-left: -16px !important;
+  margin-left: 0 !important;
   margin-right: -16px !important;
-  padding-left: max(16px, calc((100% + 32px - 760px) / 2)) !important;
-  padding-right: max(16px, calc((100% + 32px - 760px) / 2)) !important;
+  padding-left: max(16px, calc((100% + 16px - 760px) / 2)) !important;
+  padding-right: max(16px, calc((100% + 16px - 760px) / 2)) !important;
   box-sizing: border-box !important;
 }
+
 
 
 @media (min-width: 900px) {
