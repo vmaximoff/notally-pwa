@@ -222,6 +222,17 @@ body.dark #editorModal:not(.eink-pastel) .format-bar .fmt-btn.fmt-icon-btn {
   background-color: transparent !important;
 }
 
+
+#noteBlocks .block-text {
+  font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.58;
+  letter-spacing: -0.005em;
+}
+
+
+
 /* Плейсхолдер показываем только в режиме редактирования, если в заметке всего одна пустая строка */
 #editorModal:not(.read-mode) .block-row:only-child .block-text:empty::before,
 #editorModal:not(.read-mode) .block-row[data-type="comment"] .block-text:empty::before {
