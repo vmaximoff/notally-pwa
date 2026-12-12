@@ -17,6 +17,18 @@
   overflow: hidden !important;
 }
 
+/* Прокручиваемый контейнер занимает всю ширину панели редактора, чтобы скроллбар был у правого края экрана */
+#editorModal .editor-body,
+#editorModal .editor-scroll {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-left: max(16px, calc((100% - 760px) / 2));
+  padding-right: max(16px, calc((100% - 760px) / 2));
+  box-sizing: border-box;
+}
+
+
 .modal-header {
   position: sticky;
   top: 0;
