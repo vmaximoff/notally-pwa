@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notally-pwa-v225';
+const CACHE_NAME = 'notally-pwa-v226';
 const ASSETS = [
   './',
   './index.html',
@@ -51,6 +51,23 @@ self.addEventListener('fetch', (e) => {
     e.request.url.includes('yandex.ru') ||
     e.request.url.includes('workers.dev')
   ) return;
+
+
+  if (url.hostname === 'https://googleapis.com' || url.hostname === 'https://gstatic.com') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(function(cache) {
+        return cache.match(event.request).then(function(cached) {
+          return cached || fetch(event.request).then(function(resp) {
+            if (resp && resp.ok) cache.put(event.request, resp.clone());
+            return resp;
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  
   
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => cached || fetch(e.request))
