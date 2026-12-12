@@ -273,8 +273,8 @@ body.dark #editorModal.eink-pastel #noteTitle {
 
 /* Единый фон шапки редактора (не перекрашивается в цвет заметки) */
 body:not(.dark) #editorModal .modal-header {
-  background: var(--surface) !important;
-  border-bottom: 1px solid var(--border) !important;
+  background: #eceef1 !important;
+  border-bottom: 1px solid #dcdfe4 !important;
   color: var(--text) !important;
 }
 
@@ -288,3 +288,4 @@ body.dark #editorModal.eink-pastel .modal-header {
 body.dark #editorModal.eink-pastel .modal-header .icon-btn {
   color: #f5f5f5 !important;
 }
+
