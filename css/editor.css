@@ -757,3 +757,14 @@ body.dark #editorModal.eink-pastel .pdf-attachment-chip {
   padding-right: max(16px, calc((100% - 760px) / 2)) !important;
   box-sizing: border-box !important;
 }
+
+
+@media (min-width: 900px) {
+  #editorModal {
+    right: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin-right: 0 !important;
+  }
+}
+
