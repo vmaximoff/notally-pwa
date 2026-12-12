@@ -782,3 +782,26 @@ body.dark #editorModal.eink-pastel .pdf-attachment-chip {
   }
 }
 
+/* Узкий скроллбар вплотную к правому краю без внутренних полей трека */
+.editor-scroll-area::-webkit-scrollbar,
+.workspace-left::-webkit-scrollbar {
+  width: 6px;
+}
+
+.editor-scroll-area::-webkit-scrollbar-track,
+.workspace-left::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 0;
+}
+
+.editor-scroll-area::-webkit-scrollbar-thumb,
+.workspace-left::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.35);
+  border-radius: 3px 0 0 3px;
+  border: none;
+}
+
+.editor-scroll-area::-webkit-scrollbar-thumb:hover,
+.workspace-left::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.55);
+}
