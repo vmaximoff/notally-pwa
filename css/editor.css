@@ -805,3 +805,29 @@ body.dark #editorModal.eink-pastel .pdf-attachment-chip {
 .workspace-left::-webkit-scrollbar-thumb:hover {
   background: rgba(128, 128, 128, 0.55);
 }
+
+
+/* Для Firefox и современных браузеров */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 155, 155, 0.5) transparent;
+}
+
+/* Для Chrome, Edge, Safari и мобильных WebView */
+::-webkit-scrollbar {
+  width: 2px;  /* Ширина вертикальной полосы */
+  height: 4px; /* Высота горизонтальной полосы */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent; /* Прозрачный фон дорожки */
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 155, 155, 0.5); /* Цвет ползунка */
+  border-radius: 4px; /* Скругление углов */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(155, 155, 155, 0.8); /* Цвет при наведении */
+}
