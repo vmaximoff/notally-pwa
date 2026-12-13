@@ -635,6 +635,18 @@
 <script src="./app.js"></script>
 
 <script src="./i18n.js"></script>
+
+
+<div class="modal-backdrop" id="customConfirmModal" style="display:none; z-index:2000;">
+  <div class="settings-card" style="max-width:340px; width:90%; padding:18px; border-radius:16px;">
+    <div id="customConfirmText" style="font-size:15px; line-height:1.45; color:var(--text); margin-bottom:16px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button type="button" class="fmt-btn" id="customConfirmCancelBtn" style="border-radius:999px; padding:7px 16px;">Отмена</button>
+      <button type="button" class="fmt-btn bulk-delete-btn" id="customConfirmOkBtn" style="border-radius:999px; padding:7px 16px;">Подтвердить</button>
+    </div>
+  </div>
+</div>
+
   
 </body>
 </html>
