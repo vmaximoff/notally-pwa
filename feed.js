@@ -766,3 +766,115 @@ async function deleteSelectedNotesBulk() {
 }
 
 
+
+
+function updateBulkActionBar() {
+  var bar = document.getElementById('bulkActionBar');
+  var countEl = document.getElementById('bulkCountText');
+  var delBtn = document.getElementById('bulkDeleteBtn');
+  var archBtn = document.getElementById('bulkArchiveBtn');
+  var count = getSelectedNotesCount();
+
+  if (count === 0) {
+    isBulkSelectMode = false;
+    if (bar) bar.style.display = 'none';
+    var picker = document.getElementById('bulkColorPicker');
+    if (picker) picker.classList.remove('open');
+  } else {
+    isBulkSelectMode = true;
+    if (bar) bar.style.display = 'flex';
+    if (countEl) countEl.textContent = 'Выбрано: ' + count;
+    if (archBtn) {
+      archBtn.style.display = (currentScreen === 'trash') ? 'none' : '';
+      archBtn.textContent = (currentScreen === 'archive') ? 'Из архива' : 'Архив';
+    }
+    if (delBtn) {
+      delBtn.textContent = (currentScreen === 'trash') ? 'Стереть навсегда' : 'Удалить';
+    }
+  }
+
+  document.querySelectorAll('#notesGrid .card').forEach(function(cardEl) {
+    var nid = cardEl.dataset.noteId;
+    cardEl.classList.toggle('bulk-selected', !!(nid && selectedNoteIds[nid]));
+  });
+}
+
+function clearBulkSelection() {
+  selectedNoteIds = {};
+  isBulkSelectMode = false;
+  var picker = document.getElementById('bulkColorPicker');
+  if (picker) picker.classList.remove('open');
+  updateBulkActionBar();
+}
+
+async function archiveSelectedNotesBulk() {
+  var ids = Object.keys(selectedNoteIds);
+  if (ids.length === 0) return;
+
+  var unarchive = (currentScreen === 'archive');
+  var allNotes = await getAllNotes();
+  var notesMap = {};
+  allNotes.forEach(function(n) { notesMap[n.id] = n; });
+
+  for (var i = 0; i < ids.length; i++) {
+    var note = notesMap[ids[i]];
+    if (!note || note.deleted) continue;
+    note.archived = !unarchive;
+    if (!unarchive) note.pinned = false;
+    note.updatedAt = Date.now();
+    await saveLocalNote(note);
+  }
+
+  clearBulkSelection();
+  await renderNotes();
+  if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+  if (typeof updateNotesBadge === 'function') await updateNotesBadge();
+  if (typeof scheduleSync === 'function') scheduleSync();
+  setStatus(unarchive ? ('Возвращено из архива: ' + ids.length) : ('Перемещено в архив: ' + ids.length));
+}
+
+function toggleBulkColorPicker() {
+  var picker = document.getElementById('bulkColorPicker');
+  if (!picker) return;
+  if (picker.classList.contains('open')) {
+    picker.classList.remove('open');
+    return;
+  }
+
+  picker.innerHTML = '';
+  var palette = (typeof CARD_COLORS !== 'undefined') ? CARD_COLORS : ['#ffffff', '#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#aecbfa', '#d7aefb', '#fdcfe8', '#e6c9a8', '#e8eaed'];
+  palette.forEach(function(hex) {
+    var dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'color-dot';
+    dot.style.backgroundColor = (typeof resolveCardColor === 'function') ? resolveCardColor(hex) : hex;
+    dot.onclick = function() {
+      applyColorToSelectedNotes(hex);
+    };
+    picker.appendChild(dot);
+  });
+  picker.classList.add('open');
+}
+
+async function applyColorToSelectedNotes(hexColor) {
+  var ids = Object.keys(selectedNoteIds);
+  if (ids.length === 0) return;
+
+  var allNotes = await getAllNotes();
+  var notesMap = {};
+  allNotes.forEach(function(n) { notesMap[n.id] = n; });
+
+  for (var i = 0; i < ids.length; i++) {
+    var note = notesMap[ids[i]];
+    if (!note) continue;
+    note.color = hexColor;
+    note.updatedAt = Date.now();
+    await saveLocalNote(note);
+  }
+
+  clearBulkSelection();
+  await renderNotes();
+  if (typeof scheduleSync === 'function') scheduleSync();
+  setStatus('Цвет обновлён (' + ids.length + ')');
+}
+
