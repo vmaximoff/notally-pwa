@@ -1121,18 +1121,33 @@ async function openPdfAttachment(att) {
   if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
   activePdfBlobUrl = URL.createObjectURL(blob);
 
-  // Android: iframe в мобильном Chrome не рендерит PDF, открываем напрямую в системном ридере
-  if (isAndroid) {
-    var win = window.open(activePdfBlobUrl, '_blank', 'noopener');
-    if (!win) {
-      var a = document.createElement('a');
-      a.href = activePdfBlobUrl;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.click();
+  // iOS и Android: используем системный Share с передачей реального File (обходит изоляцию blob: в WebAPK)
+  if ((isIos || isAndroid) && navigator.share && navigator.canShare) {
+    var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+    if (navigator.canShare({ files: [pdfFile] })) {
+      try {
+        await navigator.share({ files: [pdfFile], title: fileName });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
     }
+  }
+
+  if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
+  activePdfBlobUrl = URL.createObjectURL(blob);
+
+  // Fallback для Android без Web Share: прямое сохранение в Загрузки с системной плашкой «Открыть»
+  if (isAndroid) {
+    var dlLink = document.createElement('a');
+    dlLink.href = activePdfBlobUrl;
+    dlLink.download = fileName;
+    document.body.appendChild(dlLink);
+    dlLink.click();
+    document.body.removeChild(dlLink);
     return;
   }
+
 
   // Десктоп (macOS / Windows / Linux): открываем во встроенном модальном окне
   var modal = document.getElementById('pdfViewerModal');
