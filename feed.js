@@ -284,8 +284,9 @@ async function renderNotes(filter) {
       if (currentScreen === 'important' && !n.pinned) return false;
       if (activeTagFilter && (n.tags || []).indexOf(activeTagFilter) === -1) return false;
       if (!q) return true;
-      var tagsStr = (n.tags || []).join(' ');
-      var haystack = ((n.title || '') + ' ' + (n.body || '') + ' ' + tagsStr).toLowerCase();
+        var tagsStr = (n.tags || []).join(' ');
+      var docsStr = (n.attachments || []).map(function(a) { return a.name || ''; }).join(' ');
+      var haystack = ((n.title || '') + ' ' + (n.body || '') + ' ' + tagsStr + ' ' + docsStr).normalize('NFC').toLowerCase();
       return haystack.indexOf(q) !== -1;
     })
     .sort(function(a, b) { return b.updatedAt - a.updatedAt; });
