@@ -700,17 +700,22 @@ function selectAllVisibleNotes() {
   updateBulkActionBar();
 }
 
+
 async function deleteSelectedNotesBulk() {
   var ids = Object.keys(selectedNoteIds);
   if (ids.length === 0) return;
 
   var isTrashScreen = (currentScreen === 'trash');
-  var confirmMsg = isTrashScreen
-    ? ('Стереть навсегда выбранные заметки (' + ids.length + ' шт.) и их файлы без возможности восстановления?')
-    : ('Переместить выбранные заметки (' + ids.length + ' шт.) в корзину?');
 
-  var ok = await appConfirm(confirmMsg, isTrashScreen ? 'Стереть навсегда' : 'Удалить');
-  if (!ok) return;
+  // В обычных разделах переносим в Корзину сразу без лишнего окна подтверждения;
+  // подтверждение спрашиваем только при безвозвратном стирании внутри Корзины
+  if (isTrashScreen) {
+    var confirmMsg = 'Стереть навсегда выбранные заметки (' + ids.length + ' шт.) и их файлы без возможности восстановления?';
+    var ok = (typeof appConfirm === 'function')
+      ? await appConfirm(confirmMsg, 'Стереть навсегда')
+      : window.confirm(confirmMsg);
+    if (!ok) return;
+  }
 
   var allNotes = await getAllNotes();
   var notesMap = {};
@@ -766,6 +771,20 @@ async function deleteSelectedNotesBulk() {
   if (typeof scheduleSync === 'function') scheduleSync();
   setStatus(isTrashScreen ? ('Стерто навсегда: ' + ids.length) : ('Перемещено в корзину: ' + ids.length));
 }
+
+// Гарантированная обработка кликов по кнопкам панели массового выделения
+document.addEventListener('click', function(e) {
+  var target = e.target && e.target.closest ? e.target.closest('#bulkCancelBtn, #bulkSelectAllBtn, #bulkColorBtn, #bulkArchiveBtn, #bulkDeleteBtn') : null;
+  if (!target) return;
+  e.preventDefault();
+  e.stopPropagation();
+
+  if (target.id === 'bulkCancelBtn') clearBulkSelection();
+  else if (target.id === 'bulkSelectAllBtn') selectAllVisibleNotes();
+  else if (target.id === 'bulkColorBtn') toggleBulkColorPicker();
+  else if (target.id === 'bulkArchiveBtn') archiveSelectedNotesBulk();
+  else if (target.id === 'bulkDeleteBtn') deleteSelectedNotesBulk();
+});
 
 
 
