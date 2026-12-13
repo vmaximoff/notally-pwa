@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notally-pwa-v242';
+const CACHE_NAME = 'notally-pwa-v243';
 const ASSETS = [
   './',
   './index.html',
@@ -53,6 +53,7 @@ self.addEventListener('fetch', (e) => {
     url.includes('dropbox.com') ||
     url.includes('yandex.net') ||
     url.includes('yandex.ru') ||
+    url.includes('https://cloudflare.com') ||
     url.includes('workers.dev')
   ) return;
 
