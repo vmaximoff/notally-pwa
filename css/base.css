@@ -445,3 +445,54 @@ header {
   display: flex !important;
 }
 
+
+
+
+/* Единый стиль чекбоксов внутри карточек ленты и экрана задач */
+#notesGrid .card input[type="checkbox"],
+#tasksView input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 6px 0 0;
+  border-radius: 4.5px;
+  border: 1.7px solid rgba(128, 128, 128, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  vertical-align: middle;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+body.dark #notesGrid .card input[type="checkbox"],
+body.dark #tasksView input[type="checkbox"] {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Контрастная рамка на пастельных карточках в тёмной теме */
+body.dark #notesGrid .card[style*="background"] input[type="checkbox"] {
+  border-color: rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+#notesGrid .card input[type="checkbox"]:checked,
+#tasksView input[type="checkbox"]:checked {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+#notesGrid .card input[type="checkbox"]:checked::after,
+#tasksView input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 4.2px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
