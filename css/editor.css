@@ -896,3 +896,10 @@ body.dark #editorModal.eink-pastel .pdf-attachment-chip {
   border-radius: 4px;
 }
 
+#noteBlocks .block-row[data-type="subh"] .block-text {
+  font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 18.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  margin-top: 6px;
+}
