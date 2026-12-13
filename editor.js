@@ -1079,6 +1079,9 @@ function closePdfViewer() {
   }
 }
 
+
+
+
 async function openPdfAttachment(att) {
   if (!att || !att.hash) return;
   var rec = await getLocalImage(att.hash);
@@ -1100,6 +1103,9 @@ async function openPdfAttachment(att) {
   var fileName = att.name || 'document.pdf';
 
   var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  var isAndroid = /Android/i.test(navigator.userAgent);
+
+  // iOS: открываем системное меню Share для выбора приложения (Quick Look / Файлы)
   if (isIos && navigator.share && navigator.canShare) {
     var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
     if (navigator.canShare({ files: [pdfFile] })) {
@@ -1115,6 +1121,20 @@ async function openPdfAttachment(att) {
   if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
   activePdfBlobUrl = URL.createObjectURL(blob);
 
+  // Android: iframe в мобильном Chrome не рендерит PDF, открываем напрямую в системном ридере
+  if (isAndroid) {
+    var win = window.open(activePdfBlobUrl, '_blank', 'noopener');
+    if (!win) {
+      var a = document.createElement('a');
+      a.href = activePdfBlobUrl;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.click();
+    }
+    return;
+  }
+
+  // Десктоп (macOS / Windows / Linux): открываем во встроенном модальном окне
   var modal = document.getElementById('pdfViewerModal');
   var titleEl = document.getElementById('pdfViewerTitle');
   var frame = document.getElementById('pdfViewerFrame');
@@ -1143,6 +1163,7 @@ async function openPdfAttachment(att) {
     window.open(activePdfBlobUrl, '_blank', 'noopener');
   }
 }
+
 
 
 
