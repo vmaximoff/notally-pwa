@@ -715,7 +715,7 @@ async function deleteSelectedNotesBulk() {
     ? await appConfirm(confirmMsg, okLabel)
     : window.confirm(confirmMsg);
   if (!ok) return;
-  }
+  
 
   var allNotes = await getAllNotes();
   var notesMap = {};
