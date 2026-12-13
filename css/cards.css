@@ -874,3 +874,59 @@ body.dark .bulk-delete-btn {
     font-size: 14px;
   }
 }
+
+
+
+/* Единый современный стиль чекбоксов в редакторе и карточках */
+.block-row input[type="checkbox"],
+.card-check-row input[type="checkbox"],
+.task-item-row input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  border-radius: 5px;
+  border: 1.8px solid rgba(128, 128, 128, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+body.dark .block-row input[type="checkbox"],
+body.dark .card-check-row input[type="checkbox"],
+body.dark .task-item-row input[type="checkbox"] {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* На цветных пастельных заметках в тёмной теме делаем тёмную контрастную рамку */
+body.dark #editorModal.eink-pastel .block-row input[type="checkbox"],
+body.dark .card[style*="background"] input[type="checkbox"] {
+  border-color: rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Отмеченный чекбокс */
+.block-row input[type="checkbox"]:checked,
+.card-check-row input[type="checkbox"]:checked,
+.task-item-row input[type="checkbox"]:checked {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+
+.block-row input[type="checkbox"]:checked::after,
+.card-check-row input[type="checkbox"]:checked::after,
+.task-item-row input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1.5px;
+  width: 4.5px;
+  height: 9px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
