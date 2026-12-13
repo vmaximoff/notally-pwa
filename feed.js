@@ -709,7 +709,8 @@ async function deleteSelectedNotesBulk() {
     ? ('Стереть навсегда выбранные заметки (' + ids.length + ' шт.) и их файлы без возможности восстановления?')
     : ('Переместить выбранные заметки (' + ids.length + ' шт.) в корзину?');
 
-  if (!confirm(confirmMsg)) return;
+  var ok = await appConfirm(confirmMsg, isTrashScreen ? 'Стереть навсегда' : 'Удалить');
+  if (!ok) return;
 
   var allNotes = await getAllNotes();
   var notesMap = {};
