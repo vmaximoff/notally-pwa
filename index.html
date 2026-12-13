@@ -622,8 +622,8 @@
 <script src="./i18n.js"></script>
 
 
-<div class="modal-backdrop" id="customConfirmModal" style="display:none; z-index:2000;">
-  <div class="settings-card" style="max-width:340px; width:90%; padding:18px; border-radius:16px;">
+<div class="modal-backdrop" id="customConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:3000; align-items:center; justify-content:center;">
+  <div class="settings-card" style="max-width:340px; width:90%; padding:18px; border-radius:16px; background:var(--surface); border:1px solid var(--border); box-shadow:0 12px 32px rgba(0,0,0,0.28);">
     <div id="customConfirmText" style="font-size:15px; line-height:1.45; color:var(--text); margin-bottom:16px;"></div>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button type="button" class="fmt-btn" id="customConfirmCancelBtn" style="border-radius:999px; padding:7px 16px;">Отмена</button>
@@ -631,6 +631,7 @@
     </div>
   </div>
 </div>
+
 
   
 </body>
