@@ -757,62 +757,66 @@ if (menuDocsBtn) {
     scheduleSync();
   };
 
-  document.getElementById('purgeNoteBtn').onclick = async function() {
-    if (!currentNote) return;
-    var ok = await appConfirm('Стереть заметку и её файлы навсегда без возможности восстановления?', 'Стереть навсегда');
-    if (!ok) return;
+  var purgeBtn = document.getElementById('purgeNoteBtn');
+  if (purgeBtn) {
+    purgeBtn.onclick = async function() {
+      if (!currentNote) return;
+      var ok = await appConfirm('Стереть заметку и её файлы навсегда без возможности восстановления?', 'Стереть навсегда');
+      if (!ok) return;
 
-    // 1. Удаляем прикреплённые WebP-картинки из локальной базы
-    var imgsToRemove = (currentNote.images || []).slice();
-    for (var i = 0; i < imgsToRemove.length; i++) {
-      await deleteLocalImage(imgsToRemove[i]);
-    }
-
-    // 2. Удаляем прикреплённые PDF-файлы из локальной базы
-    var attsToRemove = (currentNote.attachments || []).slice();
-    for (var j = 0; j < attsToRemove.length; j++) {
-      if (attsToRemove[j] && attsToRemove[j].hash) {
-        await deleteLocalImage(attsToRemove[j].hash);
+      // 1. Удаляем прикреплённые WebP-картинки из локальной базы
+      var imgsToRemove = (currentNote.images || []).slice();
+      for (var i = 0; i < imgsToRemove.length; i++) {
+        await deleteLocalImage(imgsToRemove[i]);
       }
-    }
 
-    // 3. Сохраняем «надгробие» (purged: true), чтобы синхронизация удалила заметку и в облаке
-    var idToPurge = currentNote.id;
-    currentNote = null;
+      // 2. Удаляем прикреплённые PDF-файлы из локальной базы
+      var attsToRemove = (currentNote.attachments || []).slice();
+      for (var j = 0; j < attsToRemove.length; j++) {
+        if (attsToRemove[j] && attsToRemove[j].hash) {
+          await deleteLocalImage(attsToRemove[j].hash);
+        }
+      }
 
-    var modal = document.getElementById('editorModal');
-    if (modal) modal.classList.remove('open');
-    if (typeof highlightActiveCard === 'function') highlightActiveCard();
+      // 3. Сохраняем «надгробие» (purged: true), чтобы синхронизация удалила заметку и в облаке
+      var idToPurge = currentNote.id;
+      currentNote = null;
 
-    await saveLocalNote({
-      id: idToPurge,
-      title: '',
-      body: '',
-      tags: [],
-      links: [],
-      images: [],
-      attachments: [],
-      color: '#ffffff',
-      pinned: false,
-      archived: false,
-      deleted: true,
-      purged: true,
-      updatedAt: Date.now()
-    });
+      var modal = document.getElementById('editorModal');
+      if (modal) modal.classList.remove('open');
+      if (typeof highlightActiveCard === 'function') highlightActiveCard();
 
-    if (typeof removeBacklinksToNote === 'function') {
-      await removeBacklinksToNote(idToPurge);
-    }
+      await saveLocalNote({
+        id: idToPurge,
+        title: '',
+        body: '',
+        tags: [],
+        links: [],
+        images: [],
+        attachments: [],
+        color: '#ffffff',
+        pinned: false,
+        archived: false,
+        deleted: true,
+        purged: true,
+        updatedAt: Date.now()
+      });
 
-    await renderNotes();
-    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
-    if (typeof updateNotesBadge === 'function') await updateNotesBadge();
-    if (typeof updateTasksBadge === 'function') await updateTasksBadge();
-    if (typeof updatePhotosBadge === 'function') await updatePhotosBadge();
-    if (typeof updateDocsBadge === 'function') await updateDocsBadge();
-    if (typeof scheduleSync === 'function') scheduleSync();
-    setStatus('Заметка стёрта навсегда');
-  };
+      if (typeof removeBacklinksToNote === 'function') {
+        await removeBacklinksToNote(idToPurge);
+      }
+
+      await renderNotes();
+      if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+      if (typeof updateNotesBadge === 'function') await updateNotesBadge();
+      if (typeof updateTasksBadge === 'function') await updateTasksBadge();
+      if (typeof updatePhotosBadge === 'function') await updatePhotosBadge();
+      if (typeof updateDocsBadge === 'function') await updateDocsBadge();
+      if (typeof scheduleSync === 'function') scheduleSync();
+      setStatus('Заметка стёрта навсегда');
+    };
+  }
+
 
 
   
