@@ -1115,12 +1115,12 @@ async function openPdfAttachment(att) {
   if (!att || !att.hash) return;
   var rec = await getLocalImage(att.hash);
   if (!rec && typeof ensureCloudImageLocal === 'function') {
-    setStatus('Загрузка PDF из облака...');
+    setStatus('Загрузка документа из облака...');
     rec = await ensureCloudImageLocal(att.hash);
     setStatus('Готово');
   }
   if (!rec || (!rec.base64 && !rec.dataUrl)) {
-    alert('Не удалось загрузить PDF-файл');
+    alert('Не удалось загрузить файл');
     return;
   }
 
@@ -1128,9 +1128,49 @@ async function openPdfAttachment(att) {
   var bin = atob(b64);
   var arr = new Uint8Array(bin.length);
   for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-  var blob = new Blob([arr], { type: 'application/pdf' });
-  var fileName = att.name || 'document.pdf';
 
+  var fileName = att.name || 'document.pdf';
+  var lower = fileName.toLowerCase();
+  var isWord = /\.(docx?|odt|rtf)$/i.test(lower) || (att.mimeType && (att.mimeType.indexOf('word') !== -1 || att.mimeType.indexOf('opendocument.text') !== -1));
+  var isExcel = /\.(xlsx?|ods|csv)$/i.test(lower) || (att.mimeType && (att.mimeType.indexOf('excel') !== -1 || att.mimeType.indexOf('spreadsheet') !== -1));
+  var isOfficeDoc = isWord || isExcel;
+
+  var mime = 'application/pdf';
+  if (lower.endsWith('.docx')) mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  else if (lower.endsWith('.doc')) mime = 'application/msword';
+  else if (lower.endsWith('.xlsx')) mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  else if (lower.endsWith('.xls')) mime = 'application/vnd.ms-excel';
+  else if (lower.endsWith('.odt')) mime = 'application/vnd.oasis.opendocument.text';
+  else if (lower.endsWith('.ods')) mime = 'application/vnd.oasis.opendocument.spreadsheet';
+  else if (att.mimeType) mime = att.mimeType;
+
+  var blob = new Blob([arr], { type: mime });
+
+  // Для Word, Excel и OpenDocument на телефонах открываем системное меню «Открыть в...», на ПК — сразу скачиваем
+  if (isOfficeDoc) {
+    if (navigator.share && navigator.canShare) {
+      var docFile = new File([blob], fileName, { type: mime });
+      if (navigator.canShare({ files: [docFile] })) {
+        try {
+          await navigator.share({ files: [docFile], title: fileName });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+    }
+    var docUrl = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = docUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(docUrl); }, 5000);
+    return;
+  }
+
+  // Для PDF открываем встроенный просмотрщик страниц
   if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
   activePdfBlobUrl = URL.createObjectURL(blob);
 
@@ -1196,6 +1236,7 @@ async function openPdfAttachment(att) {
     pagesBox.innerHTML = '<div style="color:#fff; padding:24px; text-align:center;">Не удалось отрисовать PDF внутри окна.<br>Нажмите «Поделиться» или «Скачать» вверху.</div>';
   }
 }
+
 
 
 
