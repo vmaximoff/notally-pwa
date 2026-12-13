@@ -1,3 +1,36 @@
+window.appConfirm = function(message, okLabel) {
+  return new Promise(function(resolve) {
+    var modal = document.getElementById('customConfirmModal');
+    var textEl = document.getElementById('customConfirmText');
+    var okBtn = document.getElementById('customConfirmOkBtn');
+    var cancelBtn = document.getElementById('customConfirmCancelBtn');
+
+    if (!modal || !textEl || !okBtn || !cancelBtn) {
+      resolve(window.confirm(message));
+      return;
+    }
+
+    textEl.textContent = message;
+    okBtn.textContent = okLabel || 'Удалить';
+    modal.style.display = 'flex';
+
+    function cleanup(result) {
+      modal.style.display = 'none';
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      modal.onclick = null;
+      resolve(result);
+    }
+
+    okBtn.onclick = function() { cleanup(true); };
+    cancelBtn.onclick = function() { cleanup(false); };
+    modal.onclick = function(e) {
+      if (e.target === modal) cleanup(false);
+    };
+  });
+};
+
+
 function openDrawer() {
   document.getElementById('sideDrawer').classList.add('open');
   document.getElementById('drawerBackdrop').classList.add('open');
