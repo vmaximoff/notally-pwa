@@ -210,6 +210,15 @@ function bindUIEvents() {
   }
 
 
+  var bulkColorBtn = document.getElementById('bulkColorBtn');
+  if (bulkColorBtn) {
+    bulkColorBtn.onclick = function() { toggleBulkColorPicker(); };
+  }
+
+  var bulkArchiveBtn = document.getElementById('bulkArchiveBtn');
+  if (bulkArchiveBtn) {
+    bulkArchiveBtn.onclick = function() { archiveSelectedNotesBulk(); };
+  }
 
 
   
