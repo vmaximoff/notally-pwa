@@ -932,27 +932,27 @@ if (menuDocsBtn) {
 
   document.getElementById('deleteNoteBtn').onclick = function() {
     if (!currentNote) return;
-    var titlePreview = document.getElementById('noteTitle').value.trim();
+        var titlePreview = document.getElementById('noteTitle').value.trim();
     document.getElementById('confirmNoteName').textContent = titlePreview
       ? 'Заметка «' + titlePreview + '» будет удалена.'
       : 'Эта заметка будет удалена.';
-    document.getElementById('Modal').classList.add('open');
+    document.getElementById('confirmModal').classList.add('open');
   };
   document.getElementById('cancelDeleteBtn').onclick = function() {
-    document.getElementById('Modal').classList.remove('open');
+    document.getElementById('confirmModal').classList.remove('open');
   };
-  document.getElementById('Modal').onclick = function(e) {
-    if (e.target.id === 'Modal') document.getElementById('Modal').classList.remove('open');
+  document.getElementById('confirmModal').onclick = function(e) {
+    if (e.target.id === 'confirmModal') document.getElementById('confirmModal').classList.remove('open');
   };
 
-  
-  document.getElementById('DeleteBtn').onclick = async function() {
-    document.getElementById('Modal').classList.remove('open');
+  document.getElementById('confirmDeleteBtn').onclick = async function() {
+    document.getElementById('confirmModal').classList.remove('open');
     if (!currentNote) return;
     var deletedId = currentNote.id;
     currentNote.deleted = true;
     currentNote.archived = false;
     currentNote.pinned = false;
+
     currentNote.updatedAt = Date.now();
     await saveLocalNote(currentNote);
     await removeBacklinksToNote(deletedId);
