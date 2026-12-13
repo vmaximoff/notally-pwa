@@ -759,7 +759,8 @@ if (menuDocsBtn) {
 
   document.getElementById('purgeNoteBtn').onclick = async function() {
     if (!currentNote) return;
-    if (!confirm('Стереть заметку и её фото навсегда без возможности восстановления?')) return;
+    var ok = await appConfirm('Стереть заметку и её файлы навсегда без возможности восстановления?', 'Стереть навсегда');
+    if (!ok) return;
 
     // 1. Удаляем прикреплённые WebP-картинки из локальной базы
     var imgsToRemove = (currentNote.images || []).slice();
@@ -767,30 +768,52 @@ if (menuDocsBtn) {
       await deleteLocalImage(imgsToRemove[i]);
     }
 
-    // 2. Оставляем лёгкое «надгробие» для синхронизации удаления между устройствами
-    var tombstone = {
-      id: currentNote.id,
+    // 2. Удаляем прикреплённые PDF-файлы из локальной базы
+    var attsToRemove = (currentNote.attachments || []).slice();
+    for (var j = 0; j < attsToRemove.length; j++) {
+      if (attsToRemove[j] && attsToRemove[j].hash) {
+        await deleteLocalImage(attsToRemove[j].hash);
+      }
+    }
+
+    // 3. Сохраняем «надгробие» (purged: true), чтобы синхронизация удалила заметку и в облаке
+    var idToPurge = currentNote.id;
+    currentNote = null;
+
+    var modal = document.getElementById('editorModal');
+    if (modal) modal.classList.remove('open');
+    if (typeof highlightActiveCard === 'function') highlightActiveCard();
+
+    await saveLocalNote({
+      id: idToPurge,
       title: '',
       body: '',
       tags: [],
       links: [],
       images: [],
+      attachments: [],
       color: '#ffffff',
       pinned: false,
+      archived: false,
       deleted: true,
       purged: true,
       updatedAt: Date.now()
-    };
+    });
 
-    await saveLocalNote(tombstone);
-    await removeBacklinksToNote(currentNote.id);
+    if (typeof removeBacklinksToNote === 'function') {
+      await removeBacklinksToNote(idToPurge);
+    }
 
-    
-    document.getElementById('editorModal').classList.remove('open');
     await renderNotes();
     if (typeof updateMenuBadges === 'function') await updateMenuBadges();
-    scheduleSync();
+    if (typeof updateNotesBadge === 'function') await updateNotesBadge();
+    if (typeof updateTasksBadge === 'function') await updateTasksBadge();
+    if (typeof updatePhotosBadge === 'function') await updatePhotosBadge();
+    if (typeof updateDocsBadge === 'function') await updateDocsBadge();
+    if (typeof scheduleSync === 'function') scheduleSync();
+    setStatus('Заметка стёрта навсегда');
   };
+
 
   
   // Форматирование и лайтбокс
@@ -909,18 +932,18 @@ if (menuDocsBtn) {
     document.getElementById('confirmNoteName').textContent = titlePreview
       ? 'Заметка «' + titlePreview + '» будет удалена.'
       : 'Эта заметка будет удалена.';
-    document.getElementById('confirmModal').classList.add('open');
+    document.getElementById('Modal').classList.add('open');
   };
   document.getElementById('cancelDeleteBtn').onclick = function() {
-    document.getElementById('confirmModal').classList.remove('open');
+    document.getElementById('Modal').classList.remove('open');
   };
-  document.getElementById('confirmModal').onclick = function(e) {
-    if (e.target.id === 'confirmModal') document.getElementById('confirmModal').classList.remove('open');
+  document.getElementById('Modal').onclick = function(e) {
+    if (e.target.id === 'Modal') document.getElementById('Modal').classList.remove('open');
   };
 
   
-  document.getElementById('confirmDeleteBtn').onclick = async function() {
-    document.getElementById('confirmModal').classList.remove('open');
+  document.getElementById('DeleteBtn').onclick = async function() {
+    document.getElementById('Modal').classList.remove('open');
     if (!currentNote) return;
     var deletedId = currentNote.id;
     currentNote.deleted = true;
