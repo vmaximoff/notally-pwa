@@ -1064,6 +1064,21 @@ function formatBytesShort(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1) + ' МБ';
 }
 
+
+
+var activePdfBlobUrl = null;
+
+function closePdfViewer() {
+  var modal = document.getElementById('pdfViewerModal');
+  var frame = document.getElementById('pdfViewerFrame');
+  if (frame) frame.src = 'about:blank';
+  if (modal) modal.style.display = 'none';
+  if (activePdfBlobUrl) {
+    URL.revokeObjectURL(activePdfBlobUrl);
+    activePdfBlobUrl = null;
+  }
+}
+
 async function openPdfAttachment(att) {
   if (!att || !att.hash) return;
   var rec = await getLocalImage(att.hash);
@@ -1084,11 +1099,8 @@ async function openPdfAttachment(att) {
   var blob = new Blob([arr], { type: 'application/pdf' });
   var fileName = att.name || 'document.pdf';
 
-  // На мобильных устройствах в standalone PWA используем нативный Share / Просмотр, на ПК — новую вкладку
-  var blobUrl = URL.createObjectURL(blob);
-  var isIosStandalone = /iPad|iPhone|iPod/.test(navigator.userAgent) && (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone);
-
-  if (isIosStandalone && navigator.share && navigator.canShare) {
+  var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isIos && navigator.share && navigator.canShare) {
     var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
     if (navigator.canShare({ files: [pdfFile] })) {
       try {
@@ -1100,19 +1112,41 @@ async function openPdfAttachment(att) {
     }
   }
 
-  var win = window.open(blobUrl, '_blank', 'noopener');
-  if (!win) {
-    var a = document.createElement('a');
-    a.href = blobUrl;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.click();
+  if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
+  activePdfBlobUrl = URL.createObjectURL(blob);
+
+  var modal = document.getElementById('pdfViewerModal');
+  var titleEl = document.getElementById('pdfViewerTitle');
+  var frame = document.getElementById('pdfViewerFrame');
+  var dlBtn = document.getElementById('pdfViewerDownloadBtn');
+  var closeBtn = document.getElementById('pdfViewerCloseBtn');
+
+  if (modal && frame) {
+    if (titleEl) titleEl.textContent = fileName;
+    frame.src = activePdfBlobUrl;
+    modal.style.display = 'flex';
+
+    if (dlBtn) {
+      dlBtn.onclick = function() {
+        var a = document.createElement('a');
+        a.href = activePdfBlobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+    }
+    if (closeBtn) {
+      closeBtn.onclick = closePdfViewer;
+    }
+  } else {
+    window.open(activePdfBlobUrl, '_blank', 'noopener');
   }
-
-
-  var blobUrl = URL.createObjectURL(blob);
-  window.open(blobUrl, '_blank', 'noopener');
 }
+
+
+
+
 
 function renderEditorAttachments() {
   var box = document.getElementById('editorAttachments');
