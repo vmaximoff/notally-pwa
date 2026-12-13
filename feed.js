@@ -706,15 +706,15 @@ async function deleteSelectedNotesBulk() {
   if (ids.length === 0) return;
 
   var isTrashScreen = (currentScreen === 'trash');
+  var confirmMsg = isTrashScreen
+    ? ('Стереть навсегда выбранные заметки (' + ids.length + ' шт.) и их файлы без возможности восстановления?')
+    : ('Удалить в Корзину выбранные заметки (' + ids.length + ' шт.)?');
+  var okLabel = isTrashScreen ? 'Стереть навсегда' : 'В Корзину';
 
-  // В обычных разделах переносим в Корзину сразу без лишнего окна подтверждения;
-  // подтверждение спрашиваем только при безвозвратном стирании внутри Корзины
-  if (isTrashScreen) {
-    var confirmMsg = 'Стереть навсегда выбранные заметки (' + ids.length + ' шт.) и их файлы без возможности восстановления?';
-    var ok = (typeof appConfirm === 'function')
-      ? await appConfirm(confirmMsg, 'Стереть навсегда')
-      : window.confirm(confirmMsg);
-    if (!ok) return;
+  var ok = (typeof appConfirm === 'function')
+    ? await appConfirm(confirmMsg, okLabel)
+    : window.confirm(confirmMsg);
+  if (!ok) return;
   }
 
   var allNotes = await getAllNotes();
