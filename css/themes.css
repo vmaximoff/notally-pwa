@@ -289,3 +289,14 @@ body.dark #editorModal.eink-pastel .modal-header .icon-btn {
   color: #f5f5f5 !important;
 }
 
+/* Контрастный тёмный текст внутри пастельных заметок в тёмной теме */
+body.dark #editorModal.eink-pastel .editor-scroll-area,
+body.dark #editorModal.eink-pastel #noteTitle,
+body.dark #editorModal.eink-pastel .block-text {
+  color: #1f2024 !important;
+}
+
+body.dark #editorModal.eink-pastel .editor-date,
+body.dark #editorModal.eink-pastel .block-prefix {
+  color: rgba(31, 32, 36, 0.65) !important;
+}
