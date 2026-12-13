@@ -533,7 +533,7 @@ async function renderDocsDirectory(filter) {
   view.innerHTML = '';
 
   var allNotes = await getAllNotes();
-  var q = filter.trim().toLowerCase();
+  var q = filter.trim().normalize('NFC').toLowerCase();
 
   var items = [];
   allNotes.forEach(function(note) {
@@ -542,10 +542,10 @@ async function renderDocsDirectory(filter) {
     var ts = getNoteCreatedTimestamp(note);
     note.attachments.forEach(function(att) {
       if (!att || !att.hash) return;
-      var docName = att.name || 'Документ.pdf';
+      var docName = (att.name || 'Документ.pdf').normalize('NFC');
       if (q) {
         var tagsStr = (note.tags || []).join(' ');
-        var haystack = (docName + ' ' + (note.title || '') + ' ' + tagsStr).toLowerCase();
+        var haystack = (docName + ' ' + (note.title || '') + ' ' + tagsStr).normalize('NFC').toLowerCase();
         if (haystack.indexOf(q) === -1) return;
       }
       items.push({
@@ -641,6 +641,7 @@ async function renderDocsDirectory(filter) {
     });
   }
 }
+
 
 
 
