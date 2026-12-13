@@ -524,21 +524,85 @@ function renderEditorBlocks(bodyText) {
 
 
 
+function getSelectedBlockRows() {
+  var container = document.getElementById('noteBlocks');
+  if (!container) return [];
+  var sel = window.getSelection();
+  if (!sel || !sel.rangeCount) {
+    var single = getCurrentBlockRow() || container.lastElementChild;
+    return single ? [single] : [];
+  }
+
+  var range = sel.getRangeAt(0);
+  if (range.collapsed) {
+    var cur = getCurrentBlockRow() || container.lastElementChild;
+    return cur ? [cur] : [];
+  }
+
+  var rows = Array.from(container.querySelectorAll('.block-row'));
+  var matched = rows.filter(function(row) {
+    try {
+      return range.intersectsNode(row);
+    } catch (e) {
+      return false;
+    }
+  });
+
+  if (matched.length === 0) {
+    var fallback = getCurrentBlockRow() || container.lastElementChild;
+    return fallback ? [fallback] : [];
+  }
+  return matched;
+}
+
 function setActiveBlockType(newType) {
   var container = document.getElementById('noteBlocks');
-  var target = getCurrentBlockRow() || container.lastElementChild;
-  if (!target) {
+  if (!container) return;
+
+  var rows = getSelectedBlockRows();
+  if (rows.length === 0) {
     var fresh = createBlockRow(newType, '', false);
     container.appendChild(fresh);
     focusBlockText(fresh.querySelector('.block-text'), false);
     return;
   }
-  var currentText = target.querySelector('.block-text').textContent;
-  var finalType = (target.dataset.type === newType) ? 'text' : newType;
-  var replacement = createBlockRow(finalType, currentText, false);
-  container.replaceChild(replacement, target);
-  focusBlockText(replacement.querySelector('.block-text'), true);
+
+  // Если ВСЕ выделенные строки уже имеют этот тип — возвращаем их в обычный текст, иначе переводим все в newType
+  var allAlreadyTarget = rows.every(function(r) {
+    return (r.dataset.type || 'text') === newType;
+  });
+  var finalType = allAlreadyTarget ? 'text' : newType;
+
+  var newRows = [];
+  rows.forEach(function(target) {
+    var ed = target.querySelector('.block-text');
+    var currentText = ed ? ed.textContent : '';
+    var wasChecked = (target.dataset.type === 'check' && target.classList.contains('done'));
+    var replacement = createBlockRow(finalType, currentText, finalType === 'check' ? wasChecked : false);
+    container.replaceChild(replacement, target);
+    newRows.push(replacement);
+  });
+
+  if (newRows.length === 1) {
+    focusBlockText(newRows[0].querySelector('.block-text'), true);
+  } else if (newRows.length > 1) {
+    var firstEd = newRows[0].querySelector('.block-text');
+    var lastEd = newRows[newRows.length - 1].querySelector('.block-text');
+    if (firstEd && lastEd) {
+      firstEd.focus();
+      var sel = window.getSelection();
+      var multiRange = document.createRange();
+      multiRange.setStart(firstEd, 0);
+      multiRange.setEnd(lastEd, lastEd.childNodes.length);
+      sel.removeAllRanges();
+      sel.addRange(multiRange);
+    }
+  }
+
+  if (typeof updateFormatBarState === 'function') updateFormatBarState();
+  if (typeof updateEditorMetaBar === 'function') updateEditorMetaBar();
 }
+
 
 
 function toggleInlineMarker(marker) {
