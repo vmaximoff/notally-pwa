@@ -1,4 +1,4 @@
-const CACHE_NAME = 'notally-pwa-v253';
+const CACHE_NAME = 'notally-pwa-v255';
 const ASSETS = [
   './',
   './index.html',
@@ -27,9 +27,14 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // Кэшируем каждый файл по отдельности, чтобы 404 на одном файле (например, иконке) не срывал весь оффлайн-кэш
+      await Promise.all(
+        ASSETS.map((url) =>
+          cache.add(url).catch((err) => console.warn('SW skip asset:', url, err))
+        )
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
@@ -53,11 +58,14 @@ self.addEventListener('fetch', (e) => {
     url.includes('dropbox.com') ||
     url.includes('yandex.net') ||
     url.includes('yandex.ru') ||
-    url.includes('https://cloudflare.com') ||
     url.includes('workers.dev')
   ) return;
 
-  if (url.includes('https://googleapis.com') || url.includes('https://gstatic.com')) {
+  if (
+    url.includes('https://googleapis.com') ||
+    url.includes('https://gstatic.com') ||
+    url.includes('https://cloudflare.com')
+  ) {
     e.respondWith(
       caches.open(CACHE_NAME).then((cache) => {
         return cache.match(e.request).then((cached) => {
@@ -71,7 +79,17 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Строгий Cache-First для мгновенного оффлайн-старта без ожидания сети
+  // Для главного экрана (навигации) при отсутствии сети всегда гарантированно отдаём кэш index.html
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      caches.match('./index.html', { ignoreSearch: true })
+        .then((cached) => cached || caches.match('./', { ignoreSearch: true }))
+        .then((cached) => cached || fetch(e.request))
+    );
+    return;
+  }
+
+  // Строгий Cache-First для всех локальных скриптов и стилей
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
