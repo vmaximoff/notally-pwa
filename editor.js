@@ -1068,19 +1068,48 @@ function formatBytesShort(bytes) {
 
 var activePdfBlobUrl = null;
 
+
+
+
+
+
+var activePdfBlobUrl = null;
+var pdfJsLoadingPromise = null;
+
+function ensurePdfJsLoaded() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfJsLoadingPromise) return pdfJsLoadingPromise;
+
+  pdfJsLoadingPromise = new Promise(function(resolve, reject) {
+    var script = document.createElement('script');
+    script.src = 'https://cloudflare.com';
+    script.onload = function() {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+        resolve(window.pdfjsLib);
+      } else {
+        reject(new Error('PDF.js init failed'));
+      }
+    };
+    script.onerror = function() {
+      pdfJsLoadingPromise = null;
+      reject(new Error('Не удалось загрузить модуль просмотра PDF'));
+    };
+    document.head.appendChild(script);
+  });
+  return pdfJsLoadingPromise;
+}
+
 function closePdfViewer() {
   var modal = document.getElementById('pdfViewerModal');
-  var frame = document.getElementById('pdfViewerFrame');
-  if (frame) frame.src = 'about:blank';
+  var pagesBox = document.getElementById('pdfViewerPages');
+  if (pagesBox) pagesBox.innerHTML = '';
   if (modal) modal.style.display = 'none';
   if (activePdfBlobUrl) {
     URL.revokeObjectURL(activePdfBlobUrl);
     activePdfBlobUrl = null;
   }
 }
-
-
-
 
 async function openPdfAttachment(att) {
   if (!att || !att.hash) return;
@@ -1102,82 +1131,72 @@ async function openPdfAttachment(att) {
   var blob = new Blob([arr], { type: 'application/pdf' });
   var fileName = att.name || 'document.pdf';
 
-  var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
-  var isAndroid = /Android/i.test(navigator.userAgent);
-
-  // iOS: открываем системное меню Share для выбора приложения (Quick Look / Файлы)
-  if (isIos && navigator.share && navigator.canShare) {
-    var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
-    if (navigator.canShare({ files: [pdfFile] })) {
-      try {
-        await navigator.share({ files: [pdfFile], title: fileName });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-  }
-
   if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
   activePdfBlobUrl = URL.createObjectURL(blob);
 
-  // iOS и Android: используем системный Share с передачей реального File (обходит изоляцию blob: в WebAPK)
-  if ((isIos || isAndroid) && navigator.share && navigator.canShare) {
-    var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
-    if (navigator.canShare({ files: [pdfFile] })) {
-      try {
-        await navigator.share({ files: [pdfFile], title: fileName });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
-      }
-    }
-  }
-
-  if (activePdfBlobUrl) URL.revokeObjectURL(activePdfBlobUrl);
-  activePdfBlobUrl = URL.createObjectURL(blob);
-
-  // Fallback для Android без Web Share: прямое сохранение в Загрузки с системной плашкой «Открыть»
-  if (isAndroid) {
-    var dlLink = document.createElement('a');
-    dlLink.href = activePdfBlobUrl;
-    dlLink.download = fileName;
-    document.body.appendChild(dlLink);
-    dlLink.click();
-    document.body.removeChild(dlLink);
-    return;
-  }
-
-
-  // Десктоп (macOS / Windows / Linux): открываем во встроенном модальном окне
   var modal = document.getElementById('pdfViewerModal');
   var titleEl = document.getElementById('pdfViewerTitle');
-  var frame = document.getElementById('pdfViewerFrame');
+  var pagesBox = document.getElementById('pdfViewerPages');
   var dlBtn = document.getElementById('pdfViewerDownloadBtn');
+  var shareBtn = document.getElementById('pdfViewerShareBtn');
   var closeBtn = document.getElementById('pdfViewerCloseBtn');
 
-  if (modal && frame) {
-    if (titleEl) titleEl.textContent = fileName;
-    frame.src = activePdfBlobUrl;
-    modal.style.display = 'flex';
+  if (!modal || !pagesBox) return;
 
-    if (dlBtn) {
-      dlBtn.onclick = function() {
-        var a = document.createElement('a');
-        a.href = activePdfBlobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      };
+  if (titleEl) titleEl.textContent = fileName;
+  pagesBox.innerHTML = '<div style="color:#fff; padding:24px; font-size:14px;">Открытие документа...</div>';
+  modal.style.display = 'flex';
+
+  if (closeBtn) closeBtn.onclick = closePdfViewer;
+  if (dlBtn) {
+    dlBtn.onclick = function() {
+      var a = document.createElement('a');
+      a.href = activePdfBlobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+  }
+
+  var pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+  if (shareBtn && navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    shareBtn.style.display = '';
+    shareBtn.onclick = async function() {
+      try { await navigator.share({ files: [pdfFile], title: fileName }); } catch (e) {}
+    };
+  } else if (shareBtn) {
+    shareBtn.style.display = 'none';
+  }
+
+  try {
+    var pdfjs = await ensurePdfJsLoaded();
+    var pdfDoc = await pdfjs.getDocument({ data: arr }).promise;
+    pagesBox.innerHTML = '';
+
+    var containerWidth = Math.min(window.innerWidth - 24, 860);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    for (var pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+      var page = await pdfDoc.getPage(pageNum);
+      var unscaledViewport = page.getViewport({ scale: 1 });
+      var scale = (containerWidth / unscaledViewport.width) * dpr;
+      var viewport = page.getViewport({ scale: scale });
+
+      var canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = Math.round(viewport.width / dpr) + 'px';
+      pagesBox.appendChild(canvas);
+
+      var ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
     }
-    if (closeBtn) {
-      closeBtn.onclick = closePdfViewer;
-    }
-  } else {
-    window.open(activePdfBlobUrl, '_blank', 'noopener');
+  } catch (err) {
+    pagesBox.innerHTML = '<div style="color:#fff; padding:24px; text-align:center;">Не удалось отрисовать PDF внутри окна.<br>Нажмите «Поделиться» или «Скачать» вверху.</div>';
   }
 }
+
 
 
 
