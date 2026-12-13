@@ -224,12 +224,30 @@ async function readPdfFileWithHash(file) {
   }
   var b64 = btoa(binChunks.join(''));
 
+  var lowerName = (file.name || '').toLowerCase();
+  var mime = file.type || 'application/pdf';
+  if (lowerName.endsWith('.docx')) {
+    mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  } else if (lowerName.endsWith('.doc')) {
+    mime = 'application/msword';
+  } else if (lowerName.endsWith('.xlsx')) {
+    mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  } else if (lowerName.endsWith('.xls')) {
+    mime = 'application/vnd.ms-excel';
+  } else if (lowerName.endsWith('.odt')) {
+    mime = 'application/vnd.oasis.opendocument.text';
+  } else if (lowerName.endsWith('.ods')) {
+    mime = 'application/vnd.oasis.opendocument.spreadsheet';
+  }
+
   return {
     hash: hashHex,
     base64: b64,
-    dataUrl: 'data:application/pdf;base64,' + b64,
+    dataUrl: 'data:' + mime + ';base64,' + b64,
+    mimeType: mime,
     name: file.name || 'document.pdf',
     size: file.size
   };
 }
+
 
