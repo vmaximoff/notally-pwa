@@ -605,6 +605,21 @@
 </div>
 
 
+
+<div class="pdf-viewer-modal" id="pdfViewerModal" style="display:none;">
+  <div class="pdf-viewer-header">
+    <span class="pdf-viewer-title" id="pdfViewerTitle">Документ.pdf</span>
+    <div class="pdf-viewer-actions">
+      <button type="button" class="fmt-btn" id="pdfViewerDownloadBtn">Скачать</button>
+      <button type="button" class="icon-btn" id="pdfViewerCloseBtn" title="Закрыть">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <iframe id="pdfViewerFrame" class="pdf-viewer-frame" title="Просмотр PDF"></iframe>
+</div>
+
+  
   
 <script src="./db.js"></script>
 <script src="./utils.js"></script>
