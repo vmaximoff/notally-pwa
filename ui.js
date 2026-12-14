@@ -1250,7 +1250,90 @@ document.getElementById('menuTasksBtn').onclick = function() {
     };
   }
 
+}
 
 
-  
+// 1. Горячие клавиши для десктопа (Поиск, Новая заметка, Esc)
+document.addEventListener('keydown', function(e) {
+  var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+  var isTyping = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable));
+
+  // Esc: поочерёдно закрывает активные окна и режимы
+  if (e.key === 'Escape') {
+    var confirmModal = document.getElementById('customConfirmModal');
+    if (confirmModal && confirmModal.style.display !== 'none') {
+      var cancelBtn = document.getElementById('customConfirmCancelBtn');
+      if (cancelBtn) cancelBtn.click();
+      return;
+    }
+
+    var pdfModal = document.getElementById('pdfViewerModal');
+    if (pdfModal && pdfModal.style.display !== 'none') {
+      if (typeof closePdfViewer === 'function') closePdfViewer();
+      return;
+    }
+
+    var lightbox = document.getElementById('lightboxModal');
+    if (lightbox && (lightbox.classList.contains('open') || lightbox.style.display === 'flex')) {
+      lightbox.classList.remove('open');
+      lightbox.style.display = 'none';
+      return;
+    }
+
+    if (typeof isBulkSelectMode !== 'undefined' && isBulkSelectMode) {
+      if (typeof clearBulkSelection === 'function') clearBulkSelection();
+      return;
+    }
+
+    var editorModal = document.getElementById('editorModal');
+    if (editorModal && editorModal.classList.contains('open')) {
+      var closeEditor = document.getElementById('closeEditorBtn');
+      if (closeEditor) closeEditor.click();
+      return;
+    }
+  }
+
+  // Ctrl/Cmd + K или '/' (вне поля ввода) -> фокус в строку поиска
+  if (((e.ctrlKey || e.metaKey) && e.code === 'KeyK') || (!isTyping && e.key === '/')) {
+    var searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+    return;
+  }
+
+  // Ctrl/Cmd + N или клавиша 'N' (вне поля ввода) -> создать новую заметку
+  if (((e.ctrlKey || e.metaKey) && e.code === 'KeyN') || (!isTyping && !e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyN')) {
+    var editorOpen = document.getElementById('editorModal');
+    if (editorOpen && editorOpen.classList.contains('open')) return;
+    var addBtn = document.getElementById('addNoteBtn');
+    if (addBtn && addBtn.style.display !== 'none') {
+      e.preventDefault();
+      addBtn.click();
+    }
+  }
+});
+
+// 2. Индикатор оффлайн-режима и автосинхронизация при возврате интернета
+window.addEventListener('offline', function() {
+  if (typeof setStatus === 'function') {
+    setStatus('Нет сети • Изменения сохраняются локально');
+  }
+});
+
+window.addEventListener('online', function() {
+  if (typeof setStatus === 'function') {
+    setStatus('Сеть восстановлена • Синхронизация...');
+  }
+  if (typeof syncWithCloud === 'function') {
+    syncWithCloud();
+  } else if (typeof scheduleSync === 'function') {
+    scheduleSync();
+  }
+});
+
+if (!navigator.onLine && typeof setStatus === 'function') {
+  setStatus('Нет сети • Изменения сохраняются локально');
 }
