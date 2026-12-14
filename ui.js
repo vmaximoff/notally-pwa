@@ -582,10 +582,74 @@ if (menuDocsBtn) {
 
       modal.classList.add('open');
 
-      if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            if ('BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           var detector = new BarcodeDetector({ formats: ['qr_code'] });
-          qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+
+          // 1. Получаем первичный доступ к задней камере, чтобы открылись названия модулей (labels)
+          var initialStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+
+          // 2. На Samsung S24 / мультимодульных камерах выбираем основной сенсор (без ultra/wide/tele/macro)
+          var selectedDeviceId = null;
+          try {
+            if (navigator.mediaDevices.enumerateDevices) {
+              var devices = await navigator.mediaDevices.enumerateDevices();
+              var backCams = devices.filter(function(d) {
+                if (d.kind !== 'videoinput') return false;
+                var lbl = (d.label || '').toLowerCase();
+                return lbl.indexOf('back') !== -1 || lbl.indexOf('rear') !== -1 || lbl.indexOf('environment') !== -1;
+              });
+              if (backCams.length > 1) {
+                var mainCam = backCams.find(function(d) {
+                  var lbl = (d.label || '').toLowerCase();
+                  return lbl.indexOf('camera2 0') !== -1 ||
+                         (lbl.indexOf('wide') === -1 && lbl.indexOf('ultra') === -1 && lbl.indexOf('tele') === -1 && lbl.indexOf('macro') === -1);
+                });
+                if (mainCam) selectedDeviceId = mainCam.deviceId;
+              }
+            }
+          } catch (enumErr) {}
+
+          qrStream = initialStream;
+          var curTrack = initialStream.getVideoTracks()[0];
+          var curSettings = (curTrack && curTrack.getSettings) ? curTrack.getSettings() : {};
+
+          if (selectedDeviceId && curSettings.deviceId !== selectedDeviceId) {
+            initialStream.getTracks().forEach(function(t) { t.stop(); });
+            qrStream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                deviceId: { exact: selectedDeviceId },
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+              },
+              audio: false
+            });
+          }
+
+          // 3. Включаем непрерывный автофокус (continuous) и лёгкий зум ~1.3x для чёткой фокусировки вблизи
+          var activeTrack = qrStream.getVideoTracks()[0];
+          if (activeTrack && activeTrack.getCapabilities && activeTrack.applyConstraints) {
+            try {
+              var caps = activeTrack.getCapabilities();
+              var adv = [];
+              if (Array.isArray(caps.focusMode) && caps.focusMode.indexOf('continuous') !== -1) {
+                adv.push({ focusMode: 'continuous' });
+              }
+              if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
+                var targetZoom = Math.min(Math.max(1.3, caps.zoom.min), caps.zoom.max);
+                if (targetZoom > caps.zoom.min) {
+                  adv.push({ zoom: targetZoom });
+                }
+              }
+              if (adv.length > 0) {
+                await activeTrack.applyConstraints({ advanced: adv });
+              }
+            } catch (focusErr) {}
+          }
+
           var vid = document.getElementById('qrScannerVideo');
           vid.srcObject = qrStream;
           vid.style.display = 'block';
@@ -610,6 +674,10 @@ if (menuDocsBtn) {
           requestAnimationFrame(scanLoop);
         } catch (err) {}
       }
+
+
+
+      
     };
   }
 
