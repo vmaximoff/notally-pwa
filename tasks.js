@@ -227,9 +227,9 @@ async function renderTagsScreen() {
   }
 
   function createTagCard(tag) {
-    var item = document.createElement('button');
-    item.type = 'button';
+    var item = document.createElement('div');
     item.className = 'tag-dir-item';
+    item.style.cursor = 'pointer';
 
     var nameSpan = document.createElement('span');
     nameSpan.className = 'tag-dir-name';
@@ -239,8 +239,19 @@ async function renderTagsScreen() {
     cntSpan.className = 'tag-dir-count';
     cntSpan.textContent = tagCounts[tag];
 
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'tag-dir-del-btn';
+    delBtn.title = 'Удалить тег из всех заметок';
+    delBtn.innerHTML = '✕';
+    delBtn.onclick = function(e) {
+      e.stopPropagation();
+      deleteTagGlobally(tag);
+    };
+
     item.appendChild(nameSpan);
     item.appendChild(cntSpan);
+    item.appendChild(delBtn);
 
     item.onclick = function() {
       activeTagFilter = tag;
@@ -250,6 +261,7 @@ async function renderTagsScreen() {
     };
     return item;
   }
+
 
   if (tagsSortMode === 'count') {
     filtered.sort(function(a, b) {
