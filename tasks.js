@@ -567,3 +567,29 @@ async function updateNotesBadge() {
   badge.textContent = activeCount > 0 ? String(activeCount) : '';
 }
 
+
+
+async function deleteTagGlobally(tagToRemove) {
+  if (!tagToRemove) return;
+  var allNotes = await getAllNotes();
+  var affected = allNotes.filter(function(n) {
+    return !n.purged && Array.isArray(n.tags) && n.tags.indexOf(tagToRemove) !== -1;
+  });
+
+  var msg = 'Удалить тег ' + tagToRemove + ' из всех заметок (' + affected.length + ' шт.)? Сами заметки не удалятся.';
+  var ok = (typeof appConfirm === 'function')
+    ? await appConfirm(msg, 'Удалить тег')
+    : window.confirm(msg);
+  if (!ok) return;
+
+  for (var i = 0; i < affected.length; i++) {
+    var note = affected[i];
+    note.tags = note.tags.filter(function(t) { return t !== tagToRemove; });
+    note.updatedAt = Date.now();
+    await saveLocalNote(note);
+  }
+
+  if (typeof renderTagsScreen === 'function') await renderTagsScreen();
+  if (typeof scheduleSync === 'function') scheduleSync();
+  setStatus('Тег ' + tagToRemove + ' удалён (' + affected.length + ')');
+}
