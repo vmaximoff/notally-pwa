@@ -1,7 +1,7 @@
 # Jotally
 ### Open. Jot. Done. 
 ### Everything jotted, nothing lost!
-
+[Русский](#русский) | [English](#english)
 
 # Jotally — минималистичный Local-First блокнот (PWA) / Minimalist Local-First Notes (PWA)
 
