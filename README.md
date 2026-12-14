@@ -5,6 +5,13 @@
 
 # Jotally — минималистичный Local-First блокнот (PWA) / Minimalist Local-First Notes (PWA)
 
+Jotally — это идеальный гибрид простоты Google Keep и мощности Notion, но без лишней мишуры, подписок и слежки. Вот почему оно реально лучшее для заметок и дел:
+• Полная автономность (Local-First): Работает как полноценное приложение прямо из браузера (PWA) даже в самолёте без интернета. Открыл, записал, закрыл — никаких долгих загрузок.
+• Твои данные — только твои: Никаких сторонних серверов и чужих облаков. Всё лежит у тебя на устройстве, а синхронизируется напрямую через твой личный GitHub, Яндекс Диск или Dropbox. Плюс есть сквозное шифрование (E2EE) — даже провайдер облака не прочитает твои записи.
+• Умный порядок без усилий: Можно накидывать чек-листы в любые заметки, а приложение само соберёт все невыполненные дела в единый список «Задачи». Плюс есть теги, двусторонние ссылки и крутая интерактивная «Карта связей» (как в Obsidian), чтобы видеть, как твои мысли переплетаются.
+• Ничего лишнего, но всё под рукой: Удобный блочный редактор, сжатие фото на лету, прикрепление PDF-документов, тёмная тема в стиле Telegram и перенос всех настроек на новый телефон за пару секунд по QR-коду.
+Короче, это лёгкий, быстрый и полностью бесплатный блокнот с открытым кодом, который не пытается продать тебе подписку и уважает твою приватность.
+
 <img width="1654" height="994" alt="image" src="https://github.com/user-attachments/assets/51bd0ea0-672c-4b50-9708-dc8b153d5878" />
 <img width="494" height="996" alt="image" src="https://github.com/user-attachments/assets/cc32e574-eada-4609-b908-22ecc28e27a6" />
 
@@ -90,6 +97,13 @@
 ---
 <img width="499" height="997" alt="image" src="https://github.com/user-attachments/assets/9668f04e-ba74-4a19-b4ee-4370bbff9082" />
 ## English
+
+Jotally hits the sweet spot between the simplicity of Google Keep and the power of Notion—without the bloat, subscriptions, or tracking. Here is why it’s easily the best app for your notes and to-dos:
+• Truly Offline-First: It works like a native app right from your browser (PWA), even on a plane with zero connection. Open, jot it down, done—no loading screens.
+• Your Data, Your Rules: No third-party servers holding your thoughts hostage. Everything lives locally on your device and syncs directly to your own GitHub, Yandex Disk, or Dropbox. Plus, with optional End-to-End Encryption (E2EE), not even your cloud provider can read your notes.
+• Effortless Organization: Drop checklists into any random note, and Jotally automatically pulls all your unfinished tasks into one clean "Tasks" view. It also packs tags, backlinks, and an interactive Graph View (Obsidian-style) to see how your ideas connect.
+• No Bloat, All the Essentials: A slick block-based editor, automatic image compression, PDF attachments, a Telegram-inspired dark mode, and instant QR-code transfer to set up a new phone in seconds.
+Bottom line: it’s a fast, lightweight, open-source notebook that respects your privacy and never tries to sell you a subscription.
 
 A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage. Setup as PWA - https://vmaximoff.github.io/notally-pwa/
 
