@@ -43,6 +43,8 @@
     'В Корзину': 'To Trash',
   'Нет сети • Изменения сохраняются локально': 'Offline • Changes saved locally',
     'Сеть восстановлена • Синхронизация...': 'Back online • Syncing...',
+    'Удалить тег': 'Delete tag',
+    'Удалить тег из всех заметок': 'Delete tag from all notes',
 
 
 
@@ -207,7 +209,7 @@
     [/^Выбрано:\s*(\d+)$/, 'Selected: $1'],
     [/^Удалить в Корзину выбранные заметки \((\d+) шт\.\)\?$/, 'Move selected notes ($1) to Trash?'],
 [/^Стереть навсегда выбранные заметки \((\d+) шт\.\) и их файлы без возможности восстановления\?$/, 'Permanently delete selected notes ($1) and their files?'],
-
+[/^Удалить тег\s+(#[^\s]+)\s+из всех заметок\s*\((\d+)\s*шт\.\)\?\s*Сами заметки не удалятся\.$/, 'Delete tag $1 from all notes ($2)? The notes themselves will stay.'],
 
   ];
 
