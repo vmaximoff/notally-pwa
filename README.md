@@ -101,10 +101,12 @@ Jotally — это идеальный гибрид простоты Google Keep 
 ## English
 
 Jotally hits the sweet spot between the simplicity of Google Keep and the power of Notion—without the bloat, subscriptions, or tracking. Here is why it’s easily the best app for your notes and to-dos:
-• Truly Offline-First: It works like a native app right from your browser (PWA), even on a plane with zero connection. Open, jot it down, done—no loading screens.
-• Your Data, Your Rules: No third-party servers holding your thoughts hostage. Everything lives locally on your device and syncs directly to your own GitHub, Yandex Disk, or Dropbox. Plus, with optional End-to-End Encryption (E2EE), not even your cloud provider can read your notes.
-• Effortless Organization: Drop checklists into any random note, and Jotally automatically pulls all your unfinished tasks into one clean "Tasks" view. It also packs tags, backlinks, and an interactive Graph View (Obsidian-style) to see how your ideas connect.
-• No Bloat, All the Essentials: A slick block-based editor, automatic image compression, PDF attachments, a Telegram-inspired dark mode, and instant QR-code transfer to set up a new phone in seconds.
+- Truly Offline-First: It works like a native app right from your browser (PWA), even on a plane with zero connection. Open, jot it down, done—no loading screens.
+- Your Data, Your Rules: No third-party servers holding your thoughts hostage. Everything lives locally on your device and syncs directly to your own GitHub, Yandex Disk, or Dropbox. Plus, with optional End-to-End Encryption (E2EE), not even your cloud provider can read your notes.
+- Effortless Organization: Drop checklists into any random note, and Jotally automatically pulls all your unfinished tasks into one clean "Tasks" view. It also packs tags, backlinks, and an interactive Graph View (Obsidian-style) to see how your ideas connect.
+- No Bloat, All the Essentials: A slick block-based editor, automatic image compression, PDF attachments, a Telegram-inspired dark mode, and instant QR-code transfer to set up a new phone in seconds.
+
+  
 Bottom line: it’s a fast, lightweight, open-source notebook that respects your privacy and never tries to sell you a subscription.
 
 A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal knowledge management inspired by Google Keep / Notally, featuring end-to-end encryption (E2EE) and synchronization via your own cloud storage. Setup as PWA - https://vmaximoff.github.io/notally-pwa/
