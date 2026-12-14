@@ -98,7 +98,9 @@ Jotally — это идеальный гибрид простоты Google Keep 
 
 ---
 <img width="499" height="997" alt="image" src="https://github.com/user-attachments/assets/9668f04e-ba74-4a19-b4ee-4370bbff9082" />
-## English
+
+## english
+
 
 Jotally hits the sweet spot between the simplicity of Google Keep and the power of Notion—without the bloat, subscriptions, or tracking. Here is why it’s easily the best app for your notes and to-dos:
 - Truly Offline-First: It works like a native app right from your browser (PWA), even on a plane with zero connection. Open, jot it down, done—no loading screens.
