@@ -930,3 +930,29 @@ body.dark .card[style*="background"] input[type="checkbox"] {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
+
+
+
+.tag-dir-del-btn {
+  width: 28px;
+  height: 28px;
+  margin-left: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tag-dir-del-btn:hover,
+.tag-dir-del-btn:active {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.4);
+  background: rgba(220, 38, 38, 0.1);
+}
