@@ -650,3 +650,53 @@ button.drawer-item.active,
     padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
   }
 }
+
+
+
+
+
+/* Гарантируем правильную раскладку и прокрутку внутри бокового меню */
+.side-drawer {
+  display: flex;
+  flex-direction: column;
+  max-height: 100dvh;
+}
+
+.drawer-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Компактные отступы для экранов с небольшой логической высотой (Samsung S24, Camon 30S и др.) */
+@media (max-height: 800px) {
+  .drawer-header {
+    padding: 10px 16px !important;
+  }
+
+  .drawer-nav {
+    padding: 4px 8px !important;
+    gap: 0 !important;
+  }
+
+  .drawer-item {
+    padding: 7px 12px !important;
+    min-height: 34px !important;
+    font-size: 13.5px !important;
+  }
+
+  .drawer-icon svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .drawer-divider {
+    margin: 3px 12px !important;
+  }
+
+  .drawer-footer {
+    padding: 6px 16px calc(6px + env(safe-area-inset-bottom)) !important;
+    font-size: 11.5px !important;
+  }
+}
