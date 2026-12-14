@@ -32,6 +32,12 @@
 - **Локализация на лету (`RU ↔ EN`):** мгновенное переключение языка интерфейса в боковом меню (`i18n.js`) без перезагрузки и без затрагивания пользовательских заметок и имён файлов.
 - **Потоковые резервные копии (`Blob chunks`):** экспорт и импорт полного JSON-бэкапа порциями без ограничения на размер файла и без риска нехватки памяти на мобильных устройствах.
 
+### Горячие клавиши (для десктопа)
+* **`Ctrl / Cmd + K`** или **`/`** *(вне поля ввода)* — мгновенный переход в строку поиска.
+* **`Ctrl / Cmd + N`** или **`N`** *(вне поля ввода, работает на любой раскладке)* — создать новую заметку.
+* **`Esc`** — поочерёдно закрывает диалог подтверждения, просмотрщик PDF, лайтбокс фото, сбрасывает массовое выделение карточек или закрывает текущую заметку.
+
+
 
 #### Облачная синхронизация и приватность
 - **Три облачных провайдера на выбор:** GitHub (REST API), Яндекс Диск (OAuth + опциональный CORS-прокси) и Dropbox (OAuth PKCE).
@@ -101,6 +107,11 @@ A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal kn
 - **PDF Attachments & "Documents" Directory:** attach PDF files (up to 20 MB) as chips beneath the note title (with E2EE and cloud sync), plus a dedicated **Documents** screen with a drawer counter and sorting by date or alphabetically.
 - **On-the-Fly Localization (`RU ↔ EN`):** instant UI language switching in the side drawer (`i18n.js`) without page reloads and without altering user note content or filenames.
 - **Streaming Chunked Backups (`Blob chunks`):** export and import full JSON backups in chunks with no file size ceiling and zero mobile OOM risk.
+
+### Keyboard Shortcuts (Desktop)
+* **`Ctrl / Cmd + K`** or **`/`** *(when not typing)* — focus the search bar instantly.
+* **`Ctrl / Cmd + N`** or **`N`** *(when not typing, layout-independent)* — create a new note.
+* **`Esc`** — sequentially closes confirmation dialogs, the PDF viewer, photo lightbox, clears multi-selection, or closes the active note editor.
 
 
 #### Cloud Sync & Privacy
