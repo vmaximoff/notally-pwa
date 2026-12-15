@@ -1,1 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="topHeaderGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1a73e8"/><stop offset="100%" stop-color="#2aabee"/></linearGradient><linearGradient id="paperGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#f1f5f9"/></linearGradient><linearGradient id="checkGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1a73e8"/><stop offset="100%" stop-color="#0ea5e9"/></linearGradient></defs><rect x="0" y="0" width="512" height="512" fill="url(#paperGrad)"/><line x1="56" y1="224" x2="456" y2="224" stroke="#cbd5e1" stroke-width="5"/><line x1="56" y1="308" x2="456" y2="308" stroke="#cbd5e1" stroke-width="5"/><line x1="56" y1="392" x2="310" y2="392" stroke="#cbd5e1" stroke-width="5"/><rect x="64" y="182" width="210" height="18" rx="9" fill="#94a3b8" opacity="0.45"/><rect x="64" y="266" width="260" height="18" rx="9" fill="#94a3b8" opacity="0.35"/><rect x="0" y="0" width="512" height="136" fill="url(#topHeaderGrad)"/><rect x="0" y="136" width="512" height="6" fill="#0f172a" opacity="0.1"/><rect x="304" y="304" width="148" height="148" rx="38" fill="url(#checkGrad)"/><path d="M344 380 L368 404 L416 352" fill="none" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9f4ff"/>
+      <stop offset=".55" stop-color="#f8faff"/>
+      <stop offset="1" stop-color="#dceaff"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#f5f8fd"/>
+    </linearGradient>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#55b8ff"/>
+      <stop offset=".48" stop-color="#2789f3"/>
+      <stop offset="1" stop-color="#6967f5"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2=".9" y2="1">
+      <stop offset="0" stop-color="#64d6ff"/>
+      <stop offset=".5" stop-color="#258cf5"/>
+      <stop offset="1" stop-color="#5368ed"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#5274a8" flood-opacity=".2"/>
+    </filter>
+    <filter id="badgeShadow" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#2864c5" flood-opacity=".28"/>
+    </filter>
+    <clipPath id="cardClip">
+      <rect x="40" y="38" width="432" height="436" rx="48"/>
+    </clipPath>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#backdrop)"/>
+  <circle cx="416" cy="78" r="118" fill="#fff" opacity=".25"/>
+  <circle cx="86" cy="431" r="104" fill="#b8dcff" opacity=".2"/>
+
+  <g filter="url(#cardShadow)">
+    <rect x="40" y="38" width="432" height="436" rx="48" fill="url(#paper)"/>
+    <g clip-path="url(#cardClip)">
+      <rect x="40" y="38" width="432" height="142" fill="url(#header)"/>
+      <path d="M40 151 Q150 175 260 151 T472 151 V180 H40Z" fill="#fff" opacity=".08"/>
+      <rect x="40" y="38" width="432" height="72" fill="url(#shine)" opacity=".35"/>
+    </g>
+    <rect x="41" y="39" width="430" height="434" rx="47" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2"/>
+  </g>
+
+  <rect x="78" y="221" width="238" height="17" rx="8.5" fill="#8c9cb2" opacity=".42"/>
+  <rect x="78" y="245" width="170" height="7" rx="3.5" fill="#c5d0df" opacity=".62"/>
+  <rect x="78" y="300" width="286" height="17" rx="8.5" fill="#8c9cb2" opacity=".34"/>
+  <rect x="78" y="324" width="205" height="7" rx="3.5" fill="#c5d0df" opacity=".55"/>
+  <rect x="78" y="379" width="204" height="17" rx="8.5" fill="#8c9cb2" opacity=".29"/>
+  <rect x="78" y="403" width="146" height="7" rx="3.5" fill="#c5d0df" opacity=".48"/>
+
+  <g filter="url(#badgeShadow)">
+    <rect x="304" y="310" width="146" height="146" rx="42" fill="url(#badge)"/>
+    <path d="M306 351 Q377 323 448 351 V372 Q377 350 306 372Z" fill="#fff" opacity=".13"/>
+    <rect x="305" y="311" width="144" height="144" rx="41" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+    <path d="M340 382 L365 407 L414 357" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
