@@ -186,19 +186,25 @@ async function ydUploadRaw(diskPath, bodyData, contentType) {
 }
 
 
+
+
 function ydFetchDownload(rawHref) {
   var cfg = getSyncConfig();
   var proxy = (cfg.ydProxy || '').trim().replace(/\/+$/, '');
   var sep = rawHref.indexOf('?') === -1 ? '?' : '&';
   var freshHref = rawHref + sep + '_t=' + Date.now();
+  var opts = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout)
+    ? { signal: AbortSignal.timeout(7000) }
+    : {};
   if (proxy) {
     if (proxy.indexOf('http://') !== 0 && proxy.indexOf('https://') !== 0) {
       proxy = 'https://' + proxy;
     }
-    return fetch(proxy + '/?url=' + encodeURIComponent(freshHref) + '&_t=' + Date.now());
+    return fetch(proxy + '/?url=' + encodeURIComponent(freshHref) + '&_t=' + Date.now(), opts);
   }
-  return fetch(freshHref);
+  return fetch(freshHref, opts);
 }
+
 
 
 
