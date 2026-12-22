@@ -348,13 +348,16 @@ function renderEditorBlocks(bodyText) {
     if (!row) return;
     var type = row.dataset.type || 'text';
     var ed = row.querySelector('.block-text');
+    if (!ed) return;
 
     if (e.key === 'Enter' && !e.shiftKey) {
       var sel = window.getSelection();
-      if (!sel.isCollapsed) return;
+      if (!sel || !sel.rangeCount || !sel.isCollapsed) return;
+
+      var range = sel.getRangeAt(0);
+      if (!ed.contains(range.startContainer)) return;
 
       e.preventDefault();
-      var range = sel.getRangeAt(0);
       var afterRange = range.cloneRange();
       afterRange.selectNodeContents(ed);
       afterRange.setStart(range.endContainer, range.endOffset);
@@ -367,9 +370,11 @@ function renderEditorBlocks(bodyText) {
       focusBlockText(newRow.querySelector('.block-text'), false);
     } else if (e.key === 'Backspace') {
       var selBs = window.getSelection();
-      if (!selBs.isCollapsed) return;
+      if (!selBs || !selBs.rangeCount || !selBs.isCollapsed) return;
 
       var rBs = selBs.getRangeAt(0);
+      if (!ed.contains(rBs.startContainer)) return;
+
       var preRange = rBs.cloneRange();
       preRange.selectNodeContents(ed);
       preRange.setEnd(rBs.startContainer, rBs.startOffset);
@@ -384,6 +389,7 @@ function renderEditorBlocks(bodyText) {
           e.preventDefault();
           var prevRow = row.previousElementSibling;
           var prevEd = prevRow.querySelector('.block-text');
+          if (!prevEd) return;
           var prevLen = prevEd.textContent.length;
           prevEd.textContent += ed.textContent;
           row.remove();
@@ -399,6 +405,7 @@ function renderEditorBlocks(bodyText) {
       }
     }
   };
+
 
   container.oninput = function() {
     if (!container.querySelector('.block-row')) {
