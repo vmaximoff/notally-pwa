@@ -287,23 +287,38 @@ window.ensureCloudImageLocal = async function(hash) {
   inFlightImages[hash] = (async function() {
     try {
       var cfg = getSyncConfig();
-      var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
-      if (!driver.isConfigured(cfg)) return null;
+      if (cfg.provider === 'local') return null;
 
-      var syncKey = 'synced_' + cfg.provider + (cfg.e2eeEnabled ? '_enc' : '_plain');
-      var cloudB64 = await driver.downloadImage(hash);
-      var b64 = cloudB64 ? await decryptCloudImageB64(cloudB64, cfg.e2eePassword) : null;
-      if (!b64) return null;
+      var candidates = [];
+      if (ydDriver.isConfigured(cfg)) candidates.push({ name: 'yandex', driver: ydDriver });
+      if (ghDriver.isConfigured(cfg)) candidates.push({ name: 'github', driver: ghDriver });
+      if (dropboxDriver.isConfigured(cfg)) candidates.push({ name: 'dropbox', driver: dropboxDriver });
+      if (candidates.length === 0) return null;
 
-      var isPdf = (b64.indexOf('JVBERi') === 0);
-      var newImg = {
-        hash: hash,
-        base64: b64,
-        dataUrl: (isPdf ? 'data:application/pdf;base64,' : 'data:image/webp;base64,') + b64
-      };
-      newImg[syncKey] = true;
-      await saveLocalImage(newImg);
-      return newImg;
+      for (var c = 0; c < candidates.length; c++) {
+        var item = candidates[c];
+        try {
+          var syncKey = 'synced_' + item.name + (cfg.e2eeEnabled ? '_enc' : '_plain');
+          var cloudB64 = await item.driver.downloadImage(hash);
+          var b64 = cloudB64 ? await decryptCloudImageB64(cloudB64, cfg.e2eePassword) : null;
+          if (b64) {
+            var isPdf = (b64.indexOf('JVBERi') === 0);
+            var isZipOffice = (b64.indexOf('UEsDB') === 0);
+            var mime = isPdf ? 'application/pdf' : (isZipOffice ? 'application/octet-stream' : 'image/webp');
+            var newImg = {
+              hash: hash,
+              base64: b64,
+              dataUrl: 'data:' + mime + ';base64,' + b64
+            };
+            newImg[syncKey] = true;
+            await saveLocalImage(newImg);
+            return newImg;
+          }
+        } catch (drvErr) {
+          console.warn('Image fetch failed from ' + item.name + ':', hash, drvErr);
+        }
+      }
+      return null;
     } catch (e) {
       console.warn('Image fetch failed:', hash, e);
       return null;
@@ -314,6 +329,7 @@ window.ensureCloudImageLocal = async function(hash) {
 
   return await inFlightImages[hash];
 };
+
 
 
 
@@ -420,6 +436,272 @@ window.squashGitHubHistory = async function(isManual) {
 
 var isSyncing = false;
 
+async function syncSingleProvider(providerName, cfg) {
+  var driver = (providerName === 'yandex') ? ydDriver : (providerName === 'dropbox' ? dropboxDriver : ghDriver);
+  var label = (providerName === 'yandex') ? 'ЯДиск' : (providerName === 'dropbox' ? 'Dropbox' : 'GitHub');
+
+  if (!driver.isConfigured(cfg)) return null;
+
+  setStatus('Синхронизация (' + label + ')...');
+
+  // ФАЗА 1: Обмен текстовым индексом
+  var remoteData = await driver.downloadIndex();
+  var rawRemoteMap = remoteData.map || {};
+  var remoteWasEncrypted = !!(rawRemoteMap && rawRemoteMap.__encrypted);
+  var remoteMap = {};
+
+  if (remoteWasEncrypted) {
+    if (!cfg.e2eePassword) {
+      setStatus('Требуется мастер-пароль облака');
+      var pModal = document.getElementById('decryptPromptModal');
+      if (pModal) pModal.classList.add('open');
+      throw new Error('Требуется мастер-пароль');
+    }
+    remoteMap = await decryptCloudJson(rawRemoteMap, cfg.e2eePassword);
+    if (!cfg.e2eeEnabled) {
+      cfg.e2eeEnabled = true;
+      localStorage.setItem('e2ee_enabled', '1');
+    }
+  } else {
+    remoteMap = rawRemoteMap;
+  }
+
+  var syncKey = 'synced_' + providerName + (cfg.e2eeEnabled ? '_enc' : '_plain');
+  var localNotes = await getAllNotes();
+  var needPush = false;
+
+  if (cfg.e2eeEnabled !== remoteWasEncrypted) {
+    needPush = true;
+    for (var s = 0; s < localNotes.length; s++) {
+      var sImgs = localNotes[s].images || [];
+      for (var si = 0; si < sImgs.length; si++) {
+        var sRec = await getLocalImage(sImgs[si]);
+        if (sRec) {
+          delete sRec[syncKey];
+          await saveLocalImage(sRec);
+        }
+      }
+    }
+  }
+
+  var localMap = {};
+  localNotes.forEach(function(n) { localMap[n.id] = n; });
+  var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
+
+  var TOMBSTONE_TTL = 30 * 24 * 60 * 60 * 1000;
+  var nowTs = Date.now();
+
+  for (var g = 0; g < allIds.length; g++) {
+    var gId = allIds[g];
+    var gLoc = localMap[gId];
+    var gRem = remoteMap[gId];
+    var candidate = (gLoc && (!gRem || gLoc.updatedAt >= gRem.updatedAt)) ? gLoc : gRem;
+
+    if (candidate && candidate.deleted && (nowTs - (candidate.updatedAt || 0) > TOMBSTONE_TTL)) {
+      var oldImgs = (gLoc && gLoc.images) || (gRem && gRem.images) || [];
+      for (var im = 0; im < oldImgs.length; im++) {
+        await deleteLocalImage(oldImgs[im]);
+      }
+      await hardDeleteLocalNote(gId);
+      delete localMap[gId];
+      if (remoteMap[gId]) {
+        delete remoteMap[gId];
+        needPush = true;
+      }
+    }
+  }
+  allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
+
+  for (var k = 0; k < allIds.length; k++) {
+    var id = allIds[k];
+    var loc = localMap[id], rem = remoteMap[id];
+    if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
+      remoteMap[id] = loc;
+      needPush = true;
+    } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+      await saveLocalNote(rem);
+      if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === rem.id) {
+        var modalEl = document.getElementById('editorModal');
+        if (modalEl && modalEl.classList.contains('open')) {
+          currentNote = null;
+          if (typeof openEditor === 'function') await openEditor(rem);
+        }
+      }
+    }
+  }
+
+  if (needPush) {
+    var payloadToUpload = (cfg.e2eeEnabled && cfg.e2eePassword)
+      ? await encryptCloudJson(remoteMap, cfg.e2eePassword)
+      : remoteMap;
+    await driver.uploadIndex(payloadToUpload, remoteData.meta);
+  }
+
+  if (typeof renderNotes === 'function') await renderNotes();
+  if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+
+  // ФАЗА 2: Синхронизация фото и документов для этого облака
+  var existingRemoteHashes = {};
+  if (driver.listImages) {
+    var existingList = await driver.listImages().catch(function() { return []; });
+    existingList.forEach(function(item) {
+      if (item && item.hash) existingRemoteHashes[item.hash] = true;
+    });
+  }
+
+  var uploadSet = {};
+  var downloadSet = {};
+  Object.keys(remoteMap).forEach(function(id) {
+    var n = remoteMap[id];
+    if (!n || n.deleted || n.purged) return;
+    (n.images || []).forEach(function(h) {
+      if (!existingRemoteHashes[h]) uploadSet[h] = true;
+      downloadSet[h] = true;
+    });
+    (n.attachments || []).forEach(function(att) {
+      if (att && att.hash) {
+        if (!existingRemoteHashes[att.hash]) uploadSet[att.hash] = true;
+        downloadSet[att.hash] = true;
+      }
+    });
+  });
+
+  var toUpload = [];
+  var allUploadCandidates = Object.keys(uploadSet);
+  Object.keys(remoteMap).forEach(function(id) {
+    var n = remoteMap[id];
+    if (n && !n.deleted && Array.isArray(n.images)) {
+      n.images.forEach(function(h) {
+        if (allUploadCandidates.indexOf(h) === -1) allUploadCandidates.push(h);
+      });
+    }
+    if (n && !n.deleted && Array.isArray(n.attachments)) {
+      n.attachments.forEach(function(att) {
+        if (att && att.hash && allUploadCandidates.indexOf(att.hash) === -1) {
+          allUploadCandidates.push(att.hash);
+        }
+      });
+    }
+  });
+
+  var modeChanged = (cfg.e2eeEnabled !== remoteWasEncrypted);
+  for (var u = 0; u < allUploadCandidates.length; u++) {
+    var uHash = allUploadCandidates[u];
+    var rec = await getLocalImage(uHash);
+    if (!rec) continue;
+    if (existingRemoteHashes[uHash] && !modeChanged) {
+      if (!rec[syncKey]) {
+        rec[syncKey] = true;
+        await saveLocalImage(rec);
+      }
+      continue;
+    }
+    if (!existingRemoteHashes[uHash] || !rec[syncKey]) {
+      toUpload.push(rec);
+    }
+  }
+
+  var toDownload = [];
+  var allDownloadCandidates = Object.keys(downloadSet);
+  for (var d = 0; d < allDownloadCandidates.length; d++) {
+    var dHash = allDownloadCandidates[d];
+    var locRec = await getLocalImage(dHash);
+    if (!locRec || !locRec.dataUrl) {
+      toDownload.push(dHash);
+    }
+  }
+
+  var totalMediaOps = toUpload.length + toDownload.length;
+  if (totalMediaOps > 0) {
+    var doneMediaOps = 0;
+    setStatus(label + ': загрузка файлов (0/' + totalMediaOps + ')...');
+
+    await runParallelPool(toUpload, 4, async function(imgRecord) {
+      try {
+        var b64Payload = (typeof imgRecord.base64 === 'string' && imgRecord.base64.indexOf('[object') === -1)
+          ? imgRecord.base64
+          : (typeof imgRecord.dataUrl === 'string' && imgRecord.dataUrl.indexOf('data:') === 0 && imgRecord.dataUrl.indexOf('[object') === -1
+              ? imgRecord.dataUrl.split(',')[1]
+              : '');
+        if (!b64Payload || b64Payload.length < 16) {
+          if (imgRecord && imgRecord.hash) await deleteLocalImage(imgRecord.hash);
+          doneMediaOps++;
+          return;
+        }
+        var outB64 = (cfg.e2eeEnabled && cfg.e2eePassword)
+          ? await encryptCloudImageB64(b64Payload, cfg.e2eePassword)
+          : b64Payload;
+        await driver.uploadImage(imgRecord.hash, outB64);
+        imgRecord[syncKey] = true;
+        existingRemoteHashes[imgRecord.hash] = true;
+        await saveLocalImage(imgRecord);
+      } catch (imgErr) {
+        console.warn('Пропуск файла при выгрузке:', imgRecord && imgRecord.hash, imgErr);
+      }
+      doneMediaOps++;
+      setStatus(label + ': файлы (' + doneMediaOps + '/' + totalMediaOps + ')...');
+    });
+
+    var downloadedAny = false;
+    await runParallelPool(toDownload, 4, async function(rHash) {
+      try {
+        var cloudB64 = await driver.downloadImage(rHash);
+        var b64 = cloudB64 ? await decryptCloudImageB64(cloudB64, cfg.e2eePassword) : null;
+        if (b64) {
+          var isPdf = (b64.indexOf('JVBERi') === 0);
+          var isZipOffice = (b64.indexOf('UEsDB') === 0);
+          var mime = isPdf ? 'application/pdf' : (isZipOffice ? 'application/octet-stream' : 'image/webp');
+          var newImg = { hash: rHash, base64: b64, dataUrl: 'data:' + mime + ';base64,' + b64 };
+          newImg[syncKey] = true;
+          await saveLocalImage(newImg);
+          downloadedAny = true;
+        }
+      } catch (dlErr) {}
+      doneMediaOps++;
+      setStatus(label + ': файлы (' + doneMediaOps + '/' + totalMediaOps + ')...');
+    });
+
+    if (downloadedAny) {
+      if (typeof renderNotes === 'function') await renderNotes();
+      if (typeof currentNote !== 'undefined' && currentNote && Array.isArray(currentNote.images) && currentNote.images.length > 0) {
+        var edModal = document.getElementById('editorModal');
+        if (edModal && edModal.classList.contains('open') && typeof renderEditorImages === 'function') {
+          await renderEditorImages();
+        }
+      }
+    }
+  }
+
+  // Очистка осиротевших файлов в этом облаке
+  if (driver.listImages && driver.deleteImage) {
+    var usedCloudHashes = {};
+    Object.keys(remoteMap).forEach(function(id) {
+      var rNote = remoteMap[id];
+      if (!rNote || rNote.purged) return;
+      (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
+      (rNote.attachments || []).forEach(function(att) {
+        if (att && att.hash) usedCloudHashes[att.hash] = true;
+      });
+    });
+    var cloudImages = await driver.listImages();
+    for (var c = 0; c < cloudImages.length; c++) {
+      if (!usedCloudHashes[cloudImages[c].hash]) {
+        await driver.deleteImage(cloudImages[c]);
+      }
+    }
+  }
+
+  if (providerName === 'github') {
+    var lastSquash = Number(localStorage.getItem('gh_last_squash_ts') || '0');
+    var SQUASH_INTERVAL = 14 * 24 * 60 * 60 * 1000;
+    if (Date.now() - lastSquash > SQUASH_INTERVAL) {
+      await window.squashGitHubHistory(false);
+    }
+  }
+
+  return label;
+}
+
 async function syncWithCloud() {
   if (isSyncing) return;
   isSyncing = true;
@@ -434,300 +716,54 @@ async function syncWithCloud() {
       setStatus('Локальный режим (без облака)');
       return;
     }
-    var driver = (cfg.provider === 'yandex') ? ydDriver : (cfg.provider === 'dropbox' ? dropboxDriver : ghDriver);
-    var label = (cfg.provider === 'yandex') ? 'ЯДиск' : (cfg.provider === 'dropbox' ? 'Dropbox' : 'GitHub');
 
-    if (!driver.isConfigured(cfg)) {
+    // Собираем список всех провайдеров, для которых заполнены учётные данные
+    var activeProviders = [];
+    if (ydDriver.isConfigured(cfg)) activeProviders.push('yandex');
+    if (ghDriver.isConfigured(cfg)) activeProviders.push('github');
+    if (dropboxDriver.isConfigured(cfg)) activeProviders.push('dropbox');
+
+    if (activeProviders.length === 0) {
       setStatus('Локальный режим (без облака)');
       return;
     }
 
-    setStatus('Синхронизация (' + label + ')...');
-    try {
-      // ФАЗА 1: Быстрый обмен текстовым индексом (1–2 сек)
-      var remoteData = await driver.downloadIndex();
-      var rawRemoteMap = remoteData.map || {};
-      var remoteWasEncrypted = !!(rawRemoteMap && rawRemoteMap.__encrypted);
-      var remoteMap = {};
+    var syncedLabels = [];
+    var errors = [];
 
-      if (remoteWasEncrypted) {
-        if (!cfg.e2eePassword) {
-          setStatus('Требуется мастер-пароль облака');
-          var pModal = document.getElementById('decryptPromptModal');
-          if (pModal) pModal.classList.add('open');
-          return;
-        }
-        remoteMap = await decryptCloudJson(rawRemoteMap, cfg.e2eePassword);
-        if (!cfg.e2eeEnabled) {
-          cfg.e2eeEnabled = true;
-          localStorage.setItem('e2ee_enabled', '1');
-        }
-      } else {
-        remoteMap = rawRemoteMap;
+    for (var p = 0; p < activeProviders.length; p++) {
+      var pName = activeProviders[p];
+      var pLabel = (pName === 'yandex') ? 'ЯДиск' : (pName === 'dropbox' ? 'Dropbox' : 'GitHub');
+      try {
+        var resLabel = await syncSingleProvider(pName, cfg);
+        if (resLabel) syncedLabels.push(resLabel);
+      } catch (err) {
+        console.error('Ошибка синхронизации ' + pLabel + ':', err);
+        errors.push(pLabel + ': ' + (err.message || err));
       }
+    }
 
-      var syncKey = 'synced_' + cfg.provider + (cfg.e2eeEnabled ? '_enc' : '_plain');
-      var localNotes = await getAllNotes();
-      var needPush = false;
+    // Если настроено >= 2 облаков, делаем второй быстрый проход по первому облаку,
+    // чтобы долить в него изменения, которые могли прийти из второго/третьего облака
+    if (activeProviders.length > 1 && syncedLabels.length > 1) {
+      try {
+        await syncSingleProvider(activeProviders[0], cfg);
+      } catch (e) {}
+    }
 
-      // Если режим шифрования изменился — сбрасываем метки картинок
-      if (cfg.e2eeEnabled !== remoteWasEncrypted) {
-        needPush = true;
-        for (var s = 0; s < localNotes.length; s++) {
-          var sImgs = localNotes[s].images || [];
-          for (var si = 0; si < sImgs.length; si++) {
-            var sRec = await getLocalImage(sImgs[si]);
-            if (sRec) {
-              delete sRec[syncKey];
-              await saveLocalImage(sRec);
-            }
-          }
-        }
-      }
-
-      // Очистка старых надгробий (TTL 30 дней) и двусторонний merge заметок
-      var localMap = {};
-      localNotes.forEach(function(n) { localMap[n.id] = n; });
-      var allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-
-      var TOMBSTONE_TTL = 30 * 24 * 60 * 60 * 1000;
-      var nowTs = Date.now();
-
-      for (var g = 0; g < allIds.length; g++) {
-        var gId = allIds[g];
-        var gLoc = localMap[gId];
-        var gRem = remoteMap[gId];
-        var candidate = (gLoc && (!gRem || gLoc.updatedAt >= gRem.updatedAt)) ? gLoc : gRem;
-
-        if (candidate && candidate.deleted && (nowTs - (candidate.updatedAt || 0) > TOMBSTONE_TTL)) {
-          var oldImgs = (gLoc && gLoc.images) || (gRem && gRem.images) || [];
-          for (var im = 0; im < oldImgs.length; im++) {
-            await deleteLocalImage(oldImgs[im]);
-          }
-          await hardDeleteLocalNote(gId);
-          delete localMap[gId];
-          if (remoteMap[gId]) {
-            delete remoteMap[gId];
-            needPush = true;
-          }
-        }
-      }
-      allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
-
-      for (var k = 0; k < allIds.length; k++) {
-        var id = allIds[k];
-        var loc = localMap[id], rem = remoteMap[id];
-        if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
-          remoteMap[id] = loc;
-          needPush = true;
-        } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
-          await saveLocalNote(rem);
-          if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === rem.id) {
-            var modalEl = document.getElementById('editorModal');
-            if (modalEl && modalEl.classList.contains('open')) {
-              currentNote = null;
-              if (typeof openEditor === 'function') await openEditor(rem);
-            }
-          }
-        }
-      }
-
-      if (needPush) {
-        var payloadToUpload = (cfg.e2eeEnabled && cfg.e2eePassword)
-          ? await encryptCloudJson(remoteMap, cfg.e2eePassword)
-          : remoteMap;
-        await driver.uploadIndex(payloadToUpload, remoteData.meta);
-      }
-
-      // Мгновенно показываем все текстовые заметки на экране до загрузки тяжёлых картинок!
-      if (typeof renderNotes === 'function') await renderNotes();
-      if (typeof updateMenuBadges === 'function') await updateMenuBadges();
-
-      // ФАЗА 2: Параллельная загрузка и выгрузка картинок в 4 потока
-      var existingRemoteHashes = {};
-      if (driver.listImages) {
-        var existingList = await driver.listImages().catch(function() { return []; });
-        existingList.forEach(function(item) {
-          if (item && item.hash) existingRemoteHashes[item.hash] = true;
-        });
-      }
-
-
-      var uploadSet = {};
-      var downloadSet = {};
-
-      Object.keys(remoteMap).forEach(function(id) {
-        var n = remoteMap[id];
-        if (!n || n.deleted || n.purged) return;
-        (n.images || []).forEach(function(h) {
-          if (!existingRemoteHashes[h]) uploadSet[h] = true;
-          downloadSet[h] = true;
-        });
-        (n.attachments || []).forEach(function(att) {
-          if (att && att.hash) {
-            if (!existingRemoteHashes[att.hash]) uploadSet[att.hash] = true;
-            downloadSet[att.hash] = true;
-          }
-        });
-      });
-
-      // Проверяем локальные записи картинок и PDF (что нужно догрузить в облако, а чего нет локально)
-      var toUpload = [];
-      var allUploadCandidates = Object.keys(uploadSet);
-      // Также проверяем все локальные файлы на случай смены режима шифрования
-      Object.keys(remoteMap).forEach(function(id) {
-        var n = remoteMap[id];
-        if (n && !n.deleted && Array.isArray(n.images)) {
-          n.images.forEach(function(h) {
-            if (allUploadCandidates.indexOf(h) === -1) allUploadCandidates.push(h);
-          });
-        }
-        if (n && !n.deleted && Array.isArray(n.attachments)) {
-          n.attachments.forEach(function(att) {
-            if (att && att.hash && allUploadCandidates.indexOf(att.hash) === -1) {
-              allUploadCandidates.push(att.hash);
-            }
-          });
-        }
-      });
-
-      
-
-      var modeChanged = (cfg.e2eeEnabled !== remoteWasEncrypted);
-      for (var u = 0; u < allUploadCandidates.length; u++) {
-        var uHash = allUploadCandidates[u];
-        var rec = await getLocalImage(uHash);
-        if (!rec) continue;
-
-        if (existingRemoteHashes[uHash] && !modeChanged) {
-          if (!rec[syncKey]) {
-            rec[syncKey] = true;
-            await saveLocalImage(rec);
-          }
-          continue;
-        }
-
-        if (!existingRemoteHashes[uHash] || !rec[syncKey]) {
-          toUpload.push(rec);
-        }
-      }
-
-
-      var toDownload = [];
-      var allDownloadCandidates = Object.keys(downloadSet);
-      for (var d = 0; d < allDownloadCandidates.length; d++) {
-        var dHash = allDownloadCandidates[d];
-        var locRec = await getLocalImage(dHash);
-        if (!locRec || !locRec.dataUrl) {
-          toDownload.push(dHash);
-        }
-      }
-
-      var totalMediaOps = toUpload.length + toDownload.length;
-      if (totalMediaOps > 0) {
-        var doneMediaOps = 0;
-        setStatus(label + ': загрузка фото (0/' + totalMediaOps + ')...');
-
-        // Параллельная выгрузка новых фото в облако (4 потока)
-          
-        
-        await runParallelPool(toUpload, 4, async function(imgRecord) {
-          try {
-            var b64Payload = (typeof imgRecord.base64 === 'string' && imgRecord.base64.indexOf('[object') === -1)
-              ? imgRecord.base64
-              : (typeof imgRecord.dataUrl === 'string' && imgRecord.dataUrl.indexOf('data:image/') === 0 && imgRecord.dataUrl.indexOf('[object') === -1
-                  ? imgRecord.dataUrl.split(',')[1]
-                  : '');
-
-            if (!b64Payload || b64Payload.length < 16) {
-              // Удаляем битую запись из локальной базы, чтобы она больше не мешала
-              if (imgRecord && imgRecord.hash) await deleteLocalImage(imgRecord.hash);
-              doneMediaOps++;
-              return;
-            }
-
-            var outB64 = (cfg.e2eeEnabled && cfg.e2eePassword)
-              ? await encryptCloudImageB64(b64Payload, cfg.e2eePassword)
-              : b64Payload;
-            await driver.uploadImage(imgRecord.hash, outB64);
-            imgRecord.base64 = b64Payload;
-            imgRecord.dataUrl = 'data:image/webp;base64,' + b64Payload;
-            imgRecord[syncKey] = true;
-            existingRemoteHashes[imgRecord.hash] = true;
-            await saveLocalImage(imgRecord);
-          } catch (imgErr) {
-            console.warn('Пропуск битого фото при выгрузке:', imgRecord && imgRecord.hash, imgErr);
-          }
-          doneMediaOps++;
-          setStatus(label + ': фото (' + doneMediaOps + '/' + totalMediaOps + ')...');
-        });
-
-
-        // Параллельное скачивание недостающих фото из облака (4 потока)
-        var downloadedAny = false;
-        await runParallelPool(toDownload, 4, async function(rHash) {
-          var resImg = await ensureCloudImageLocal(rHash);
-          if (resImg) downloadedAny = true;
-          doneMediaOps++;
-          setStatus(label + ': фото (' + doneMediaOps + '/' + totalMediaOps + ')...');
-        });
-
-        if (downloadedAny) {
-          if (typeof renderNotes === 'function') await renderNotes();
-          if (typeof currentNote !== 'undefined' && currentNote && Array.isArray(currentNote.images) && currentNote.images.length > 0) {
-            var edModal = document.getElementById('editorModal');
-if (edModal && edModal.classList.contains('open') && typeof renderEditorImages === 'function') {
-await renderEditorImages();
-}
-}
-}
-}
-// 3. Очистка осиротевших картинок локально и в облаке
-if (typeof cleanupOrphanLocalImages === 'function') {
-await cleanupOrphanLocalImages();
+    var timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    if (errors.length === 0) {
+      setStatus(syncedLabels.join(' + ') + ': ' + timeStr);
+    } else if (syncedLabels.length > 0) {
+      setStatus(syncedLabels.join(' + ') + ' (' + timeStr + ') • Ошибка ' + errors[0]);
+    } else {
+      setStatus('Ошибка ' + errors[0]);
+    }
+  } finally {
+    isSyncing = false;
+  }
 }
 
-
-            if (driver.listImages && driver.deleteImage) {
-        var usedCloudHashes = {};
-        Object.keys(remoteMap).forEach(function(id) {
-          var rNote = remoteMap[id];
-          if (!rNote || rNote.purged) return;
-          (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
-          (rNote.attachments || []).forEach(function(att) {
-            if (att && att.hash) usedCloudHashes[att.hash] = true;
-          });
-        });
-
-        var cloudImages = await driver.listImages();
-        for (var c = 0; c < cloudImages.length; c++) {
-          if (!usedCloudHashes[cloudImages[c].hash]) {
-            await driver.deleteImage(cloudImages[c]);
-          }
-        }
-      }
-
-
-      // Автоматическое сжатие истории GitHub раз в 14 дней
-      if (cfg.provider === 'github') {
-        var lastSquash = Number(localStorage.getItem('gh_last_squash_ts') || '0');
-        var SQUASH_INTERVAL = 14 * 24 * 60 * 60 * 1000;
-        if (Date.now() - lastSquash > SQUASH_INTERVAL) {
-          await window.squashGitHubHistory(false);
-        }
-      }
-
-      setStatus(label + ': ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
-
-     
-} catch (err) {
-console.error(err);
-setStatus('Ошибка ' + label + ': ' + (err.message || err));
-}
-} finally {
-isSyncing = false;
-}
-}
 
 
 
