@@ -8,12 +8,6 @@
   "theme_color": "#17212b",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
@@ -31,24 +25,25 @@
       "name": "Новая заметка",
       "short_name": "Новая",
       "url": "./index.html?action=new",
-      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Мои задачи",
       "short_name": "Задачи",
       "url": "./index.html?action=tasks",
-      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Важное",
       "short_name": "Важное",
       "url": "./index.html?action=important",
-      "icons": [{ "src": "./icon.svg", "sizes": "any" }]
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],
   "share_target": {
     "action": "./index.html",
     "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
     "params": {
       "title": "title",
       "text": "text",
