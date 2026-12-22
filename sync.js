@@ -738,26 +738,32 @@ async function syncWithCloud() {
 
     var syncedLabels = [];
     var errors = [];
+    var needSecondPass = false;
 
     for (var p = 0; p < activeProviders.length; p++) {
       var pName = activeProviders[p];
-      var pLabel = (pName === 'yandex') ? 'ЯДиск' : (pName === 'dropbox' ? 'Dropbox' : 'GitHub');
+      var pLabel = (pName === 'yandex') ? 'ЯДиск' : (pName === 'dropbox' ? 'Dbox' : 'GHub');
       try {
-        var resLabel = await syncSingleProvider(pName, cfg);
-        if (resLabel) syncedLabels.push(resLabel);
+        var res = await syncSingleProvider(pName, cfg);
+        if (res && res.label) {
+          syncedLabels.push(res.label);
+          if (p > 0 && res.pulledChanges) {
+            needSecondPass = true;
+          }
+        }
       } catch (err) {
         console.error('Ошибка синхронизации ' + pLabel + ':', err);
         errors.push(pLabel + ': ' + (err.message || err));
       }
     }
 
-    // Если настроено >= 2 облаков, делаем второй быстрый проход по первому облаку,
-    // чтобы долить в него изменения, которые могли прийти из второго/третьего облака
-    if (activeProviders.length > 1 && syncedLabels.length > 1) {
+    // Второй проход по первому облаку запускаем только если GitHub или Dropbox принесли новые правки
+    if (needSecondPass && activeProviders.length > 1) {
       try {
         await syncSingleProvider(activeProviders[0], cfg);
       } catch (e) {}
     }
+
 
     var timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     if (errors.length === 0) {
