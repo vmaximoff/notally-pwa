@@ -208,12 +208,16 @@ function ydFetchDownload(rawHref) {
 
 
 // --- Драйвер ЯДиска ---
+var ydFoldersEnsured = false;
 var ydDriver = {
   isConfigured: function(cfg) { return !!cfg.ydToken; },
   ensureFolder: async function() {
+    if (ydFoldersEnsured) return;
     await ydApi('/resources?path=' + encodeURIComponent('app:/'), 'PUT').catch(function() {});
     await ydApi('/resources?path=' + encodeURIComponent('app:/images'), 'PUT').catch(function() {});
+    ydFoldersEnsured = true;
   },
+
   downloadIndex: async function() {
     await this.ensureFolder();
     var res = await ydApi('/resources/download?path=' + encodeURIComponent('app:/notally_index.json'));
