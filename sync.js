@@ -439,10 +439,13 @@ var isSyncing = false;
 async function syncSingleProvider(providerName, cfg) {
   var driver = (providerName === 'yandex') ? ydDriver : (providerName === 'dropbox' ? dropboxDriver : ghDriver);
   var label = (providerName === 'yandex') ? 'ЯДиск' : (providerName === 'dropbox' ? 'Dropbox' : 'GitHub');
+  var pulledChanges = false;
 
   if (!driver.isConfigured(cfg)) return null;
 
   setStatus('Синхронизация (' + label + ')...');
+
+
 
   // ФАЗА 1: Обмен текстовым индексом
   var remoteData = await driver.downloadIndex();
@@ -518,8 +521,10 @@ async function syncSingleProvider(providerName, cfg) {
     if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
       remoteMap[id] = loc;
       needPush = true;
-    } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+        } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+      pulledChanges = true;
       await saveLocalNote(rem);
+
       if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === rem.id) {
         var modalEl = document.getElementById('editorModal');
         if (modalEl && modalEl.classList.contains('open')) {
@@ -616,7 +621,9 @@ async function syncSingleProvider(providerName, cfg) {
     var doneMediaOps = 0;
     setStatus(label + ': загрузка файлов (0/' + totalMediaOps + ')...');
 
-    await runParallelPool(toUpload, 4, async function(imgRecord) {
+     var uploadConcurrency = (providerName === 'github') ? 1 : 4;
+    await runParallelPool(toUpload, uploadConcurrency, async function(imgRecord) {
+
       try {
         var b64Payload = (typeof imgRecord.base64 === 'string' && imgRecord.base64.indexOf('[object') === -1)
           ? imgRecord.base64
@@ -699,8 +706,9 @@ async function syncSingleProvider(providerName, cfg) {
     }
   }
 
-  return label;
+  return { label: label, pulledChanges: pulledChanges };
 }
+
 
 async function syncWithCloud() {
   if (isSyncing) return;
