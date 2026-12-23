@@ -1958,6 +1958,8 @@ var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"
 
 var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 
+function renderTeamBadgeInEditor() {var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+
 function renderTeamBadgeInEditor() {
   var btn = document.getElementById('shareTeamNoteBtn');
   var modal = document.getElementById('editorModal');
@@ -2004,24 +2006,15 @@ function renderTeamBadgeInEditor() {
     return;
   }
 
-  var titleEl = document.getElementById('noteTitle');
-  var titleRow = (titleEl && titleEl.parentElement && titleEl.parentElement.classList.contains('title-row'))
-    ? titleEl.parentElement
-    : titleEl;
-  var anchorParent = (titleRow && titleRow.parentElement) ? titleRow.parentElement : findEditorMetaHost(modal);
-  if (!anchorParent) return;
+  var host = findEditorMetaHost(modal);
+  if (!host || !host.parentElement) return;
 
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'editorTeamBar';
-    bar.style.cssText = 'display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 8px 0; font-size:12px;';
-    if (titleRow && titleRow.parentElement) {
-      titleRow.parentElement.insertBefore(bar, titleRow);
-    } else {
-      anchorParent.appendChild(bar);
-    }
+    bar.style.cssText = 'display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:6px 0 8px 0; font-size:12px;';
+    host.parentElement.insertBefore(bar, host.nextSibling);
   }
-
 
   var hasTasks = /(^|\n)\[[ xX]\]\s/.test(currentNote.body || '');
 
@@ -2032,7 +2025,7 @@ function renderTeamBadgeInEditor() {
     return;
   }
 
-  // 2. Задача в режиме просмотра или без прав редактирования — показываем информационную плашку
+  // 2. Задача в режиме просмотра или без прав редактирования
   if (isRead || !canEdit) {
     var who = currentNote.assignee ? ('Исполнитель: ' + currentNote.assignee) : 'Исполнитель: Все';
     var lockPrefix = !canEdit ? 'Только просмотр • ' : '';
@@ -2042,7 +2035,7 @@ function renderTeamBadgeInEditor() {
     return;
   }
 
-  // 3. Задача в режиме редактирования — показываем выбор исполнителя
+  // 3. Задача в режиме редактирования — выбор исполнителя
   var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '', members: [] };
   var autoRoster = [];
   try { autoRoster = JSON.parse(localStorage.getItem('team_auto_roster') || '[]'); } catch (e) {}
@@ -2053,7 +2046,7 @@ function renderTeamBadgeInEditor() {
   var uniquePeople = Array.from(new Set(people));
 
   bar.innerHTML = '<span class="card-team-tag">' + TEAM_SVG_ICON + '<span>Общая задача</span></span>' +
-    '<label style="display:inline-flex; align-items:center; gap:5px; font-weight:500;">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:999px; padding:2px 10px; border:1px solid rgba(128,128,128,0.35); background:rgba(255,255,255,0.75); color:#17212b; font-size:12px; font-weight:600; cursor:pointer;"></select></label>';
+    '<label style="display:inline-flex; align-items:center; gap:5px; font-weight:500;">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:999px; padding:2px 10px; border:1px solid rgba(128,128,128,0.35); background:rgba(255,255,255,0.85); color:#17212b; font-size:12px; font-weight:600; cursor:pointer;"></select></label>';
 
   var sel = document.getElementById('noteAssigneeSelect');
   uniquePeople.forEach(function(person) {
@@ -2075,6 +2068,30 @@ function renderTeamBadgeInEditor() {
   };
   bar.style.display = 'flex';
 }
+
+document.addEventListener('click', function(e) {
+  var btn = e.target && e.target.closest ? e.target.closest('#shareTeamNoteBtn') : null;
+  if (!btn || typeof currentNote === 'undefined' || !currentNote) return;
+
+  var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { enabled: false };
+  if (!tCfg.enabled) {
+    alert('Сначала включите «Общий канал» в Настройках приложения');
+    return;
+  }
+
+  currentNote.shared = !currentNote.shared;
+  if (currentNote.shared && !currentNote.owner && tCfg.myName) {
+    currentNote.owner = tCfg.myName;
+  }
+  currentNote.updatedAt = Date.now();
+  renderTeamBadgeInEditor();
+  saveLocalNote(currentNote).then(function() {
+    if (typeof renderNotes === 'function') renderNotes();
+    if (typeof scheduleSync === 'function') scheduleSync();
+  });
+  setStatus(currentNote.shared ? 'Заметка добавлена в Общий канал' : 'Заметка переведена в личные');
+});
+
 
 // Гарантированный вызов при открытии заметки и при переключении режима чтения/редактирования
 if (typeof openEditor === 'function' && !openEditor._teamWrapped) {
