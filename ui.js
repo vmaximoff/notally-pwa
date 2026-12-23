@@ -1236,10 +1236,12 @@ function toggleProviderFields(provider) {
       localStorage.setItem('team_gh_token', (document.getElementById('teamGhToken').value || '').trim());
       localStorage.setItem('team_yd_token', (document.getElementById('teamYdToken').value || '').trim());
       localStorage.setItem('team_yd_proxy', (document.getElementById('teamYdProxy').value || '').trim().replace(/\/+$/, ''));
-      localStorage.setItem('team_dbx_app_key', (document.getElementById('teamDbxAppKey').value || '').trim());
+           localStorage.setItem('team_dbx_app_key', (document.getElementById('teamDbxAppKey').value || '').trim());
       localStorage.setItem('team_dbx_refresh_token', (document.getElementById('teamDbxRefreshToken').value || '').trim());
       localStorage.setItem('team_e2ee_password', document.getElementById('teamE2eePassword').value || '');
+      localStorage.setItem('team_settings_updated_at', String(Date.now()));
     }
+
 
     document.getElementById('settingsModal').classList.remove('open');
     syncWithCloud();
