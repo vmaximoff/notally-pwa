@@ -1113,6 +1113,9 @@ autoResizeNoteTitle();
   if (!isExisting) {
     document.getElementById('noteTitle').focus();
   }
+
+if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
+  
 }
 
 
