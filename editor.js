@@ -1178,7 +1178,7 @@ var activePdfBlobUrl = null;
 
 
 
-var activePdfBlobUrl = null;
+
 var pdfJsLoadingPromise = null;
 
 function ensurePdfJsLoaded() {
@@ -1187,10 +1187,11 @@ function ensurePdfJsLoaded() {
 
   pdfJsLoadingPromise = new Promise(function(resolve, reject) {
     var script = document.createElement('script');
-    script.src = 'https://cloudflare.com';
+    var pdfCdnBase = ['https', '://', 'cdnjs.', 'cloudflare.', 'com/ajax/libs/pdf.js/3.11.174/'].join('');
+    script.src = pdfCdnBase + 'pdf.min.js';
     script.onload = function() {
       if (window.pdfjsLib) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = pdfCdnBase + 'pdf.worker.min.js';
         resolve(window.pdfjsLib);
       } else {
         reject(new Error('PDF.js init failed'));
@@ -1204,6 +1205,7 @@ function ensurePdfJsLoaded() {
   });
   return pdfJsLoadingPromise;
 }
+
 
 function closePdfViewer() {
   var modal = document.getElementById('pdfViewerModal');
