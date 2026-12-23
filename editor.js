@@ -981,8 +981,11 @@ async function openEditor(note) {
     color: note.color || '#ffffff',
     images: (note.images || []).slice(),
     attachments: Array.isArray(note.attachments) ? JSON.parse(JSON.stringify(note.attachments)) : [],
-    pinned: !!note.pinned,
+        pinned: !!note.pinned,
     archived: !!note.archived,
+    shared: !!note.shared,
+    assignee: note.assignee || '',
+    owner: note.owner || '',
     createdAt: getNoteCreatedTimestamp(note),
     updatedAt: note.updatedAt,
     deleted: !!note.deleted
@@ -997,10 +1000,14 @@ async function openEditor(note) {
     attachments: [],
     pinned: (currentScreen === 'important'),
     archived: false,
+    shared: false,
+    assignee: '',
+    owner: '',
     createdAt: Date.now(),
     updatedAt: Date.now(),
     deleted: false
   };
+
 
 
 
@@ -1956,7 +1963,6 @@ window.canEditSharedNote = function(note) {
 
 var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 
-
 function renderTeamBadgeInEditor() {
   var btn = document.getElementById('shareTeamNoteBtn');
   var modal = document.getElementById('editorModal');
@@ -1966,11 +1972,31 @@ function renderTeamBadgeInEditor() {
   var isShared = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.shared);
   var isRead = (typeof isEditorReadMode !== 'undefined' && isEditorReadMode);
 
-
   if (btn) {
     btn.style.display = isRead ? 'none' : '';
     btn.style.color = isShared ? '#2aabee' : '';
     btn.style.background = isShared ? 'rgba(42, 171, 238, 0.16)' : '';
+    btn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!currentNote) return;
+      var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { enabled: false };
+      if (!tCfg.enabled) {
+        alert('Сначала включите «Общий канал» в Настройках приложения');
+        return;
+      }
+      currentNote.shared = !currentNote.shared;
+      if (currentNote.shared && !currentNote.owner && tCfg.myName) {
+        currentNote.owner = tCfg.myName;
+      }
+      currentNote.updatedAt = Date.now();
+      renderTeamBadgeInEditor();
+      saveLocalNote(currentNote).then(function() {
+        if (typeof renderNotes === 'function') renderNotes();
+        if (typeof scheduleSync === 'function') scheduleSync();
+      });
+      setStatus(currentNote.shared ? 'Заметка добавлена в Общий канал' : 'Заметка переведена в личные');
+    };
   }
 
   var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
@@ -2067,31 +2093,6 @@ function renderTeamBadgeInEditor() {
   bar.style.display = 'flex';
 }
 
-document.addEventListener('click', function(e) {
-  var btn = e.target && e.target.closest ? e.target.closest('#shareTeamNoteBtn') : null;
-  if (!btn || typeof currentNote === 'undefined' || !currentNote) return;
-
-  var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { enabled: false };
-  if (!tCfg.enabled) {
-    alert('Сначала включите «Общий канал» в Настройках приложения');
-    return;
-  }
-
-  currentNote.shared = !currentNote.shared;
-  if (currentNote.shared && !currentNote.owner && tCfg.myName) {
-    currentNote.owner = tCfg.myName;
-  }
-  currentNote.updatedAt = Date.now();
-  renderTeamBadgeInEditor();
-  saveLocalNote(currentNote).then(function() {
-    if (typeof renderNotes === 'function') renderNotes();
-    if (typeof scheduleSync === 'function') scheduleSync();
-  });
-  setStatus(currentNote.shared ? 'Заметка добавлена в Общий канал' : 'Заметка переведена в личные');
-});
-
-
-// Гарантированный вызов при открытии заметки и при переключении режима чтения/редактирования
 if (typeof openEditor === 'function' && !openEditor._teamWrapped) {
   var _origOpenEditor = openEditor;
   openEditor = async function() {
@@ -2113,28 +2114,4 @@ if (typeof applyEditorMode === 'function' && !applyEditorMode._teamWrapped) {
   applyEditorMode._teamWrapped = true;
 }
 
-
-
-document.addEventListener('click', function(e) {
-  var btn = e.target && e.target.closest ? e.target.closest('#shareTeamNoteBtn') : null;
-  if (!btn || typeof currentNote === 'undefined' || !currentNote) return;
-
-  var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { enabled: false };
-  if (!tCfg.enabled) {
-    alert('Сначала включите «Общий канал» в Настройках приложения');
-    return;
-  }
-
-  currentNote.shared = !currentNote.shared;
-  if (currentNote.shared && !currentNote.owner && tCfg.myName) {
-    currentNote.owner = tCfg.myName;
-  }
-  currentNote.updatedAt = Date.now();
-  renderTeamBadgeInEditor();
-  saveLocalNote(currentNote).then(function() {
-    if (typeof renderNotes === 'function') renderNotes();
-    if (typeof scheduleSync === 'function') scheduleSync();
-  });
-  setStatus(currentNote.shared ? 'Заметка добавлена в Общий канал' : 'Заметка переведена в личные');
-});
 
