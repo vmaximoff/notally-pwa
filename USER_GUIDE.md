@@ -72,6 +72,22 @@ Jotally устанавливается прямо из браузера за 10 
 * **Переключатель вида (плитка / список / компактный)** — меняет внешний вид ленты заметок на самый удобный для вас.
 * **Кнопка «+»** — создать новую заметку.
 
+## Совместная работа («Общий канал»)
+1. Откройте **Настройки** → включите **«Общий канал (совместные заметки и задачи)»**.
+2. Укажите **Ваше имя** (оно используется для проверки прав на делегированные задачи) и список **Соработников** через запятую.
+3. Выберите облачный провайдер канала (рекомендуется отдельный пустой репозиторий GitHub или отдельная папка в Dropbox / Яндекс Диске) и при необходимости задайте **Общий пароль шифрования команды**.
+4. Нажмите **«QR-приглашение»** или **«Скопировать ключ канала»** (`JOTALLY_TEAM:...`), чтобы передать настройки соработнику.
+5. В любой заметке нажмите иконку **👥** в верхней панели:
+   * Если в заметке **нет списка задач**, она становится **Общей вики** — редактировать её могут все участники канала.
+   * Если в заметке **есть список задач**, выберите **Исполнителя** (`Все` или конкретного соработника). Видеть прогресс смогут все, а отмечать пункты — только автор задачи и назначенный исполнитель.
+
+## Управление задачами, документами и тегами
+* **Массовые действия:** зажмите любую карточку в списке (долгий тап), чтобы выделить несколько заметок и разом перенести их в **Архив**, поменять **Цвет** или отправить в **Корзину**.
+* **Вставка текста с абзацами:** при вставке многострочного текста из буфера обмена каждый абзац автоматически преобразуется в отдельный блок редактора (с распознаванием списков `- `, задач `[ ] ` и подзаголовков `## `).
+* **Очистка выполненных задач:** при наличии зачёркнутых пунктов в шапке заметки появляется кнопка **«Удалить выполненные (N)»**.
+* **Удаление тега отовсюду:** перейдите в раздел **«Теги»** и нажмите **`✕`** напротив ненужного тега, чтобы убрать его сразу из всех заметок.
+
+
 ### 4. Частые вопросы (FAQ)
 
 * **Где хранятся мои заметки, если я не подключал облако?**  
@@ -126,7 +142,7 @@ Jotally installs directly from your browser in 10 seconds—no app stores (App S
 * **Cloud Sync & Password Protection:** if you connect your own cloud storage (Yandex Disk, Dropbox, or GitHub) and enable **End-to-End Encryption (E2EE)**, all notes, photos, and PDFs are encrypted with your personal master password before leaving your device—no one else can read them, not even the cloud provider.
 * QR Code Config Transfer: to avoid typing long cloud tokens manually on a second device, just tap "Show QR Code" on your first device and scan it with the camera on your second device.
 
-3. What's Inside the Main Menu
+## 3. What's Inside the Main Menu
 
 To open the main menu, tap the three-line menu button (≡) in the top-left corner:
 * All Notes — the main feed with all your active notes (the counter on the right shows the total number).
@@ -144,13 +160,29 @@ To open the main menu, tap the three-line menu button (≡) in the top-left corn
 * English / Русский язык — switch the interface language on the fly.
 * Export / Import Backup — save a full backup file of all notes, photos, and PDFs to your device, or restore from an existing backup.
 
-Handy Buttons on the Main Screen (Top Right)
+## Handy Buttons on the Main Screen (Top Right)
 
 * Search — instantly searches across titles, note text, #tags, and PDF filenames.
 * Layout Switcher (Grid / List / Compact) — switches the note feed layout to whichever view you prefer.
 * "+" Button — create a new note.
+* 
+## Team Collaboration ("Shared Channel")
+1. Open **Settings** → enable **"Shared Channel (shared notes and tasks)"**.
+2. Enter **Your Name** (used to verify permissions on delegated tasks) and a comma-separated list of **Team Members**.
+3. Choose the channel cloud provider (a dedicated empty GitHub repository or a separate Dropbox / Yandex Disk folder is recommended) and optionally set a **Shared Team Encryption Password**.
+4. Tap **"QR Invite"** or **"Copy Channel Key"** (`JOTALLY_TEAM:...`) to share access with a teammate.
+5. Inside any note, tap the **👥** icon in the top toolbar:
+   * If the note has **no checklist**, it becomes a **Shared Wiki** editable by all channel members.
+   * If the note **contains a checklist**, choose an **Assignee** (`All` or a specific teammate). Everyone can track progress, while only the creator and assigned teammate can toggle checkboxes or edit items.
 
-4. Frequently Asked Questions (FAQ)
+## Managing Tasks, Documents, and Tags
+* **Bulk Actions:** Long-press any note card in the feed to select multiple notes and **Archive**, **Recolor**, or move them to **Trash** at once.
+* **Multi-Paragraph Paste:** Pasting multi-line text automatically splits paragraphs into separate editor blocks while recognizing `- ` bullets, `[ ] ` checklists, and `## ` headings.
+* **Clear Completed Tasks:** Whenever a note has completed items, a **"Delete completed (N)"** button appears in the note header.
+* **Global Tag Removal:** Open the **Tags** directory and tap **`✕`** next to any tag to remove it across all notes at once.
+
+
+## 4. Frequently Asked Questions (FAQ)
 
 * Where are my notes stored if I haven't connected a cloud provider?
 All notes, photos, and PDF files are stored locally inside your browser's database on the device. It is recommended to periodically use Export Backup to keep a safe copy on disk in case browser data is cleared.
