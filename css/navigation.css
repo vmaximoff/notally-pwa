@@ -700,3 +700,33 @@ button.drawer-item.active,
     font-size: 11.5px !important;
   }
 }
+
+
+
+/* Восстановление фирменного стиля строки поиска */
+#searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-size: 14px;
+  outline: none;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#searchInput::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+#searchInput:focus {
+  border-color: var(--accent) !important;
+}
+
