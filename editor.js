@@ -2058,5 +2058,10 @@ document.addEventListener('click', function(e) {
   }
   currentNote.updatedAt = Date.now();
   renderTeamBadgeInEditor();
+  saveLocalNote(currentNote).then(function() {
+    if (typeof renderNotes === 'function') renderNotes();
+    if (typeof scheduleSync === 'function') scheduleSync();
+  });
   setStatus(currentNote.shared ? 'Заметка добавлена в Общий канал' : 'Заметка переведена в личные');
 });
+
