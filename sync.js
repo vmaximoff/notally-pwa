@@ -997,6 +997,265 @@ var dropboxDriver = {
 };
 
 
+function getTeamConfig() {
+  return {
+    enabled: localStorage.getItem('team_enabled') === '1',
+    myName: localStorage.getItem('team_my_name') || '',
+    members: (localStorage.getItem('team_members') || '').split(',').map(function(s) { return s.trim(); }).filter(Boolean),
+    provider: localStorage.getItem('team_provider') || 'github',
+    ghOwner: localStorage.getItem('team_gh_owner') || '',
+    ghRepo: localStorage.getItem('team_gh_repo') || '',
+    ghToken: localStorage.getItem('team_gh_token') || '',
+    ydToken: localStorage.getItem('team_yd_token') || '',
+    ydProxy: localStorage.getItem('team_yd_proxy') || '',
+    dbxAppKey: localStorage.getItem('team_dbx_app_key') || '',
+    dbxRefreshToken: localStorage.getItem('team_dbx_refresh_token') || '',
+    e2eePassword: localStorage.getItem('team_e2ee_password') || ''
+  };
+}
+
+// Построчное слияние чекбоксов и текста для совместных заметок (ни один выполненный пункт не теряется)
+function mergeSharedNoteBodies(localBody, remoteBody, localNewer) {
+  var locLines = (localBody || '').split('\n');
+  var remLines = (remoteBody || '').split('\n');
+
+  // Карта выполненных задач из обеих версий: текст задачи -> true, если выполнена хотя бы у одного
+  var doneTasks = {};
+  function collectDone(lines) {
+    lines.forEach(function(ln) {
+      if (ln.indexOf('[x] ') === 0 || ln.indexOf('[X] ') === 0) {
+        doneTasks[ln.slice(4).trim()] = true;
+      }
+    });
+  }
+  collectDone(locLines);
+  collectDone(remLines);
+
+  var baseLines = localNewer ? locLines : remLines;
+  var otherLines = localNewer ? remLines : locLines;
+  var seen = {};
+  var merged = [];
+
+  baseLines.forEach(function(ln) {
+    var clean = ln.replace(/^\[[ xX]\]\s*/, '').trim();
+    if (ln.indexOf('[ ] ') === 0 && doneTasks[clean]) {
+      merged.push('[x] ' + ln.slice(4));
+    } else {
+      merged.push(ln);
+    }
+    if (clean) seen[clean] = true;
+  });
+
+  // Добавляем новые пункты/строки, которые дописал соработник
+  otherLines.forEach(function(ln) {
+    var clean = ln.replace(/^\[[ xX]\]\s*/, '').trim();
+    if (clean && !seen[clean]) {
+      if (ln.indexOf('[ ] ') === 0 && doneTasks[clean]) {
+        merged.push('[x] ' + ln.slice(4));
+      } else {
+        merged.push(ln);
+      }
+      seen[clean] = true;
+    }
+  });
+
+  return merged.join('\n');
+}
+
+function createTeamDriver(tCfg) {
+  if (tCfg.provider === 'yandex') {
+    if (!tCfg.ydToken) return null;
+    var ydReq = function(ep, method) {
+      return fetch('https://yandex.net' + ep, {
+        method: method || 'GET',
+        headers: { 'Authorization': 'OAuth ' + tCfg.ydToken, 'Accept': 'application/json' },
+        cache: 'no-store'
+      });
+    };
+    return {
+      downloadIndex: async function() {
+        await ydReq('/resources?path=' + encodeURIComponent('app:/team'), 'PUT').catch(function() {});
+        var res = await ydReq('/resources/download?path=' + encodeURIComponent('app:/team/team_index.json'));
+        if (res.status === 404) return { map: {}, meta: null };
+        if (!res.ok) throw new Error('Team YD ' + res.status);
+        var data = await res.json();
+        var fileRes = await fetch(data.href);
+        return { map: await fileRes.json(), meta: null };
+      },
+      uploadIndex: async function(map) {
+        await ydReq('/resources?path=' + encodeURIComponent('app:/team'), 'PUT').catch(function() {});
+        var res = await ydReq('/resources/upload?path=' + encodeURIComponent('app:/team/team_index.json') + '&overwrite=true');
+        var data = await res.json();
+        await fetch(data.href, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(map, null, 2) });
+      },
+      uploadImage: async function(hash, b64) {
+        await ydReq('/resources?path=' + encodeURIComponent('app:/team'), 'PUT').catch(function() {});
+        var res = await ydReq('/resources/upload?path=' + encodeURIComponent('app:/team/' + hash + '.bin') + '&overwrite=true');
+        var data = await res.json();
+        await fetch(data.href, { method: 'PUT', body: base64ToBlob(b64, 'application/octet-stream') });
+      },
+      downloadImage: async function(hash) {
+        var res = await ydReq('/resources/download?path=' + encodeURIComponent('app:/team/' + hash + '.bin'));
+        if (!res.ok) return null;
+        var data = await res.json();
+        var fRes = await fetch(data.href);
+        return fRes.ok ? await blobToBase64(await fRes.blob()) : null;
+      }
+    };
+  }
+
+  // По умолчанию: общий репозиторий GitHub
+  if (!tCfg.ghOwner || !tCfg.ghRepo || !tCfg.ghToken) return null;
+  var ghTeamReq = function(path, method, body) {
+    var url = 'https://github.com' + encodeURIComponent(tCfg.ghOwner) + '/' + encodeURIComponent(tCfg.ghRepo) + '/contents/' + path;
+    var headers = { 'Authorization': 'Bearer ' + tCfg.ghToken, 'Accept': 'application/vnd.github+json' };
+    if (body) headers['Content-Type'] = 'application/json';
+    return fetch(url, { method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : null }).then(function(r) {
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error('Team GH ' + r.status);
+      return r.json();
+    });
+  };
+  return {
+    downloadIndex: async function() {
+      var f = await ghTeamReq('team_index.json');
+      if (!f || !f.content) return { map: {}, meta: null };
+      return { map: JSON.parse(b64ToUtf8(f.content.replace(/\n/g, ''))), meta: f.sha };
+    },
+    uploadIndex: async function(map, sha) {
+      var payload = { message: 'Team sync ' + new Date().toISOString(), content: utf8ToB64(JSON.stringify(map, null, 2)) };
+      if (sha) payload.sha = sha;
+      await ghTeamReq('team_index.json', 'PUT', payload);
+    },
+    uploadImage: async function(hash, b64) {
+      var ex = await ghTeamReq('media/' + hash + '.bin');
+      var payload = { message: 'media ' + hash, content: b64 };
+      if (ex && ex.sha) payload.sha = ex.sha;
+      await ghTeamReq('media/' + hash + '.bin', 'PUT', payload);
+    },
+    downloadImage: async function(hash) {
+      var f = await ghTeamReq('media/' + hash + '.bin');
+      return (f && f.content) ? f.content.replace(/\n/g, '') : null;
+    }
+  };
+}
+
+async function syncTeamChannel() {
+  var tCfg = getTeamConfig();
+  if (!tCfg.enabled) return false;
+  var driver = createTeamDriver(tCfg);
+  if (!driver) return false;
+
+  setStatus('Синхронизация (Команда)...');
+  var remoteData = await driver.downloadIndex();
+  var rawMap = remoteData.map || {};
+  var remoteMap = (rawMap.__encrypted && tCfg.e2eePassword)
+    ? await decryptCloudJson(rawMap, tCfg.e2eePassword)
+    : rawMap;
+
+  var allLocal = await getAllNotes();
+  var localById = {};
+  allLocal.forEach(function(n) { localById[n.id] = n; });
+
+  // Собираем все локальные общие заметки + связанные с ними заметки-результаты (links)
+  var sharedIds = {};
+  allLocal.forEach(function(n) {
+    if (n && n.shared && !n.purged) {
+      sharedIds[n.id] = true;
+      (n.links || []).forEach(function(lid) {
+        if (localById[lid] && !localById[lid].deleted) sharedIds[lid] = true;
+      });
+    }
+  });
+  Object.keys(remoteMap).forEach(function(rid) {
+    sharedIds[rid] = true;
+  });
+
+  var needPush = false;
+  var allSharedKeys = Object.keys(sharedIds);
+
+  for (var i = 0; i < allSharedKeys.length; i++) {
+    var id = allSharedKeys[i];
+    var loc = localById[id];
+    var rem = remoteMap[id];
+
+    if (loc && loc.deleted) {
+      if (rem) {
+        delete remoteMap[id];
+        needPush = true;
+      }
+      continue;
+    }
+
+    if (loc && !rem) {
+      remoteMap[id] = Object.assign({}, loc, { shared: true });
+      needPush = true;
+    } else if (rem && !loc) {
+      var incoming = Object.assign({}, rem, { shared: true });
+      await saveLocalNote(incoming);
+    } else if (loc && rem) {
+      if ((loc.body || '') !== (rem.body || '')) {
+        var localNewer = (loc.updatedAt || 0) >= (rem.updatedAt || 0);
+        var mergedBody = mergeSharedNoteBodies(loc.body, rem.body, localNewer);
+        var winner = localNewer ? loc : rem;
+        var mergedNote = Object.assign({}, winner, {
+          body: mergedBody,
+          shared: true,
+          updatedAt: Math.max(loc.updatedAt || 0, rem.updatedAt || 0)
+        });
+        await saveLocalNote(mergedNote);
+        remoteMap[id] = mergedNote;
+        needPush = true;
+      } else if ((loc.updatedAt || 0) > (rem.updatedAt || 0)) {
+        remoteMap[id] = Object.assign({}, loc, { shared: true });
+        needPush = true;
+      } else if ((rem.updatedAt || 0) > (loc.updatedAt || 0)) {
+        await saveLocalNote(Object.assign({}, rem, { shared: true }));
+      }
+    }
+  }
+
+  // Синхронизируем фото и документы из общих заметок
+  var mediaHashes = {};
+  Object.keys(remoteMap).forEach(function(id) {
+    var n = remoteMap[id];
+    if (!n || n.deleted) return;
+    (n.images || []).forEach(function(h) { mediaHashes[h] = true; });
+    (n.attachments || []).forEach(function(a) { if (a && a.hash) mediaHashes[a.hash] = true; });
+  });
+
+  var hKeys = Object.keys(mediaHashes);
+  for (var m = 0; m < hKeys.length; m++) {
+    var h = hKeys[m];
+    var locRec = await getLocalImage(h);
+    if (locRec && !locRec.synced_team) {
+      var b64 = locRec.base64 || (locRec.dataUrl ? locRec.dataUrl.split(',')[1] : '');
+      if (b64) {
+        var out = tCfg.e2eePassword ? await encryptCloudImageB64(b64, tCfg.e2eePassword) : b64;
+        await driver.uploadImage(h, out);
+        locRec.synced_team = true;
+        await saveLocalImage(locRec);
+      }
+    } else if (!locRec) {
+      var cloudB64 = await driver.downloadImage(h);
+      var decB64 = cloudB64 ? await decryptCloudImageB64(cloudB64, tCfg.e2eePassword) : null;
+      if (decB64) {
+        var isPdf = (decB64.indexOf('JVBERi') === 0);
+        var isZip = (decB64.indexOf('UEsDB') === 0);
+        var mime = isPdf ? 'application/pdf' : (isZip ? 'application/octet-stream' : 'image/webp');
+        await saveLocalImage({ hash: h, base64: decB64, dataUrl: 'data:' + mime + ';base64,' + decB64, synced_team: true });
+      }
+    }
+  }
+
+  if (needPush) {
+    var payload = tCfg.e2eePassword ? await encryptCloudJson(remoteMap, tCfg.e2eePassword) : remoteMap;
+    await driver.uploadIndex(payload, remoteData.meta);
+  }
+
+  if (typeof renderNotes === 'function') await renderNotes();
+  return true;
+}
 
 
 
