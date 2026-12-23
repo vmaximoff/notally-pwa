@@ -525,16 +525,46 @@ async function syncSingleProvider(providerName, cfg) {
   }
   allIds = Array.from(new Set(Object.keys(localMap).concat(Object.keys(remoteMap))));
 
+  var lastSyncTs = Number(localStorage.getItem('last_sync_ts_' + providerName) || '0');
+
   for (var k = 0; k < allIds.length; k++) {
     var id = allIds[k];
     var loc = localMap[id], rem = remoteMap[id];
+
+    // Проверка на одновременное редактирование на разных устройствах (Conflict Copy)
+    if (
+      loc && rem &&
+      !loc.deleted && !rem.deleted &&
+      lastSyncTs > 0 &&
+      loc.updatedAt > lastSyncTs &&
+      rem.updatedAt > lastSyncTs &&
+      Math.abs(loc.updatedAt - rem.updatedAt) > 2000 &&
+      ((loc.title || '') !== (rem.title || '') || (loc.body || '') !== (rem.body || ''))
+    ) {
+      var dNow = new Date();
+      var stamp = ('0' + dNow.getDate()).slice(-2) + '.' + ('0' + (dNow.getMonth() + 1)).slice(-2) + ' ' +
+                  ('0' + dNow.getHours()).slice(-2) + ':' + ('0' + dNow.getMinutes()).slice(-2);
+      var conflictNote = Object.assign({}, loc, {
+        id: 'note_' + Date.now() + '_conflict_' + Math.random().toString(36).slice(2, 6),
+        title: ((loc.title || 'Без названия') + ' (конфликтная копия ' + stamp + ')').trim(),
+        updatedAt: Date.now()
+      });
+      await saveLocalNote(conflictNote);
+      remoteMap[conflictNote.id] = conflictNote;
+      needPush = true;
+
+      // В исходный ID принимаем облачную версию
+      pulledChanges = true;
+      await saveLocalNote(rem);
+      continue;
+    }
+
     if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
       remoteMap[id] = loc;
       needPush = true;
-        } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
+    } else if (rem && (!loc || rem.updatedAt > loc.updatedAt)) {
       pulledChanges = true;
       await saveLocalNote(rem);
-
       if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === rem.id) {
         var modalEl = document.getElementById('editorModal');
         if (modalEl && modalEl.classList.contains('open')) {
@@ -544,6 +574,7 @@ async function syncSingleProvider(providerName, cfg) {
       }
     }
   }
+
 
   if (needPush) {
     var payloadToUpload = (cfg.e2eeEnabled && cfg.e2eePassword)
@@ -716,7 +747,10 @@ async function syncSingleProvider(providerName, cfg) {
     }
   }
 
+  localStorage.setItem('last_sync_ts_' + providerName, String(Date.now()));
   return { label: label, pulledChanges: pulledChanges };
+
+
 }
 
 
