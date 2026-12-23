@@ -1954,8 +1954,11 @@ function renderTeamBadgeInEditor() {
   if (!btn || !modal) return;
 
   var isShared = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.shared);
+  var isRead = (typeof isEditorReadMode !== 'undefined' && isEditorReadMode);
+  btn.style.display = isRead ? 'none' : '';
   btn.style.color = isShared ? '#2aabee' : '';
   btn.style.background = isShared ? 'rgba(42, 171, 238, 0.16)' : '';
+
 
   var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
   if (editToggleBtn) {
