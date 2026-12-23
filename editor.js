@@ -2000,8 +2000,14 @@ function renderTeamBadgeInEditor() {
 
   // Автор или исполнитель может менять статус и переназначать исполнителя
   var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '', members: [] };
-  var people = ['Все'].concat(tCfg.myName ? [tCfg.myName] : []).concat(tCfg.members || []);
+  var autoRoster = [];
+  try { autoRoster = JSON.parse(localStorage.getItem('team_auto_roster') || '[]'); } catch (e) {}
+  var people = ['Все']
+    .concat(tCfg.myName ? [tCfg.myName] : [])
+    .concat(tCfg.members || [])
+    .concat(autoRoster);
   var uniquePeople = Array.from(new Set(people));
+
 
   bar.innerHTML = '<span style="background:rgba(26,115,232,0.14); color:#1a73e8; padding:2px 8px; border-radius:999px; font-weight:600;">👥 Общая задача</span>' +
     '<label style="color:var(--muted);">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:8px; padding:2px 6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;"></select></label>';
