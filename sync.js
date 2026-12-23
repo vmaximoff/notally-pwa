@@ -757,12 +757,14 @@ async function syncSingleProvider(providerName, cfg) {
     }
   }
 
-  // Очистка осиротевших файлов в этом облаке
+   // Очистка осиротевших файлов в этом облаке
   if (driver.listImages && driver.deleteImage) {
     var usedCloudHashes = {};
     Object.keys(remoteMap).forEach(function(id) {
+      if (id === '__team_settings__') return;
       var rNote = remoteMap[id];
       if (!rNote || rNote.purged) return;
+
       (rNote.images || []).forEach(function(h) { usedCloudHashes[h] = true; });
       (rNote.attachments || []).forEach(function(att) {
         if (att && att.hash) usedCloudHashes[att.hash] = true;
