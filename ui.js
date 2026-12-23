@@ -317,30 +317,32 @@ function bindUIEvents() {
 
   
 
-  var dbxAuthBtn = document.getElementById('dbxAuthBtn');
-  if (dbxAuthBtn) {
-    dbxAuthBtn.onclick = async function() {
-      var appKey = document.getElementById('dbxAppKey').value.trim();
+   var teamDbxAuthBtn = document.getElementById('teamDbxAuthBtn');
+  if (teamDbxAuthBtn) {
+    teamDbxAuthBtn.onclick = async function() {
+      var appKey = document.getElementById('teamDbxAppKey').value.trim();
       if (!appKey) {
-        alert('Сначала введите App key из Dropbox App Console');
+        alert('Сначала введите Dropbox App Key для Общего канала');
         return;
       }
-      localStorage.setItem('dbx_app_key', appKey);
-      localStorage.setItem('sync_provider', 'dropbox');
+      localStorage.setItem('team_enabled', '1');
+      localStorage.setItem('team_provider', 'dropbox');
+      localStorage.setItem('team_dbx_app_key', appKey);
+      localStorage.setItem('team_my_name', (document.getElementById('teamMyName').value || '').trim());
+      localStorage.setItem('team_members', (document.getElementById('teamMembers').value || '').trim());
+      localStorage.setItem('team_e2ee_password', document.getElementById('teamE2eePassword').value || '');
 
-      // Генерируем PKCE code_verifier и code_challenge (SHA-256)
       var array = new Uint8Array(32);
       crypto.getRandomValues(array);
       var verifier = btoa(String.fromCharCode.apply(null, array))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       sessionStorage.setItem('dbx_pkce_verifier', verifier);
+      sessionStorage.setItem('dbx_pkce_target', 'team');
 
       var data = new TextEncoder().encode(verifier);
       var digest = await crypto.subtle.digest('SHA-256', data);
       var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(digest)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
-     
 
       var redirectUri = window.location.origin + window.location.pathname;
       var dbxAuthBase = ['https', '://', 'www.', 'dropbox.com', '/oauth2/authorize?client_id='].join('');
@@ -350,12 +352,9 @@ function bindUIEvents() {
         '&code_challenge=' + encodeURIComponent(challenge) +
         '&code_challenge_method=S256' +
         '&redirect_uri=' + encodeURIComponent(redirectUri);
-
-      
-    
-      
     };
   }
+
 
   
   
