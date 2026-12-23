@@ -1784,3 +1784,135 @@ async function clearCompletedTasksInEditor() {
   if (typeof updateEditorMetaBar === 'function') updateEditorMetaBar();
   setStatus('Удалено выполненных пунктов: ' + doneRows.length);
 }
+
+
+
+async function clearCompletedTasksInEditor() {
+  var container = document.getElementById('noteBlocks');
+  if (!container) return;
+
+  var doneRows = Array.from(container.querySelectorAll('.block-row[data-type="check"].done'));
+  if (doneRows.length === 0) return;
+
+  var ok = (typeof appConfirm === 'function')
+    ? await appConfirm('Удалить выполненные пункты (' + doneRows.length + ' шт.) из этой заметки?', 'Удалить')
+    : window.confirm('Удалить выполненные пункты (' + doneRows.length + ' шт.)?');
+  if (!ok) return;
+
+  doneRows.forEach(function(r) { r.remove(); });
+
+  if (container.children.length === 0) {
+    container.appendChild(createBlockRow('text', '', false));
+  }
+
+  if (typeof currentNote !== 'undefined' && currentNote) {
+    var titleInput = document.getElementById('noteTitle');
+    var tagsInput = document.getElementById('noteTags');
+    if (titleInput) currentNote.title = titleInput.value.trim();
+    if (typeof serializeEditorBlocks === 'function') currentNote.body = serializeEditorBlocks();
+    if (tagsInput && typeof parseTags === 'function') currentNote.tags = parseTags(tagsInput.value);
+    currentNote.updatedAt = Date.now();
+    await saveLocalNote(currentNote);
+    if (typeof renderNotes === 'function') await renderNotes();
+    if (typeof updateTasksBadge === 'function') await updateTasksBadge();
+    if (typeof scheduleSync === 'function') scheduleSync();
+  }
+
+  syncEditorTaskControls();
+  setStatus('Удалено выполненных пунктов: ' + doneRows.length);
+}
+
+function findEditorMetaHost(modal) {
+  var direct = modal.querySelector('#editorMetaBar, #editorDate, #editorStats, .editor-date, .editor-meta, .meta-bar');
+  if (direct) return direct;
+
+  // Ищем строку со счётчиком слов внутри модального окна редактора
+  var candidates = modal.querySelectorAll('div, span, p');
+  for (var i = 0; i < candidates.length; i++) {
+    var el = candidates[i];
+    if (el.children.length === 0 && el.textContent && (el.textContent.indexOf('Слов:') !== -1 || el.textContent.indexOf('Words:') !== -1)) {
+      return el.parentElement && el.parentElement !== modal ? el.parentElement : el;
+    }
+  }
+  return null;
+}
+
+function syncEditorTaskControls() {
+  var container = document.getElementById('noteBlocks');
+  var modal = document.getElementById('editorModal');
+  if (!container || !modal || !modal.classList.contains('open')) return;
+
+  var allChecks = container.querySelectorAll('.block-row[data-type="check"]');
+  var doneChecks = container.querySelectorAll('.block-row[data-type="check"].done');
+  var total = allChecks.length;
+  var done = doneChecks.length;
+
+  var host = findEditorMetaHost(modal);
+  if (!host) return;
+
+  // 1. Бейдж прогресса ☑ 1/2
+  var progEl = document.getElementById('editorTaskProgressBadge');
+  if (total > 0) {
+    if (!progEl) {
+      progEl = document.createElement('span');
+      progEl.id = 'editorTaskProgressBadge';
+      progEl.className = 'card-task-progress';
+      progEl.style.marginLeft = '8px';
+      host.appendChild(progEl);
+    }
+    progEl.textContent = '☑ ' + done + '/' + total;
+    progEl.classList.toggle('all-done', done === total);
+    progEl.style.display = 'inline-flex';
+  } else if (progEl) {
+    progEl.style.display = 'none';
+  }
+
+  // 2. Кнопка «Удалить выполненные (N)»
+  var clearBtn = document.getElementById('clearDoneTasksBtn');
+  if (done > 0) {
+    if (!clearBtn) {
+      clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.id = 'clearDoneTasksBtn';
+      clearBtn.className = 'fmt-btn';
+      clearBtn.style.cssText = 'border-radius:999px; padding:2px 10px; font-size:11.5px; margin-left:8px; vertical-align:middle; cursor:pointer;';
+      clearBtn.onclick = clearCompletedTasksInEditor;
+      host.appendChild(clearBtn);
+    }
+    clearBtn.textContent = 'Удалить выполненные (' + done + ')';
+    clearBtn.style.display = 'inline-flex';
+  } else if (clearBtn) {
+    clearBtn.style.display = 'none';
+  }
+}
+
+function initEditorTaskObserver() {
+  var blocksEl = document.getElementById('noteBlocks');
+  var modalEl = document.getElementById('editorModal');
+  if (!blocksEl || blocksEl.dataset.taskObsBound) return;
+  blocksEl.dataset.taskObsBound = '1';
+
+  var obs = new MutationObserver(function() {
+    syncEditorTaskControls();
+  });
+  obs.observe(blocksEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-type'] });
+
+  if (modalEl) {
+    var modalObs = new MutationObserver(function() {
+      syncEditorTaskControls();
+    });
+    modalObs.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  blocksEl.addEventListener('change', function() {
+    setTimeout(syncEditorTaskControls, 20);
+  });
+
+  syncEditorTaskControls();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initEditorTaskObserver);
+} else {
+  initEditorTaskObserver();
+}
