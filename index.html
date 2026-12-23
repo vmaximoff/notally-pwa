@@ -537,8 +537,10 @@
 
     <div id="teamDbxFields" style="display:none; flex-direction:column; gap:6px;">
       <input type="text" id="teamDbxAppKey" placeholder="Dropbox App Key">
-      <input type="password" id="teamDbxRefreshToken" placeholder="Dropbox Refresh Token">
+      <button type="button" class="fmt-btn" id="teamDbxAuthBtn">Подключить Dropbox (OAuth)</button>
+      <input type="password" id="teamDbxRefreshToken" placeholder="Dropbox Refresh Token (заполнится сам)">
     </div>
+
 
     <input type="password" id="teamE2eePassword" placeholder="Общий пароль шифрования команды (необязательно)">
 
