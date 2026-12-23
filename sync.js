@@ -650,8 +650,10 @@ async function syncSingleProvider(providerName, cfg) {
   var toUpload = [];
   var allUploadCandidates = Object.keys(uploadSet);
   Object.keys(remoteMap).forEach(function(id) {
+    if (id === '__team_settings__') return;
     var n = remoteMap[id];
     if (n && !n.deleted && Array.isArray(n.images)) {
+
       n.images.forEach(function(h) {
         if (allUploadCandidates.indexOf(h) === -1) allUploadCandidates.push(h);
       });
