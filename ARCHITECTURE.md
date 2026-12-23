@@ -86,6 +86,13 @@
 * **`tasks.js`**: Маршрутизация экранов (`switchScreen`), агрегация чекбоксов (`renderTasksScreen`), каталог тегов (`renderTagsScreen`) и обновление бейджей в меню (`updatePhotosBadge`, `updateMenuBadges`).
 * **`graph.js`**: Интерактивный граф связей на HTML5 Canvas с пространственной сеткой (`Spatial Grid`, сложность $O(N)$), авто-сном физики (`alpha`), раздельным масштабированием координат без раздувания шрифта (`worldToScreen`) и семантическим скрытием подписей на дальнем зуме (`LOD`).
 
+
+### Мультиоблачная синхронизация, Conflict Copy и Общий канал (`sync.js`)
+* **Оркестрация нескольких облаков (`syncWithCloud`):** последовательно обходит все настроенные провайдеры (`ЯДиск`, `GitHub`, `Dropbox`). Для GitHub выгрузка медиафайлов выполняется в 1 поток (`uploadConcurrency = 1`) во избежание гонки коммитов (`HTTP 409 Conflict`), для остальных провайдеров — в 4 параллельных потока. При получении изменений из вторичных облаков выполняется автоматический второй проход для выравнивания первого провайдера.
+* **Разрешение конфликтов (`Conflict Copy`):** при расхождении локальной и облачной версий одной заметки после `last_sync_ts` локальная версия сохраняется как отдельная копия с временной меткой `(конфликтная копия ДД.ММ ЧЧ:ММ)`, предотвращая тихую перезапись данных.
+* **Изолированный командный контур (`syncTeamChannel` / `createTeamDriver`):** синхронизирует только заметки с флагом `shared: true` и транзитивно связанные с ними заметки-результаты (`note.links`). Для совместных чекбоксов применяется построчное идемпотентное слияние `mergeSharedNoteBodies()`, сохраняющее статусы выполнения `[x]` от всех участников.
+* **Кастомные модальные диалоги и offline-навигация:** системный `window.confirm()` заменён на асинхронный Promise-диалог `appConfirm()`, а `sw.js` использует отказоустойчивое поэлементное кэширование `ASSETS` с гарантированным возвратом `./index.html` для `navigate`-запросов.
+
 ---
 
 ## English
@@ -165,3 +172,8 @@ json { "hash": "sha256_or_fnv_hash", "dataUrl": "data:image/webp;base64,...", "b
 * tasks.js: Screen router (switchScreen), checklist aggregator (renderTasksScreen), tag directory (renderTagsScreen), and drawer badge counters (updatePhotosBadge, updateMenuBadges).
 * graph.js: Interactive HTML5 Canvas relationship graph with $O(N)$ Spatial Grid physics, auto-sleep (alpha), decoupled coordinate scaling (worldToScreen) to keep labels crisp on zoom, and semantic Level-of-Detail (LOD) label culling.
 
+### Multi-Cloud Sync, Conflict Copy & Shared Channel (`sync.js`)
+* **Multi-Provider Orchestration (`syncWithCloud`):** Sequentially iterates through all configured cloud providers (`Yandex Disk`, `GitHub`, `Dropbox`). Media uploads to GitHub run sequentially (`uploadConcurrency = 1`) to prevent branch ref race conditions (`HTTP 409 Conflict`), while other providers use a 4-worker parallel pool. A conditional second pass propagates incoming changes from secondary providers back to the primary provider.
+* **Conflict Resolution (`Conflict Copy`):** When both local and remote versions of a note are modified after `last_sync_ts` with differing content, the local version is preserved as a separate note suffixed with `(conflict copy DD.MM HH:MM)` instead of being silently overwritten.
+* **Isolated Team Channel (`syncTeamChannel` / `createTeamDriver`):** Syncs only notes marked with `shared: true` along with transitively linked result notes (`note.links`). Shared checklists use line-by-line idempotent merging (`mergeSharedNoteBodies()`) to preserve `[x]` completion states across concurrent edits.
+* **Custom Dialogs & Offline Navigation:** Native `window.confirm()` calls are replaced by an async Promise-based `appConfirm()` modal, and `sw.js` caches each asset independently with guaranteed `./index.html` fallback for `navigate` requests.
