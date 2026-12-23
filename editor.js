@@ -1895,28 +1895,35 @@ function initEditorTaskObserver() {
   if (!blocksEl || blocksEl.dataset.taskObsBound) return;
   blocksEl.dataset.taskObsBound = '1';
 
-   var obs = new MutationObserver(function() {
+  var runSync = function() {
     syncEditorTaskControls();
     if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
-  });
+  };
 
+  var obs = new MutationObserver(runSync);
   obs.observe(blocksEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-type'] });
 
   if (modalEl) {
-      var modalObs = new MutationObserver(function() {
-      syncEditorTaskControls();
-      if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
-    });
-
+    var modalObs = new MutationObserver(runSync);
     modalObs.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
   }
 
   blocksEl.addEventListener('change', function() {
-    setTimeout(syncEditorTaskControls, 20);
+    setTimeout(runSync, 20);
   });
 
-  syncEditorTaskControls();
+  // Дополнительно отслеживаем клик по любой карточке в левой ленте (для мгновенного обновления в 2-панельном режиме на ПК)
+  var gridEl = document.getElementById('notesGrid');
+  if (gridEl) {
+    gridEl.addEventListener('click', function() {
+      setTimeout(runSync, 40);
+      setTimeout(runSync, 150);
+    });
+  }
+
+  runSync();
 }
+
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initEditorTaskObserver);
