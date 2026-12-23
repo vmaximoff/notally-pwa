@@ -243,6 +243,15 @@ function createNoteCard(note) {
       star.title = 'Важная заметка';
       dEl.appendChild(star);
     }
+
+         if (note.shared) {
+      var teamBadge = document.createElement('span');
+      teamBadge.className = 'card-archive-tag';
+      teamBadge.style.cssText = 'background:rgba(26,115,232,0.14); color:#1a73e8; margin-right:6px;';
+      teamBadge.textContent = note.assignee ? ('👥 ' + note.assignee) : '👥 Общая';
+      dEl.appendChild(teamBadge);
+    }
+
     dEl.appendChild(document.createTextNode(formatEditDate(note.updatedAt)));
 
     // Подсчёт прогресса задач (☑ выполнено / всего)
