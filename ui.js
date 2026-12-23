@@ -344,7 +344,9 @@ function bindUIEvents() {
       var challenge = btoa(String.fromCharCode.apply(null, new Uint8Array(digest)))
         .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
-      var redirectUri = window.location.origin + window.location.pathname;
+     // var redirectUri = window.location.origin + window.location.pathname;
+      var redirectUri = (window.location.origin + window.location.pathname).replace(/index\.html$/, '');
+
       var dbxAuthBase = ['https', '://', 'www.', 'dropbox.com', '/oauth2/authorize?client_id='].join('');
       window.location.href = dbxAuthBase +
         encodeURIComponent(appKey) +
