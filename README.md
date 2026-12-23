@@ -56,6 +56,24 @@ Jotally — это идеальный гибрид простоты Google Keep 
 - **Перенос настроек по QR-коду:** встроенный автономный генератор QR-кодов (`qrcode.js`, SVG без внешних CDN) и сканер камерой (`BarcodeDetector`) для быстрого переноса токенов облака и мастер-пароля на новое устройство.
 - **Резервное копирование:** полный экспорт и импорт базы заметок и изображений в локальный JSON-файл.
 
+### Новые возможности и совместная работа
+* **Мультиоблачная зеркальная синхронизация:** при заполнении учётных данных нескольких провайдеров (Яндекс Диск, GitHub, Dropbox) приложение автоматически синхронизирует заметки и вложения по всем активным облакам с защитой от перезаписи при одновременном редактировании (`Conflict Copy`).
+* **Общий канал (Команда и вики):**
+  * Изолированный канал обмена совместными заметками и задачами поверх отдельного репозитория GitHub или папки Яндекс Диска / Dropbox с собственным паролем шифрования команды (`AES-256-GCM`) и QR-приглашением (`JOTALLY_TEAM:...`).
+  * **Режим общей википедии:** обычные совместные заметки (без чекбоксов) доступны для просмотра и редактирования всем участникам канала.
+  * **Делегирование задач и построчное слияние галочек:** задачи видны всем участникам, но изменять пункты и ставить галочки могут только автор и назначенный исполнитель (`Исполнитель`), при этом одновременные отметки чекбоксов объединяются без потерь.
+  * **Автоподгрузка результатов:** при отправке задачи в Общий канал автоматически синхронизируются прикреплённые документы и связанные заметки-результаты (`links`).
+* **Расширенная работа с документами и задачами:**
+  * Прикрепление и облачная синхронизация офисных документов (**PDF**, **Word** `.doc`/`.docx`, **Excel** `.xls`/`.xlsx`, **OpenDocument** `.odt`/`.ods`) со встроенным рендером страниц PDF (`PDF.js`).
+  * Счётчик прогресса задач (**`☑ 3/5`**) на карточках и в шапке редактора + кнопка **«Удалить выполненные»** в один клик.
+  * Массовое выделение карточек (перенос в архив, смена цвета, удаление с подтверждением), групповое форматирование выделенных строк в списки/задачи и глобальное удаление тегов (`✕`) из каталога.
+
+### Горячие клавиши (для десктопа)
+* **`Ctrl / Cmd + K`** или **`/`** *(вне поля ввода)* — мгновенный переход в строку поиска.
+* **`Ctrl / Cmd + N`** или **`N`** *(вне поля ввода, работает на любой раскладке)* — создать новую заметку.
+* **`Esc`** — поочерёдно закрывает диалог подтверждения, просмотрщик PDF, лайтбокс фото, сбрасывает массовое выделение карточек или закрывает текущую заметку.
+
+
 #### Интерфейс и PWA
 - **Три режима отображения ленты:** плитка (2 колонки), список с превью и компактный текстовый режим.
 - **Темы оформления:** светлая тема и тёмная тема в эстетике Telegram (`#17212b` / `#242f3d`) с сохранением контрастных пастельных E-Ink карточек и адаптацией системных панелей iOS / Android WebAPK.
@@ -141,6 +159,24 @@ A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal kn
 - **GitHub History Squash:** automatic (every 14 days) and manual repository history squashing down to a single root commit (`parents: []`) to reclaim storage and purge deleted image revisions.
 - **QR Code Config Transfer:** built-in zero-dependency SVG QR generator (`qrcode.js`) and camera scanner (`BarcodeDetector`) to transfer cloud tokens and master passwords to another device in seconds.
 - **Local Backup:** full JSON export and import of notes and images.
+
+### Recent Features & Team Collaboration
+* **Multi-Cloud Mirror Sync:** When credentials for multiple providers (Yandex Disk, GitHub, Dropbox) are configured, Jotally automatically syncs notes and attachments across all active clouds with automatic `Conflict Copy` creation on concurrent offline edits.
+* **Shared Channel (Team & Wiki):**
+  * An isolated collaboration channel backed by a dedicated GitHub repository or Yandex Disk / Dropbox folder with its own team encryption password (`AES-256-GCM`) and one-scan QR invite (`JOTALLY_TEAM:...`).
+  * **Shared Wiki Mode:** Regular shared notes (without checklists) are open for viewing and editing by all channel members.
+  * **Task Delegation & Line-by-Line Checklist Merge:** Shared checklists are visible to all team members for transparency, while only the task creator and assigned `Assignee` can edit items and toggle checkboxes, with automatic non-destructive merging of completed items.
+  * **Automatic Attachment & Linked Notes Sync:** Sharing a task automatically syncs its attached documents and linked result notes (`links`).
+* **Documents & Task Productivity:**
+  * Attach, encrypt, and sync office documents (**PDF**, **Word** `.doc`/`.docx`, **Excel** `.xls`/`.xlsx`, **OpenDocument** `.odt`/`.ods`) with built-in multi-page PDF rendering (`PDF.js`).
+  * Live task progress badges (**`☑ 3/5`**) on cards and inside the editor header, plus a one-click **Delete completed** action.
+  * Multi-select bulk actions (archive, color, delete), multi-line list/task formatting, and global tag deletion (`✕`) from the Tags directory.
+
+### Keyboard Shortcuts (Desktop)
+* **`Ctrl / Cmd + K`** or **`/`** *(when not typing)* — focus the search bar instantly.
+* **`Ctrl / Cmd + N`** or **`N`** *(when not typing, layout-independent)* — create a new note.
+* **`Esc`** — sequentially closes confirmation dialogs, the PDF viewer, photo lightbox, clears multi-selection, or closes the active note editor.
+
 
 #### Interface & PWA
 - **Three Feed Layouts:** 2-column Masonry/Grid, List with thumbnails, and Compact text view.
