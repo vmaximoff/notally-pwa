@@ -227,7 +227,7 @@ function createNoteCard(note) {
     contentWrap.appendChild(tBox);
   }
 
-  if (note.updatedAt) {
+   if (note.updatedAt) {
     var dEl = document.createElement('div');
     dEl.className = 'card-date';
     if (note.archived && currentScreen !== 'archive') {
@@ -244,14 +244,35 @@ function createNoteCard(note) {
       dEl.appendChild(star);
     }
     dEl.appendChild(document.createTextNode(formatEditDate(note.updatedAt)));
+
+    // Подсчёт прогресса задач (☑ выполнено / всего)
+    var bodyLines = (note.body || '').split('\n');
+    var totalChecks = 0;
+    var doneChecks = 0;
+    bodyLines.forEach(function(ln) {
+      if (ln.indexOf('[ ] ') === 0) {
+        totalChecks++;
+      } else if (ln.indexOf('[x] ') === 0 || ln.indexOf('[X] ') === 0) {
+        totalChecks++;
+        doneChecks++;
+      }
+    });
+
+    if (totalChecks > 0) {
+      var progBadge = document.createElement('span');
+      progBadge.className = 'card-task-progress' + (doneChecks === totalChecks ? ' all-done' : '');
+      progBadge.textContent = '☑ ' + doneChecks + '/' + totalChecks;
+      progBadge.title = 'Выполнено задач: ' + doneChecks + ' из ' + totalChecks;
+      dEl.appendChild(progBadge);
+    }
+
     contentWrap.appendChild(dEl);
   }
-
-
 
   card.appendChild(contentWrap);
   return card;
 }
+
 
 
 async function renderNotes(filter) {
