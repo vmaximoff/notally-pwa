@@ -848,10 +848,14 @@ var DBX_CONTENT_HOST = ['https', '://', 'content.', 'dropboxapi.com'].join('');
   var params = new URLSearchParams(window.location.search);
   var code = params.get('code');
   var verifier = sessionStorage.getItem('dbx_pkce_verifier');
-  var appKey = localStorage.getItem('dbx_app_key');
+  var target = sessionStorage.getItem('dbx_pkce_target') || 'personal';
+  var appKey = (target === 'team')
+    ? localStorage.getItem('team_dbx_app_key')
+    : localStorage.getItem('dbx_app_key');
 
   if (code && verifier && appKey) {
     sessionStorage.removeItem('dbx_pkce_verifier');
+    sessionStorage.removeItem('dbx_pkce_target');
     history.replaceState(null, '', window.location.pathname);
     try {
       var redirectUri = window.location.origin + window.location.pathname;
@@ -868,20 +872,29 @@ var DBX_CONTENT_HOST = ['https', '://', 'content.', 'dropboxapi.com'].join('');
         body: body.toString()
       });
       var data = await res.json();
-      if (data.refresh_token) {
-        localStorage.setItem('dbx_refresh_token', data.refresh_token);
+      if (target === 'team') {
+        if (data.refresh_token) localStorage.setItem('team_dbx_refresh_token', data.refresh_token);
+        if (data.access_token) {
+          localStorage.setItem('team_dbx_access_token', data.access_token);
+          localStorage.setItem('team_dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
+        }
+        localStorage.setItem('team_enabled', '1');
+        localStorage.setItem('team_provider', 'dropbox');
+      } else {
+        if (data.refresh_token) localStorage.setItem('dbx_refresh_token', data.refresh_token);
+        if (data.access_token) {
+          localStorage.setItem('dbx_access_token', data.access_token);
+          localStorage.setItem('dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
+        }
+        localStorage.setItem('sync_provider', 'dropbox');
       }
-      if (data.access_token) {
-        localStorage.setItem('dbx_access_token', data.access_token);
-        localStorage.setItem('dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
-      }
-      localStorage.setItem('sync_provider', 'dropbox');
       if (typeof syncWithCloud === 'function') syncWithCloud();
     } catch (e) {
       console.error('Dropbox OAuth error:', e);
     }
   }
 })();
+
 
 async function getValidDropboxToken() {
   var cfg = getSyncConfig();
