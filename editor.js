@@ -1895,15 +1895,19 @@ function initEditorTaskObserver() {
   if (!blocksEl || blocksEl.dataset.taskObsBound) return;
   blocksEl.dataset.taskObsBound = '1';
 
-  var obs = new MutationObserver(function() {
+   var obs = new MutationObserver(function() {
     syncEditorTaskControls();
+    if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
   });
+
   obs.observe(blocksEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-type'] });
 
   if (modalEl) {
-    var modalObs = new MutationObserver(function() {
+      var modalObs = new MutationObserver(function() {
       syncEditorTaskControls();
+      if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
     });
+
     modalObs.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
   }
 
