@@ -108,7 +108,15 @@ if (note.deleted || note.archived || !note.body) return;
 
       var cb = document.createElement('input');
       cb.type = 'checkbox';
+
+      var editable = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(task.note) : true;
+      cb.disabled = !editable;
+      if (!editable) {
+        cb.title = 'Делегировано: ' + (task.note.assignee || '');
+      }
+
       cb.onchange = async function() {
+        if (!editable) return;
         row.classList.add('done');
         var lines = task.note.body.split('\n');
         if (lines[task.lineIdx] && lines[task.lineIdx].indexOf('[ ] ') === 0) {
@@ -123,6 +131,7 @@ if (note.deleted || note.archived || !note.body) return;
           updateTasksBadge();
         }, 350);
       };
+
 
       var bodyBox = document.createElement('div');
       bodyBox.className = 'task-item-body';
