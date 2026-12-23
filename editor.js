@@ -1941,6 +1941,8 @@ window.canEditSharedNote = function(note) {
   return (me === assignee || (owner && me === owner));
 };
 
+var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+
 function renderTeamBadgeInEditor() {
   var btn = document.getElementById('shareTeamNoteBtn');
   var modal = document.getElementById('editorModal');
@@ -1948,14 +1950,14 @@ function renderTeamBadgeInEditor() {
   if (!btn || !modal) return;
 
   var isShared = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.shared);
-  btn.style.color = isShared ? '#1a73e8' : '';
+  btn.style.color = isShared ? '#2aabee' : '';
+  btn.style.background = isShared ? 'rgba(42, 171, 238, 0.16)' : '';
 
   var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
   if (editToggleBtn) {
     editToggleBtn.style.display = canEdit ? '' : 'none';
   }
 
-  // Блокируем или разблокируем чекбоксы внутри заметки в зависимости от прав
   var checkboxes = modal.querySelectorAll('#noteBlocks input[type="checkbox"]');
   checkboxes.forEach(function(cb) {
     cb.disabled = !canEdit;
@@ -1972,33 +1974,36 @@ function renderTeamBadgeInEditor() {
     return;
   }
 
-  var host = findEditorMetaHost(modal);
-  if (!host) return;
+  // Вставляем плашку прямо перед заголовком заметки (рядом с плашкой ВАЖНОЕ), чтобы она была видна на любом экране
+  var titleEl = document.getElementById('noteTitle');
+  var anchorParent = titleEl ? titleEl.parentElement : findEditorMetaHost(modal);
+  if (!anchorParent) return;
 
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'editorTeamBar';
-    bar.style.cssText = 'display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:12px;';
-    host.parentElement.insertBefore(bar, host.nextSibling);
+    bar.style.cssText = 'display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 8px 0; font-size:12px;';
+    if (titleEl && titleEl.parentElement) {
+      titleEl.parentElement.insertBefore(bar, titleEl);
+    } else {
+      anchorParent.appendChild(bar);
+    }
   }
 
   var hasTasks = /(^|\n)\[[ xX]\]\s/.test(currentNote.body || '');
 
-  // Если это обычная заметка (википедия) — показываем плашку общей вики
   if (!hasTasks) {
-    bar.innerHTML = '<span style="background:rgba(26,115,232,0.14); color:#1a73e8; padding:2px 10px; border-radius:999px; font-weight:600;">📖 Общая вики (доступно всем)</span>';
+    bar.innerHTML = '<span class="card-team-tag">' + TEAM_SVG_ICON + '<span>Общая вики</span></span>';
     bar.style.display = 'flex';
     return;
   }
 
-  // Если у текущего пользователя нет прав на редактирование чужой делегированной задачи
   if (!canEdit) {
-    bar.innerHTML = '<span style="background:rgba(234,88,12,0.14); color:#ea580c; padding:2px 10px; border-radius:999px; font-weight:600;">🔒 Только просмотр • Исполнитель: ' + (currentNote.assignee || 'не указан') + '</span>';
+    bar.innerHTML = '<span class="card-team-tag" style="background:rgba(234,88,12,0.16); color:#c2410c;">' + TEAM_SVG_ICON + '<span>Только просмотр • Исполнитель: ' + (currentNote.assignee || 'не указан') + '</span></span>';
     bar.style.display = 'flex';
     return;
   }
 
-  // Автор или исполнитель может менять статус и переназначать исполнителя
   var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '', members: [] };
   var autoRoster = [];
   try { autoRoster = JSON.parse(localStorage.getItem('team_auto_roster') || '[]'); } catch (e) {}
@@ -2008,9 +2013,8 @@ function renderTeamBadgeInEditor() {
     .concat(autoRoster);
   var uniquePeople = Array.from(new Set(people));
 
-
-  bar.innerHTML = '<span style="background:rgba(26,115,232,0.14); color:#1a73e8; padding:2px 8px; border-radius:999px; font-weight:600;">👥 Общая задача</span>' +
-    '<label style="color:var(--muted);">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:8px; padding:2px 6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;"></select></label>';
+  bar.innerHTML = '<span class="card-team-tag">' + TEAM_SVG_ICON + '<span>Общая задача</span></span>' +
+    '<label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; opacity:0.85;">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:999px; padding:2px 10px; border:1px solid rgba(128,128,128,0.35); background:rgba(255,255,255,0.65); color:#17212b; font-size:12px; font-weight:600; cursor:pointer;"></select></label>';
 
   var sel = document.getElementById('noteAssigneeSelect');
   uniquePeople.forEach(function(person) {
@@ -2028,6 +2032,7 @@ function renderTeamBadgeInEditor() {
   };
   bar.style.display = 'flex';
 }
+
 
 
 document.addEventListener('click', function(e) {
