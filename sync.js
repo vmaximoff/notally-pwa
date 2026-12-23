@@ -858,7 +858,9 @@ var DBX_CONTENT_HOST = ['https', '://', 'content.', 'dropboxapi.com'].join('');
     sessionStorage.removeItem('dbx_pkce_target');
     history.replaceState(null, '', window.location.pathname);
     try {
-      var redirectUri = window.location.origin + window.location.pathname;
+     // var redirectUri = window.location.origin + window.location.pathname;
+      var redirectUri = (window.location.origin + window.location.pathname).replace(/index\.html$/, '');
+
       var body = new URLSearchParams({
         code: code,
         grant_type: 'authorization_code',
