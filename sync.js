@@ -1389,9 +1389,10 @@ async function syncTeamChannel() {
       } else if ((loc.updatedAt || 0) > (rem.updatedAt || 0)) {
         remoteMap[id] = Object.assign({}, loc, { shared: true });
         needPush = true;
-      } else if ((rem.updatedAt || 0) > (loc.updatedAt || 0)) {
+            } else if ((rem.updatedAt || 0) > (loc.updatedAt || 0) || !loc.shared || (loc.assignee || '') !== (rem.assignee || '')) {
         await saveLocalNote(Object.assign({}, rem, { shared: true }));
       }
+
     }
   }
 
