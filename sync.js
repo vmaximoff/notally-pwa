@@ -1279,6 +1279,22 @@ async function syncTeamChannel() {
 
   // Собираем все локальные общие заметки + связанные с ними заметки-результаты (links)
   var sharedIds = {};
+
+  // Автоматически регистрируем текущее имя пользователя в общем реестре команды
+var remoteRoster = Array.isArray(remoteMap.__team_roster__) ? remoteMap.__team_roster__.slice() : [];
+var myCleanName = (tCfg.myName || '').trim();
+if (myCleanName && remoteRoster.indexOf(myCleanName) === -1) {
+  remoteRoster.push(myCleanName);
+  remoteMap.__team_roster__ = remoteRoster;
+  needPush = true;
+}
+
+  
+if (remoteRoster.length > 0) {
+  localStorage.setItem('team_auto_roster', JSON.stringify(remoteRoster));
+}
+
+  
   allLocal.forEach(function(n) {
     if (n && n.shared && !n.purged) {
       sharedIds[n.id] = true;
