@@ -329,7 +329,7 @@ function bindUIEvents() {
       localStorage.setItem('team_provider', 'dropbox');
       localStorage.setItem('team_dbx_app_key', appKey);
       localStorage.setItem('team_my_name', (document.getElementById('teamMyName').value || '').trim());
-      localStorage.setItem('team_members', (document.getElementById('teamMembers').value || '').trim());
+      
       localStorage.setItem('team_e2ee_password', document.getElementById('teamE2eePassword').value || '');
 
       var array = new Uint8Array(32);
