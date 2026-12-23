@@ -1318,6 +1318,99 @@ document.getElementById('menuTasksBtn').onclick = function() {
     };
   }
 
+
+
+  var teamEnabledEl = document.getElementById('teamEnabled');
+  var teamBoxEl = document.getElementById('teamSettingsBox');
+  var teamProvEl = document.getElementById('teamProvider');
+
+  function toggleTeamProvFields(p) {
+    var g = document.getElementById('teamGhFields');
+    var y = document.getElementById('teamYdFields');
+    var d = document.getElementById('teamDbxFields');
+    if (g) g.style.display = (p === 'github') ? 'flex' : 'none';
+    if (y) y.style.display = (p === 'yandex') ? 'flex' : 'none';
+    if (d) d.style.display = (p === 'dropbox') ? 'flex' : 'none';
+  }
+
+  if (teamEnabledEl && teamBoxEl) {
+    teamEnabledEl.onchange = function() {
+      teamBoxEl.style.display = teamEnabledEl.checked ? 'flex' : 'none';
+    };
+  }
+  if (teamProvEl) {
+    teamProvEl.onchange = function() { toggleTeamProvFields(teamProvEl.value); };
+  }
+
+  function buildTeamInviteKey() {
+    var payload = {
+      p: document.getElementById('teamProvider').value,
+      go: document.getElementById('teamGhOwner').value.trim(),
+      gr: document.getElementById('teamGhRepo').value.trim(),
+      gt: document.getElementById('teamGhToken').value.trim(),
+      yt: document.getElementById('teamYdToken').value.trim(),
+      yp: document.getElementById('teamYdProxy').value.trim(),
+      da: document.getElementById('teamDbxAppKey').value.trim(),
+      dr: document.getElementById('teamDbxRefreshToken').value.trim(),
+      ep: document.getElementById('teamE2eePassword').value
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return 'JOTALLY_TEAM:' + btoa(bin);
+  }
+
+  var teamShowQrBtn = document.getElementById('teamShowQrBtn');
+  if (teamShowQrBtn) {
+    teamShowQrBtn.onclick = function() {
+      var box = document.getElementById('teamQrBox');
+      var holder = document.getElementById('teamQrCanvas');
+      if (!box || !holder) return;
+      if (box.style.display === 'flex') { box.style.display = 'none'; return; }
+      holder.innerHTML = (typeof renderQrSvg === 'function') ? renderQrSvg(buildTeamInviteKey()) : '';
+      var svg = holder.querySelector('svg');
+      if (svg) { svg.style.width = '200px'; svg.style.height = '200px'; }
+      box.style.display = 'flex';
+    };
+  }
+
+  var teamCopyKeyBtn = document.getElementById('teamCopyKeyBtn');
+  if (teamCopyKeyBtn) {
+    teamCopyKeyBtn.onclick = async function() {
+      await navigator.clipboard.writeText(buildTeamInviteKey());
+      setStatus('Ключ Общего канала скопирован');
+    };
+  }
+
+  var teamImportKeyBtn = document.getElementById('teamImportKeyBtn');
+  if (teamImportKeyBtn) {
+    teamImportKeyBtn.onclick = function() {
+      var raw = prompt('Вставьте ключ приглашения JOTALLY_TEAM:...');
+      if (!raw || raw.trim().indexOf('JOTALLY_TEAM:') !== 0) return;
+      try {
+        var bin = atob(raw.trim().slice('JOTALLY_TEAM:'.length));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var obj = JSON.parse(new TextDecoder().decode(bytes));
+        if (teamEnabledEl) { teamEnabledEl.checked = true; teamBoxEl.style.display = 'flex'; }
+        if (obj.p && teamProvEl) { teamProvEl.value = obj.p; toggleTeamProvFields(obj.p); }
+        if (obj.go !== undefined) document.getElementById('teamGhOwner').value = obj.go;
+        if (obj.gr !== undefined) document.getElementById('teamGhRepo').value = obj.gr;
+        if (obj.gt !== undefined) document.getElementById('teamGhToken').value = obj.gt;
+        if (obj.yt !== undefined) document.getElementById('teamYdToken').value = obj.yt;
+        if (obj.yp !== undefined) document.getElementById('teamYdProxy').value = obj.yp;
+        if (obj.da !== undefined) document.getElementById('teamDbxAppKey').value = obj.da;
+        if (obj.dr !== undefined) document.getElementById('teamDbxRefreshToken').value = obj.dr;
+        if (obj.ep !== undefined) document.getElementById('teamE2eePassword').value = obj.ep;
+        setStatus('Данные Общего канала загружены — нажмите «Сохранить»');
+      } catch (e) {
+        alert('Не удалось прочитать ключ приглашения');
+      }
+    };
+  }
+
+  
+
 }
 
 
