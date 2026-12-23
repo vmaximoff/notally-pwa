@@ -923,6 +923,30 @@ function updateEditorMetaBar() {
 
   var edCreatedEl = document.getElementById('editorCreatedText');
   if (edCreatedEl) edCreatedEl.textContent = createdStr;
+
+    // Кнопка очистки выполненных задач в редакторе
+  var metaBarEl = document.getElementById('editorMetaBar');
+  if (metaBarEl) {
+    var clearDoneBtn = document.getElementById('clearDoneTasksBtn');
+    var doneCount = document.querySelectorAll('#noteBlocks .block-row[data-type="check"].done').length;
+
+    if (doneCount > 0 && !isEditorReadMode) {
+      if (!clearDoneBtn) {
+        clearDoneBtn = document.createElement('button');
+        clearDoneBtn.type = 'button';
+        clearDoneBtn.id = 'clearDoneTasksBtn';
+        clearDoneBtn.className = 'fmt-btn';
+        clearDoneBtn.style.cssText = 'border-radius:999px; padding:3px 10px; font-size:12px; margin-left:8px;';
+        clearDoneBtn.onclick = clearCompletedTasksInEditor;
+        metaBarEl.appendChild(clearDoneBtn);
+      }
+      clearDoneBtn.textContent = 'Удалить выполненные (' + doneCount + ')';
+      clearDoneBtn.style.display = '';
+    } else if (clearDoneBtn) {
+      clearDoneBtn.style.display = 'none';
+    }
+  }
+
 }
 
 function autoResizeNoteTitle() {
