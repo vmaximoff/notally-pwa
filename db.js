@@ -44,11 +44,57 @@ function getAllNotes() {
 function saveLocalNote(note) {
   if (!db) {
     var idx = memoryNotes.findIndex(function(n) { return n.id === note.id; });
-    if (idx >= 0) memoryNotes[idx] = note; else memoryNotes.push(note);
+    if (idx >= 0) {
+      var prevMem = memoryNotes[idx];
+      if (note.shared === undefined && prevMem.shared) {
+        note.shared = true;
+        if (note.assignee === undefined && prevMem.assignee) note.assignee = prevMem.assignee;
+        if (note.owner === undefined && prevMem.owner) note.owner = prevMem.owner;
+      }
+      memoryNotes[idx] = note;
+    } else {
+      memoryNotes.push(note);
+    }
+    if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === note.id) {
+      currentNote.shared = !!note.shared;
+      currentNote.assignee = note.assignee || '';
+      currentNote.owner = note.owner || '';
+    }
     return Promise.resolve();
   }
-  return dbOp('notes', 'readwrite', function(s) { return s.put(note); });
+
+  return dbOp('notes', 'readwrite', function(s) {
+    if (note && note.id && note.shared === undefined && !note.purged) {
+      var req = s.get(note.id);
+      req.onsuccess = function() {
+        var prev = req.result;
+        if (prev && prev.shared) {
+          note.shared = true;
+          if (note.assignee === undefined && prev.assignee) note.assignee = prev.assignee;
+          if (note.owner === undefined && prev.owner) note.owner = prev.owner;
+        }
+        if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === note.id) {
+          currentNote.shared = !!note.shared;
+          currentNote.assignee = note.assignee || '';
+          currentNote.owner = note.owner || '';
+        }
+        s.put(note);
+      };
+      req.onerror = function() {
+        s.put(note);
+      };
+      return req;
+    }
+
+    if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === note.id) {
+      currentNote.shared = !!note.shared;
+      currentNote.assignee = note.assignee || '';
+      currentNote.owner = note.owner || '';
+    }
+    return s.put(note);
+  });
 }
+
 
 function getLocalImage(hash) {
   if (!db) return Promise.resolve(memoryImages[hash] || null);
