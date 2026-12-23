@@ -1145,7 +1145,6 @@ function toggleProviderFields(provider) {
   };
 
 
-
   document.getElementById('menuSettingsBtn').onclick = function() {
     closeDrawer();
     var cfg = getSyncConfig();
@@ -1167,8 +1166,33 @@ function toggleProviderFields(provider) {
     if (e2eePass) e2eePass.value = cfg.e2eePassword || '';
     if (e2eeBox) e2eeBox.style.display = cfg.e2eeEnabled ? 'flex' : 'none';
 
+    // Заполняем поля Общего канала (Команда)
+    if (typeof getTeamConfig === 'function') {
+      var tCfg = getTeamConfig();
+      var tCheck = document.getElementById('teamEnabled');
+      var tBox = document.getElementById('teamSettingsBox');
+      if (tCheck) tCheck.checked = !!tCfg.enabled;
+      if (tBox) tBox.style.display = tCfg.enabled ? 'flex' : 'none';
+      if (document.getElementById('teamMyName')) document.getElementById('teamMyName').value = tCfg.myName || '';
+      if (document.getElementById('teamMembers')) document.getElementById('teamMembers').value = (tCfg.members || []).join(', ');
+      if (document.getElementById('teamProvider')) {
+        document.getElementById('teamProvider').value = tCfg.provider || 'github';
+        toggleTeamProvFields(tCfg.provider || 'github');
+      }
+      if (document.getElementById('teamGhOwner')) document.getElementById('teamGhOwner').value = tCfg.ghOwner || '';
+      if (document.getElementById('teamGhRepo')) document.getElementById('teamGhRepo').value = tCfg.ghRepo || '';
+      if (document.getElementById('teamGhToken')) document.getElementById('teamGhToken').value = tCfg.ghToken || '';
+      if (document.getElementById('teamYdToken')) document.getElementById('teamYdToken').value = tCfg.ydToken || '';
+      if (document.getElementById('teamYdProxy')) document.getElementById('teamYdProxy').value = tCfg.ydProxy || '';
+      if (document.getElementById('teamDbxAppKey')) document.getElementById('teamDbxAppKey').value = tCfg.dbxAppKey || '';
+      if (document.getElementById('teamDbxRefreshToken')) document.getElementById('teamDbxRefreshToken').value = tCfg.dbxRefreshToken || '';
+      if (document.getElementById('teamE2eePassword')) document.getElementById('teamE2eePassword').value = tCfg.e2eePassword || '';
+    }
+
     document.getElementById('settingsModal').classList.add('open');
   };
+
+
 
   document.getElementById('closeSettingsBtn').onclick = function() {
     document.getElementById('settingsModal').classList.remove('open');
@@ -1196,12 +1220,30 @@ function toggleProviderFields(provider) {
     localStorage.setItem('dbx_app_key', document.getElementById('dbxAppKey').value.trim());
     localStorage.setItem('dbx_refresh_token', document.getElementById('dbxRefreshToken').value.trim());
 
-    localStorage.setItem('e2ee_enabled', isE2ee ? '1' : '0');
+     localStorage.setItem('e2ee_enabled', isE2ee ? '1' : '0');
     localStorage.setItem('e2ee_password', pass);
+
+    // Сохраняем настройки Общего канала (Команда)
+    var tCheckEl = document.getElementById('teamEnabled');
+    if (tCheckEl) {
+      localStorage.setItem('team_enabled', tCheckEl.checked ? '1' : '0');
+      localStorage.setItem('team_my_name', (document.getElementById('teamMyName').value || '').trim());
+      localStorage.setItem('team_members', (document.getElementById('teamMembers').value || '').trim());
+      localStorage.setItem('team_provider', document.getElementById('teamProvider').value || 'github');
+      localStorage.setItem('team_gh_owner', (document.getElementById('teamGhOwner').value || '').trim());
+      localStorage.setItem('team_gh_repo', (document.getElementById('teamGhRepo').value || '').trim());
+      localStorage.setItem('team_gh_token', (document.getElementById('teamGhToken').value || '').trim());
+      localStorage.setItem('team_yd_token', (document.getElementById('teamYdToken').value || '').trim());
+      localStorage.setItem('team_yd_proxy', (document.getElementById('teamYdProxy').value || '').trim().replace(/\/+$/, ''));
+      localStorage.setItem('team_dbx_app_key', (document.getElementById('teamDbxAppKey').value || '').trim());
+      localStorage.setItem('team_dbx_refresh_token', (document.getElementById('teamDbxRefreshToken').value || '').trim());
+      localStorage.setItem('team_e2ee_password', document.getElementById('teamE2eePassword').value || '');
+    }
 
     document.getElementById('settingsModal').classList.remove('open');
     syncWithCloud();
   };
+
 
 
   var e2eeCheckEl = document.getElementById('e2eeEnabled');
