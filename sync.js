@@ -809,6 +809,14 @@ async function syncWithCloud() {
     }
 
 
+    try {
+      if (await syncTeamChannel()) {
+        syncedLabels.push('Команда');
+      }
+    } catch (teamErr) {
+      errors.push('Команда: ' + (teamErr.message || teamErr));
+    }
+
     var timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     if (errors.length === 0) {
       setStatus(syncedLabels.join(' + ') + ': ' + timeStr);
@@ -821,6 +829,7 @@ async function syncWithCloud() {
     isSyncing = false;
   }
 }
+
 
 
 
