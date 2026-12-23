@@ -527,11 +527,17 @@ async function syncSingleProvider(providerName, cfg) {
 
   var lastSyncTs = Number(localStorage.getItem('last_sync_ts_' + providerName) || '0');
 
-    // 1. Синхронизация настроек Общего канала между личными устройствами пользователя
+      // 1. Синхронизация настроек Общего канала между личными устройствами пользователя
+  var localTeamEnabled = localStorage.getItem('team_enabled') === '1';
   var localTeamUpdated = Number(localStorage.getItem('team_settings_updated_at') || '0');
+  if (localTeamEnabled && localTeamUpdated === 0) {
+    localTeamUpdated = Date.now();
+    localStorage.setItem('team_settings_updated_at', String(localTeamUpdated));
+  }
+
   var remoteTeamMeta = remoteMap.__team_settings__;
-  if (remoteTeamMeta && remoteTeamMeta.updatedAt && remoteTeamMeta.updatedAt > localTeamUpdated) {
-    var tsObj = remoteTeamMeta.data || {};
+  if (remoteTeamMeta && remoteTeamMeta.data && (remoteTeamMeta.updatedAt || 0) > localTeamUpdated) {
+    var tsObj = remoteTeamMeta.data;
     Object.keys(tsObj).forEach(function(lsKey) {
       localStorage.setItem(lsKey, tsObj[lsKey]);
     });
@@ -552,6 +558,7 @@ async function syncSingleProvider(providerName, cfg) {
     remoteMap.__team_settings__ = { updatedAt: localTeamUpdated, data: packed };
     needPush = true;
   }
+
 
   var lastSyncTs = Number(localStorage.getItem('last_sync_ts_' + providerName) || '0');
 
