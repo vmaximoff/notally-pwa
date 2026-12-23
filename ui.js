@@ -1175,7 +1175,7 @@ function toggleProviderFields(provider) {
       if (tCheck) tCheck.checked = !!tCfg.enabled;
       if (tBox) tBox.style.display = tCfg.enabled ? 'flex' : 'none';
       if (document.getElementById('teamMyName')) document.getElementById('teamMyName').value = tCfg.myName || '';
-      if (document.getElementById('teamMembers')) document.getElementById('teamMembers').value = (tCfg.members || []).join(', ');
+
       if (document.getElementById('teamProvider')) {
         document.getElementById('teamProvider').value = tCfg.provider || 'github';
         toggleTeamProvFields(tCfg.provider || 'github');
@@ -1229,7 +1229,7 @@ function toggleProviderFields(provider) {
     if (tCheckEl) {
       localStorage.setItem('team_enabled', tCheckEl.checked ? '1' : '0');
       localStorage.setItem('team_my_name', (document.getElementById('teamMyName').value || '').trim());
-      localStorage.setItem('team_members', (document.getElementById('teamMembers').value || '').trim());
+      
       localStorage.setItem('team_provider', document.getElementById('teamProvider').value || 'github');
       localStorage.setItem('team_gh_owner', (document.getElementById('teamGhOwner').value || '').trim());
       localStorage.setItem('team_gh_repo', (document.getElementById('teamGhRepo').value || '').trim());
