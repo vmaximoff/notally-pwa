@@ -1736,3 +1736,27 @@ async function saveCurrentNoteSilently() {
   scheduleSync();
 }
 
+
+
+async function clearCompletedTasksInEditor() {
+  var container = document.getElementById('noteBlocks');
+  if (!container) return;
+
+  var doneRows = Array.from(container.querySelectorAll('.block-row[data-type="check"].done'));
+  if (doneRows.length === 0) return;
+
+  var ok = (typeof appConfirm === 'function')
+    ? await appConfirm('Удалить выполненные пункты (' + doneRows.length + ' шт.) из этой заметки?', 'Удалить')
+    : window.confirm('Удалить выполненные пункты (' + doneRows.length + ' шт.)?');
+  if (!ok) return;
+
+  doneRows.forEach(function(r) { r.remove(); });
+
+  // Если удалили все строки в заметке — оставляем одну пустую текстовую строку
+  if (container.children.length === 0) {
+    container.appendChild(createBlockRow('text', '', false));
+  }
+
+  if (typeof updateEditorMetaBar === 'function') updateEditorMetaBar();
+  setStatus('Удалено выполненных пунктов: ' + doneRows.length);
+}
