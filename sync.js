@@ -1353,6 +1353,7 @@ async function syncTeamChannel() {
   var mediaHashes = {};
   Object.keys(remoteMap).forEach(function(id) {
     var n = remoteMap[id];
+    if (id === '__team_roster__') return;
     if (!n || n.deleted) return;
     (n.images || []).forEach(function(h) { mediaHashes[h] = true; });
     (n.attachments || []).forEach(function(a) { if (a && a.hash) mediaHashes[a.hash] = true; });
