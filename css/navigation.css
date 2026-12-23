@@ -730,3 +730,16 @@ button.drawer-item.active,
   border-color: var(--accent) !important;
 }
 
+/* Прокрутка внутри окна настроек при раскрытии Общего канала */
+#settingsModal.open {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom)) !important;
+}
+
+#settingsModal .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+}
