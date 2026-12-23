@@ -527,19 +527,53 @@ async function syncSingleProvider(providerName, cfg) {
 
   var lastSyncTs = Number(localStorage.getItem('last_sync_ts_' + providerName) || '0');
 
+    // 1. Синхронизация настроек Общего канала между личными устройствами пользователя
+  var localTeamUpdated = Number(localStorage.getItem('team_settings_updated_at') || '0');
+  var remoteTeamMeta = remoteMap.__team_settings__;
+  if (remoteTeamMeta && remoteTeamMeta.updatedAt && remoteTeamMeta.updatedAt > localTeamUpdated) {
+    var tsObj = remoteTeamMeta.data || {};
+    Object.keys(tsObj).forEach(function(lsKey) {
+      localStorage.setItem(lsKey, tsObj[lsKey]);
+    });
+    localStorage.setItem('team_settings_updated_at', String(remoteTeamMeta.updatedAt));
+  } else if (localTeamUpdated > 0 && (!remoteTeamMeta || localTeamUpdated > (remoteTeamMeta.updatedAt || 0))) {
+    var keysToSync = [
+      'team_enabled', 'team_my_name', 'team_provider',
+      'team_gh_owner', 'team_gh_repo', 'team_gh_token',
+      'team_yd_token', 'team_yd_proxy',
+      'team_dbx_app_key', 'team_dbx_refresh_token',
+      'team_e2ee_password'
+    ];
+    var packed = {};
+    keysToSync.forEach(function(kName) {
+      var val = localStorage.getItem(kName);
+      if (val !== null) packed[kName] = val;
+    });
+    remoteMap.__team_settings__ = { updatedAt: localTeamUpdated, data: packed };
+    needPush = true;
+  }
+
+  var lastSyncTs = Number(localStorage.getItem('last_sync_ts_' + providerName) || '0');
+
   for (var k = 0; k < allIds.length; k++) {
     var id = allIds[k];
+    if (id === '__team_settings__') continue;
     var loc = localMap[id], rem = remoteMap[id];
 
-    // Проверка на одновременное редактирование на разных устройствах (Conflict Copy)
+    var locTitleNorm = (loc && loc.title || '').trim();
+    var remTitleNorm = (rem && rem.title || '').trim();
+    var locBodyNorm = (loc && loc.body || '').replace(/\r\n/g, '\n').trim();
+    var remBodyNorm = (rem && rem.body || '').replace(/\r\n/g, '\n').trim();
+
+    // Conflict Copy создаём только если обе версии менялись после lastSyncTs и текст реально отличается
     if (
       loc && rem &&
       !loc.deleted && !rem.deleted &&
       lastSyncTs > 0 &&
-      loc.updatedAt > lastSyncTs &&
-      rem.updatedAt > lastSyncTs &&
-      Math.abs(loc.updatedAt - rem.updatedAt) > 2000 &&
-      ((loc.title || '') !== (rem.title || '') || (loc.body || '') !== (rem.body || ''))
+      loc.updatedAt > lastSyncTs + 3000 &&
+      rem.updatedAt > lastSyncTs + 3000 &&
+      Math.abs(loc.updatedAt - rem.updatedAt) > 5000 &&
+      (locTitleNorm !== remTitleNorm || locBodyNorm !== remBodyNorm)
     ) {
       var dNow = new Date();
       var stamp = ('0' + dNow.getDate()).slice(-2) + '.' + ('0' + (dNow.getMonth() + 1)).slice(-2) + ' ' +
@@ -553,7 +587,6 @@ async function syncSingleProvider(providerName, cfg) {
       remoteMap[conflictNote.id] = conflictNote;
       needPush = true;
 
-      // В исходный ID принимаем облачную версию
       pulledChanges = true;
       await saveLocalNote(rem);
       continue;
@@ -595,12 +628,14 @@ async function syncSingleProvider(providerName, cfg) {
     });
   }
 
-  var uploadSet = {};
+   var uploadSet = {};
   var downloadSet = {};
   Object.keys(remoteMap).forEach(function(id) {
+    if (id === '__team_settings__') return;
     var n = remoteMap[id];
     if (!n || n.deleted || n.purged) return;
     (n.images || []).forEach(function(h) {
+
       if (!existingRemoteHashes[h]) uploadSet[h] = true;
       downloadSet[h] = true;
     });
