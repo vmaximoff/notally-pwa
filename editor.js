@@ -1916,3 +1916,73 @@ if (document.readyState === 'loading') {
 } else {
   initEditorTaskObserver();
 }
+
+
+
+
+function renderTeamBadgeInEditor() {
+  var btn = document.getElementById('shareTeamNoteBtn');
+  var modal = document.getElementById('editorModal');
+  if (!btn || !modal) return;
+
+  var isShared = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.shared);
+  btn.style.color = isShared ? '#1a73e8' : '';
+
+  var bar = document.getElementById('editorTeamBar');
+  if (!isShared) {
+    if (bar) bar.style.display = 'none';
+    return;
+  }
+
+  var host = findEditorMetaHost(modal);
+  if (!host) return;
+
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'editorTeamBar';
+    bar.style.cssText = 'display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px; font-size:12px;';
+    host.parentElement.insertBefore(bar, host.nextSibling);
+  }
+
+  var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '', members: [] };
+  var people = ['Все'].concat(tCfg.myName ? [tCfg.myName] : []).concat(tCfg.members || []);
+  var uniquePeople = Array.from(new Set(people));
+
+  bar.innerHTML = '<span style="background:rgba(26,115,232,0.14); color:#1a73e8; padding:2px 8px; border-radius:999px; font-weight:600;">👥 Общая задача</span>' +
+    '<label style="color:var(--muted);">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:8px; padding:2px 6px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:12px;"></select></label>';
+
+  var sel = document.getElementById('noteAssigneeSelect');
+  uniquePeople.forEach(function(person) {
+    var opt = document.createElement('option');
+    opt.value = (person === 'Все') ? '' : person;
+    opt.textContent = person;
+    if ((currentNote.assignee || '') === opt.value) opt.selected = true;
+    sel.appendChild(opt);
+  });
+
+  sel.onchange = function() {
+    if (!currentNote) return;
+    currentNote.assignee = sel.value;
+    currentNote.updatedAt = Date.now();
+  };
+  bar.style.display = 'flex';
+}
+
+document.addEventListener('click', function(e) {
+  var btn = e.target && e.target.closest ? e.target.closest('#shareTeamNoteBtn') : null;
+  if (!btn || typeof currentNote === 'undefined' || !currentNote) return;
+
+  var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { enabled: false };
+  if (!tCfg.enabled) {
+    alert('Сначала включите «Общий канал» в Настройках приложения');
+    return;
+  }
+
+  currentNote.shared = !currentNote.shared;
+  if (currentNote.shared && !currentNote.owner && tCfg.myName) {
+    currentNote.owner = tCfg.myName;
+  }
+  currentNote.updatedAt = Date.now();
+  renderTeamBadgeInEditor();
+  setStatus(currentNote.shared ? 'Заметка добавлена в Общий канал' : 'Заметка переведена в личные');
+});
