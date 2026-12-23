@@ -1947,22 +1947,35 @@ window.canEditSharedNote = function(note) {
 
 var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 
+var TEAM_SVG_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+
 function renderTeamBadgeInEditor() {
   var btn = document.getElementById('shareTeamNoteBtn');
   var modal = document.getElementById('editorModal');
   var editToggleBtn = document.getElementById('toggleEditModeBtn');
-  if (!btn || !modal) return;
+  if (!modal) return;
 
   var isShared = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.shared);
   var isRead = (typeof isEditorReadMode !== 'undefined' && isEditorReadMode);
-  btn.style.display = isRead ? 'none' : '';
-  btn.style.color = isShared ? '#2aabee' : '';
-  btn.style.background = isShared ? 'rgba(42, 171, 238, 0.16)' : '';
 
+  if (btn) {
+    btn.style.display = isRead ? 'none' : '';
+    btn.style.color = isShared ? '#2aabee' : '';
+    btn.style.background = isShared ? 'rgba(42, 171, 238, 0.16)' : '';
+  }
 
   var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
   if (editToggleBtn) {
     editToggleBtn.style.display = canEdit ? '' : 'none';
+  }
+
+  var delNoteBtn = document.getElementById('deleteNoteBtn');
+  if (delNoteBtn) {
+    var tCfgOwner = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '' };
+    var meName = (tCfgOwner.myName || '').trim().toLowerCase();
+    var noteOwner = (currentNote && currentNote.owner || '').trim().toLowerCase();
+    var isCreator = (!isShared || !noteOwner || (meName && meName === noteOwner));
+    delNoteBtn.style.display = isCreator ? '' : 'none';
   }
 
   var checkboxes = modal.querySelectorAll('#noteBlocks input[type="checkbox"]');
@@ -1971,8 +1984,9 @@ function renderTeamBadgeInEditor() {
     cb.style.pointerEvents = canEdit ? '' : 'none';
   });
 
-  if (!canEdit && typeof isEditorReadMode !== 'undefined' && !isEditorReadMode && typeof applyEditorMode === 'function') {
+  if (!canEdit && !isRead && typeof applyEditorMode === 'function') {
     applyEditorMode(true);
+    return;
   }
 
   var bar = document.getElementById('editorTeamBar');
@@ -1981,9 +1995,8 @@ function renderTeamBadgeInEditor() {
     return;
   }
 
-  // Вставляем плашку прямо перед заголовком заметки (рядом с плашкой ВАЖНОЕ), чтобы она была видна на любом экране
   var titleEl = document.getElementById('noteTitle');
-  var anchorParent = titleEl ? titleEl.parentElement : findEditorMetaHost(modal);
+  var anchorParent = (titleEl && titleEl.parentElement) ? titleEl.parentElement : findEditorMetaHost(modal);
   if (!anchorParent) return;
 
   if (!bar) {
@@ -1999,18 +2012,24 @@ function renderTeamBadgeInEditor() {
 
   var hasTasks = /(^|\n)\[[ xX]\]\s/.test(currentNote.body || '');
 
+  // 1. Обычная общая заметка (вики)
   if (!hasTasks) {
     bar.innerHTML = '<span class="card-team-tag">' + TEAM_SVG_ICON + '<span>Общая вики</span></span>';
     bar.style.display = 'flex';
     return;
   }
 
-  if (!canEdit) {
-    bar.innerHTML = '<span class="card-team-tag" style="background:rgba(234,88,12,0.16); color:#c2410c;">' + TEAM_SVG_ICON + '<span>Только просмотр • Исполнитель: ' + (currentNote.assignee || 'не указан') + '</span></span>';
+  // 2. Задача в режиме просмотра или без прав редактирования — показываем информационную плашку
+  if (isRead || !canEdit) {
+    var who = currentNote.assignee ? ('Исполнитель: ' + currentNote.assignee) : 'Исполнитель: Все';
+    var lockPrefix = !canEdit ? 'Только просмотр • ' : '';
+    var badgeStyle = !canEdit ? ' style="background:rgba(234,88,12,0.16); color:#c2410c;"' : '';
+    bar.innerHTML = '<span class="card-team-tag"' + badgeStyle + '>' + TEAM_SVG_ICON + '<span>Общая задача • ' + lockPrefix + who + '</span></span>';
     bar.style.display = 'flex';
     return;
   }
 
+  // 3. Задача в режиме редактирования — показываем выбор исполнителя
   var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '', members: [] };
   var autoRoster = [];
   try { autoRoster = JSON.parse(localStorage.getItem('team_auto_roster') || '[]'); } catch (e) {}
@@ -2021,7 +2040,7 @@ function renderTeamBadgeInEditor() {
   var uniquePeople = Array.from(new Set(people));
 
   bar.innerHTML = '<span class="card-team-tag">' + TEAM_SVG_ICON + '<span>Общая задача</span></span>' +
-    '<label style="display:inline-flex; align-items:center; gap:5px; font-weight:500; opacity:0.85;">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:999px; padding:2px 10px; border:1px solid rgba(128,128,128,0.35); background:rgba(255,255,255,0.65); color:#17212b; font-size:12px; font-weight:600; cursor:pointer;"></select></label>';
+    '<label style="display:inline-flex; align-items:center; gap:5px; font-weight:500;">Исполнитель: <select id="noteAssigneeSelect" style="border-radius:999px; padding:2px 10px; border:1px solid rgba(128,128,128,0.35); background:rgba(255,255,255,0.75); color:#17212b; font-size:12px; font-weight:600; cursor:pointer;"></select></label>';
 
   var sel = document.getElementById('noteAssigneeSelect');
   uniquePeople.forEach(function(person) {
@@ -2036,8 +2055,34 @@ function renderTeamBadgeInEditor() {
     if (!currentNote) return;
     currentNote.assignee = sel.value;
     currentNote.updatedAt = Date.now();
+    saveLocalNote(currentNote).then(function() {
+      if (typeof renderNotes === 'function') renderNotes();
+      if (typeof scheduleSync === 'function') scheduleSync();
+    });
   };
   bar.style.display = 'flex';
+}
+
+// Гарантированный вызов при открытии заметки и при переключении режима чтения/редактирования
+if (typeof openEditor === 'function' && !openEditor._teamWrapped) {
+  var _origOpenEditor = openEditor;
+  openEditor = async function() {
+    var res = await _origOpenEditor.apply(this, arguments);
+    renderTeamBadgeInEditor();
+    if (typeof syncEditorTaskControls === 'function') syncEditorTaskControls();
+    return res;
+  };
+  openEditor._teamWrapped = true;
+}
+
+if (typeof applyEditorMode === 'function' && !applyEditorMode._teamWrapped) {
+  var _origApplyEditorMode = applyEditorMode;
+  applyEditorMode = function() {
+    var res = _origApplyEditorMode.apply(this, arguments);
+    renderTeamBadgeInEditor();
+    return res;
+  };
+  applyEditorMode._teamWrapped = true;
 }
 
 
