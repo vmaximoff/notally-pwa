@@ -1923,13 +1923,48 @@ if (document.readyState === 'loading') {
 
 
 
+window.canEditSharedNote = function(note) {
+  if (!note || !note.shared) return true;
+  var body = note.body || '';
+  var hasTasks = /(^|\n)\[[ xX]\]\s/.test(body);
+  // Обычные заметки без чекбоксов — общая википедия (редактируют все)
+  if (!hasTasks) return true;
+  // Если исполнитель не указан («Все») — редактируют все
+  if (!note.assignee) return true;
+
+  var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '' };
+  var me = (tCfg.myName || '').trim().toLowerCase();
+  if (!me) return false;
+
+  var assignee = (note.assignee || '').trim().toLowerCase();
+  var owner = (note.owner || '').trim().toLowerCase();
+  return (me === assignee || (owner && me === owner));
+};
+
 function renderTeamBadgeInEditor() {
   var btn = document.getElementById('shareTeamNoteBtn');
   var modal = document.getElementById('editorModal');
+  var editToggleBtn = document.getElementById('toggleEditModeBtn');
   if (!btn || !modal) return;
 
   var isShared = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.shared);
   btn.style.color = isShared ? '#1a73e8' : '';
+
+  var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
+  if (editToggleBtn) {
+    editToggleBtn.style.display = canEdit ? '' : 'none';
+  }
+
+  // Блокируем или разблокируем чекбоксы внутри заметки в зависимости от прав
+  var checkboxes = modal.querySelectorAll('#noteBlocks input[type="checkbox"]');
+  checkboxes.forEach(function(cb) {
+    cb.disabled = !canEdit;
+    cb.style.pointerEvents = canEdit ? '' : 'none';
+  });
+
+  if (!canEdit && typeof isEditorReadMode !== 'undefined' && !isEditorReadMode && typeof applyEditorMode === 'function') {
+    applyEditorMode(true);
+  }
 
   var bar = document.getElementById('editorTeamBar');
   if (!isShared) {
@@ -1943,10 +1978,27 @@ function renderTeamBadgeInEditor() {
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'editorTeamBar';
-    bar.style.cssText = 'display:flex; align-items:center; justify-content:center; gap:8px; margin-top:6px; font-size:12px;';
+    bar.style.cssText = 'display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:12px;';
     host.parentElement.insertBefore(bar, host.nextSibling);
   }
 
+  var hasTasks = /(^|\n)\[[ xX]\]\s/.test(currentNote.body || '');
+
+  // Если это обычная заметка (википедия) — показываем плашку общей вики
+  if (!hasTasks) {
+    bar.innerHTML = '<span style="background:rgba(26,115,232,0.14); color:#1a73e8; padding:2px 10px; border-radius:999px; font-weight:600;">📖 Общая вики (доступно всем)</span>';
+    bar.style.display = 'flex';
+    return;
+  }
+
+  // Если у текущего пользователя нет прав на редактирование чужой делегированной задачи
+  if (!canEdit) {
+    bar.innerHTML = '<span style="background:rgba(234,88,12,0.14); color:#ea580c; padding:2px 10px; border-radius:999px; font-weight:600;">🔒 Только просмотр • Исполнитель: ' + (currentNote.assignee || 'не указан') + '</span>';
+    bar.style.display = 'flex';
+    return;
+  }
+
+  // Автор или исполнитель может менять статус и переназначать исполнителя
   var tCfg = (typeof getTeamConfig === 'function') ? getTeamConfig() : { myName: '', members: [] };
   var people = ['Все'].concat(tCfg.myName ? [tCfg.myName] : []).concat(tCfg.members || []);
   var uniquePeople = Array.from(new Set(people));
@@ -1970,6 +2022,7 @@ function renderTeamBadgeInEditor() {
   };
   bar.style.display = 'flex';
 }
+
 
 document.addEventListener('click', function(e) {
   var btn = e.target && e.target.closest ? e.target.closest('#shareTeamNoteBtn') : null;
