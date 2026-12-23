@@ -1887,7 +1887,9 @@ function syncEditorTaskControls() {
   } else if (clearBtn) {
     clearBtn.style.display = 'none';
   }
+    if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
 }
+
 
 function initEditorTaskObserver() {
   var blocksEl = document.getElementById('noteBlocks');
@@ -2003,19 +2005,23 @@ function renderTeamBadgeInEditor() {
   }
 
   var titleEl = document.getElementById('noteTitle');
-  var anchorParent = (titleEl && titleEl.parentElement) ? titleEl.parentElement : findEditorMetaHost(modal);
+  var titleRow = (titleEl && titleEl.parentElement && titleEl.parentElement.classList.contains('title-row'))
+    ? titleEl.parentElement
+    : titleEl;
+  var anchorParent = (titleRow && titleRow.parentElement) ? titleRow.parentElement : findEditorMetaHost(modal);
   if (!anchorParent) return;
 
   if (!bar) {
     bar = document.createElement('div');
     bar.id = 'editorTeamBar';
     bar.style.cssText = 'display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 8px 0; font-size:12px;';
-    if (titleEl && titleEl.parentElement) {
-      titleEl.parentElement.insertBefore(bar, titleEl);
+    if (titleRow && titleRow.parentElement) {
+      titleRow.parentElement.insertBefore(bar, titleRow);
     } else {
       anchorParent.appendChild(bar);
     }
   }
+
 
   var hasTasks = /(^|\n)\[[ xX]\]\s/.test(currentNote.body || '');
 
