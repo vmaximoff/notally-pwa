@@ -1103,7 +1103,8 @@ function createTeamDriver(tCfg) {
         var data = await res.json();
         await fetch(data.href, { method: 'PUT', body: base64ToBlob(b64, 'application/octet-stream') });
       },
-      downloadImage: async function(hash) {
+
+           downloadImage: async function(hash) {
         var res = await ydReq('/resources/download?path=' + encodeURIComponent('app:/team/' + hash + '.bin'));
         if (!res.ok) return null;
         var data = await res.json();
@@ -1113,6 +1114,101 @@ function createTeamDriver(tCfg) {
     };
   }
 
+  if (tCfg.provider === 'dropbox') {
+    if (!tCfg.dbxAppKey || !tCfg.dbxRefreshToken) return null;
+
+    var getTeamDbxToken = async function() {
+      var exp = Number(localStorage.getItem('team_dbx_token_exp') || '0');
+      var cached = localStorage.getItem('team_dbx_access_token') || '';
+      if (cached && Date.now() < exp) return cached;
+
+      var body = new URLSearchParams({
+        grant_type: 'refresh_token',
+        refresh_token: tCfg.dbxRefreshToken,
+        client_id: tCfg.dbxAppKey
+      });
+      var res = await fetch(DBX_API_HOST + '/oauth2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString()
+      });
+      if (!res.ok) throw new Error('Team DBX token ' + res.status);
+      var data = await res.json();
+      localStorage.setItem('team_dbx_access_token', data.access_token);
+      localStorage.setItem('team_dbx_token_exp', String(Date.now() + ((data.expires_in || 14400) - 300) * 1000));
+      return data.access_token;
+    };
+
+    return {
+      downloadIndex: async function() {
+        var token = await getTeamDbxToken();
+        var res = await fetch(DBX_CONTENT_HOST + '/2/files/download', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Dropbox-API-Arg': JSON.stringify({ path: '/team/team_index.json' })
+          }
+        });
+        if (res.status === 409) return { map: {}, meta: null };
+        if (!res.ok) throw new Error('Team DBX index ' + res.status);
+        return { map: await res.json(), meta: null };
+      },
+      uploadIndex: async function(map) {
+        var token = await getTeamDbxToken();
+        var res = await fetch(DBX_CONTENT_HOST + '/2/files/upload', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/octet-stream',
+            'Dropbox-API-Arg': JSON.stringify({
+              path: '/team/team_index.json',
+              mode: 'overwrite',
+              mute: true
+            })
+          },
+          body: JSON.stringify(map, null, 2)
+        });
+        if (!res.ok) throw new Error('Team DBX upload ' + res.status);
+      },
+      uploadImage: async function(hash, b64) {
+        var token = await getTeamDbxToken();
+        var res = await fetch(DBX_CONTENT_HOST + '/2/files/upload', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Content-Type': 'application/octet-stream',
+            'Dropbox-API-Arg': JSON.stringify({
+              path: '/team/' + hash + '.bin',
+              mode: 'overwrite',
+              mute: true
+            })
+          },
+          body: base64ToBlob(b64, 'application/octet-stream')
+        });
+        if (!res.ok) throw new Error('Team DBX media ' + res.status);
+      },
+      downloadImage: async function(hash) {
+        var token = await getTeamDbxToken();
+        var res = await fetch(DBX_CONTENT_HOST + '/2/files/download', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + token,
+            'Dropbox-API-Arg': JSON.stringify({ path: '/team/' + hash + '.bin' })
+          }
+        });
+        if (!res.ok) return null;
+        return await blobToBase64(await res.blob());
+      }
+    };
+  }
+
+ 
+
+ 
+ 
+
+
+  
   // По умолчанию: общий репозиторий GitHub
   if (!tCfg.ghOwner || !tCfg.ghRepo || !tCfg.ghToken) return null;
   var ghTeamReq = function(path, method, body) {
