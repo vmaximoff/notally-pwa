@@ -52,9 +52,18 @@ async function renderTasksScreen() {
     if (note.deleted || note.archived || !note.body) return;
 
     var lines = note.body.split('\n');
+    var openCount = 0;
+    var doneCount = 0;
+
     lines.forEach(function(line, lineIdx) {
+      if (line.indexOf('[x] ') === 0 || line.indexOf('[X] ') === 0) {
+        doneCount++;
+        return;
+      }
       if (line.indexOf('[ ] ') === 0) {
+        openCount++;
         var rawTask = line.slice(4).trim();
+        var inlineDue = (typeof extractInlineDueDate === 'function') ? extractInlineDueDate(rawTask, '') : '';
         var withoutDateTag = (typeof stripInlineDueDate === 'function') ? stripInlineDueDate(rawTask) : rawTask;
         var cleanTask = formatCardLineText(withoutDateTag);
         if (!cleanTask) return;
@@ -64,26 +73,46 @@ async function renderTasksScreen() {
           if (hay.indexOf(query) === -1) return;
         }
 
-        var effectiveDue = (typeof extractInlineDueDate === 'function')
-          ? extractInlineDueDate(rawTask, note.dueDate)
-          : (note.dueDate || '');
-
-        var taskObj = {
-          note: note,
-          lineIdx: lineIdx,
-          text: cleanTask,
-          updatedAt: note.updatedAt || 0,
-          dueDate: effectiveDue
-        };
-
-        if (effectiveDue) {
-          datedTasks.push(taskObj);
-        } else {
-          undatedTasks.push(taskObj);
+        // 1. Если у конкретного пункта есть своя дата @ДД.ММ — добавляем его в ЗАДАЧИ на эту дату
+        if (inlineDue) {
+          datedTasks.push({
+            note: note,
+            lineIdx: lineIdx,
+            text: cleanTask,
+            updatedAt: note.updatedAt || 0,
+            dueDate: inlineDue
+          });
+        } else if (!note.dueDate) {
+          // 2. Если у всей заметки НЕТ общего дедлайна — обычные пункты идут в СПИСКИ
+          undatedTasks.push({
+            note: note,
+            lineIdx: lineIdx,
+            text: cleanTask,
+            updatedAt: note.updatedAt || 0,
+            dueDate: ''
+          });
         }
       }
     });
+
+    // 3. Если у заметки задан общий дедлайн (note.dueDate) и есть незакрытые пункты — выводим саму заметку одной строкой в ЗАДАЧИ
+    if (note.dueDate && openCount > 0) {
+      var groupTitle = (note.title || 'Без заголовка').trim();
+      var totalCount = openCount + doneCount;
+      var summaryLabel = groupTitle + ' (' + doneCount + '/' + totalCount + ')';
+      if (!query || (summaryLabel + ' ' + (note.tags || []).join(' ')).toLowerCase().indexOf(query) !== -1) {
+        datedTasks.push({
+          note: note,
+          lineIdx: -1,
+          isNoteGroup: true,
+          text: summaryLabel,
+          updatedAt: note.updatedAt || 0,
+          dueDate: note.dueDate
+        });
+      }
+    }
   });
+
 
   var totalOpen = datedTasks.length + undatedTasks.length;
   var countEl = document.getElementById('countText');
@@ -130,7 +159,15 @@ async function renderTasksScreen() {
         if (!editable) return;
         row.classList.add('done');
         var lines = task.note.body.split('\n');
-        if (lines[task.lineIdx] && lines[task.lineIdx].indexOf('[ ] ') === 0) {
+        if (task.isNoteGroup) {
+          lines = lines.map(function(ln) {
+            return ln.indexOf('[ ] ') === 0 ? ('[x] ' + ln.slice(4)) : ln;
+          });
+          task.note.body = lines.join('\n');
+          task.note.updatedAt = Date.now();
+          await saveLocalNote(task.note);
+          scheduleSync();
+        } else if (lines[task.lineIdx] && lines[task.lineIdx].indexOf('[ ] ') === 0) {
           lines[task.lineIdx] = '[x] ' + lines[task.lineIdx].slice(4);
           task.note.body = lines.join('\n');
           task.note.updatedAt = Date.now();
@@ -143,6 +180,7 @@ async function renderTasksScreen() {
         }, 350);
       };
 
+
       var textWrap = document.createElement('div');
       textWrap.className = 'task-item-content';
       textWrap.style.cursor = 'pointer';
@@ -153,11 +191,14 @@ async function renderTasksScreen() {
       txt.textContent = task.text;
       textWrap.appendChild(txt);
 
-      var meta = document.createElement('div');
+       var meta = document.createElement('div');
       meta.className = 'task-item-note';
-      meta.textContent = task.note.title || 'Без заголовка';
+      meta.textContent = task.isNoteGroup
+        ? 'Список задач целиком'
+        : (task.note.title || 'Без заголовка');
 
       if (task.dueDate && typeof formatDueDateBadge === 'function') {
+
         var dInfo = formatDueDateBadge(task.dueDate, false);
         if (dInfo) {
           var dSpan = document.createElement('span');
