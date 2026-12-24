@@ -1019,3 +1019,75 @@ body.dark #editorModal.eink-pastel .card-team-tag {
   background: rgba(23, 33, 43, 0.14);
   color: #17212b;
 }
+
+
+
+/* Разделители блоков ЗАДАЧИ / СПИСКИ на экране задач */
+.tasks-major-heading {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding: 6px 4px 2px 4px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tasks-major-heading:first-child {
+  margin-top: 0;
+}
+
+/* Минималистичные векторные бейджи срока исполнения */
+.card-due-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.card-due-badge.due-today,
+.card-due-badge.due-tomorrow {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+
+body.dark .card-due-badge.due-today,
+body.dark .card-due-badge.due-tomorrow {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+.card-due-badge.due-overdue {
+  background: rgba(220, 38, 38, 0.16);
+  color: #dc2626;
+}
+
+body.dark .card-due-badge.due-overdue {
+  background: rgba(248, 113, 113, 0.22);
+  color: #f87171;
+}
+
+.card-due-badge.due-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+body.dark .card[style*="background"] .card-due-badge,
+body.dark #editorModal.eink-pastel .card-due-badge {
+  background: rgba(23, 33, 43, 0.14);
+  color: #17212b;
+}
+
+body.dark .card[style*="background"] .card-due-badge.due-overdue,
+body.dark #editorModal.eink-pastel .card-due-badge.due-overdue {
+  background: rgba(220, 38, 38, 0.22);
+  color: #991b1b;
+}
