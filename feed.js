@@ -274,6 +274,17 @@ function createNoteCard(note) {
       progBadge.textContent = '☑ ' + doneChecks + '/' + totalChecks;
       progBadge.title = 'Выполнено задач: ' + doneChecks + ' из ' + totalChecks;
       dEl.appendChild(progBadge);
+          if (totalChecks > 0 && note.dueDate && typeof formatDueDateBadge === 'function') {
+      var dueInfo = formatDueDateBadge(note.dueDate, doneChecks === totalChecks);
+      if (dueInfo) {
+        var dueBadge = document.createElement('span');
+        dueBadge.className = 'card-due-badge due-' + dueInfo.state;
+        dueBadge.style.marginLeft = '6px';
+        dueBadge.innerHTML = dueInfo.svg + '<span>' + dueInfo.text + '</span>';
+        dEl.appendChild(dueBadge);
+      }
+    }
+
     }
 
     contentWrap.appendChild(dEl);
