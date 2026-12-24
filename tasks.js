@@ -230,67 +230,7 @@ async function renderTasksScreen() {
 }
 
 
-    grp.items.forEach(function(task) {
-      var row = document.createElement('div');
-      row.className = 'task-item';
 
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-
-      var editable = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(task.note) : true;
-      cb.disabled = !editable;
-      if (!editable) {
-        cb.title = 'Делегировано: ' + (task.note.assignee || '');
-      }
-
-      cb.onchange = async function() {
-        if (!editable) return;
-        row.classList.add('done');
-        var lines = task.note.body.split('\n');
-        if (lines[task.lineIdx] && lines[task.lineIdx].indexOf('[ ] ') === 0) {
-          lines[task.lineIdx] = '[x] ' + lines[task.lineIdx].slice(4);
-          task.note.body = lines.join('\n');
-          task.note.updatedAt = Date.now();
-          await saveLocalNote(task.note);
-          scheduleSync();
-        }
-        setTimeout(function() {
-          renderTasksScreen();
-          updateTasksBadge();
-        }, 350);
-      };
-
-
-      var bodyBox = document.createElement('div');
-      bodyBox.className = 'task-item-body';
-      bodyBox.onclick = function() { openEditor(task.note); };
-
-      var textEl = document.createElement('div');
-      textEl.className = 'task-item-text';
-      textEl.textContent = task.text;
-      bodyBox.appendChild(textEl);
-
-           var srcEl = document.createElement('div');
-      srcEl.className = 'task-item-source';
-      srcEl.appendChild(document.createTextNode('↗ ' + (task.note.title || 'Без заголовка')));
-      if (task.note.pinned) {
-        var star = document.createElement('span');
-        star.className = 'pin-star';
-        star.textContent = '★';
-        star.title = 'Важная заметка';
-        srcEl.appendChild(star);
-      }
-      bodyBox.appendChild(srcEl);
-
-
-      row.appendChild(cb);
-      row.appendChild(bodyBox);
-      sec.appendChild(row);
-    });
-
-    container.appendChild(sec);
-  });
-}
 
 
 var tagsSortMode = 'alpha'; // 'alpha' | 'count'
