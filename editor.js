@@ -986,7 +986,9 @@ async function openEditor(note) {
     shared: !!note.shared,
     assignee: note.assignee || '',
     owner: note.owner || '',
+    dueDate: note.dueDate || '',
     createdAt: getNoteCreatedTimestamp(note),
+
     updatedAt: note.updatedAt,
     deleted: !!note.deleted
   } : {
@@ -1000,9 +1002,10 @@ async function openEditor(note) {
     attachments: [],
     pinned: (currentScreen === 'important'),
     archived: false,
-    shared: false,
+      shared: false,
     assignee: '',
     owner: '',
+    dueDate: '',
     createdAt: Date.now(),
     updatedAt: Date.now(),
     deleted: false
@@ -1896,6 +1899,72 @@ function syncEditorTaskControls() {
   } else if (clearBtn) {
     clearBtn.style.display = 'none';
   }
+
+    // 3. Выбор и отображение срока исполнения (dueDate) для заметок со списком задач
+  var dueWrap = document.getElementById('editorDueDateWrap');
+  if (total > 0) {
+    if (!dueWrap) {
+      dueWrap = document.createElement('span');
+      dueWrap.id = 'editorDueDateWrap';
+      dueWrap.style.cssText = 'display:inline-flex; align-items:center; gap:4px; margin-left:8px; vertical-align:middle;';
+      host.appendChild(dueWrap);
+    }
+
+    var canEditDue = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(currentNote) : true;
+    var curDue = (typeof currentNote !== 'undefined' && currentNote && currentNote.dueDate) ? currentNote.dueDate : '';
+    var info = curDue && typeof formatDueDateBadge === 'function' ? formatDueDateBadge(curDue, done === total) : null;
+
+    if (!canEditDue) {
+      dueWrap.innerHTML = info
+        ? '<span class="card-due-badge due-' + info.state + '">' + info.svg + '<span>' + info.text + '</span></span>'
+        : '';
+    } else {
+      var badgeClass = info ? ('card-due-badge due-' + info.state) : 'card-due-badge';
+      var badgeHtml = info
+        ? (info.svg + '<span>' + info.text + '</span>')
+        : (ICON_CALENDAR_SVG + '<span>Срок</span>');
+
+      dueWrap.innerHTML =
+        '<label style="position:relative; display:inline-flex; align-items:center; cursor:pointer;" title="Указать срок выполнения">' +
+          '<span class="' + badgeClass + '">' + badgeHtml + '</span>' +
+          '<input type="date" id="noteDueDateInput" value="' + curDue + '" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">' +
+        '</label>' +
+        (curDue ? '<button type="button" id="clearDueDateBtn" title="Сбросить срок" style="border:none; background:transparent; color:var(--muted); font-size:13px; cursor:pointer; padding:0 3px;">✕</button>' : '');
+
+      var dateInp = document.getElementById('noteDueDateInput');
+      if (dateInp) {
+        dateInp.onchange = function() {
+          if (!currentNote) return;
+          currentNote.dueDate = dateInp.value || '';
+          currentNote.updatedAt = Date.now();
+          saveLocalNote(currentNote).then(function() {
+            if (typeof renderNotes === 'function') renderNotes();
+            if (typeof scheduleSync === 'function') scheduleSync();
+          });
+          syncEditorTaskControls();
+        };
+      }
+      var clrDue = document.getElementById('clearDueDateBtn');
+      if (clrDue) {
+        clrDue.onclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!currentNote) return;
+          currentNote.dueDate = '';
+          currentNote.updatedAt = Date.now();
+          saveLocalNote(currentNote).then(function() {
+            if (typeof renderNotes === 'function') renderNotes();
+            if (typeof scheduleSync === 'function') scheduleSync();
+          });
+          syncEditorTaskControls();
+        };
+      }
+    }
+    dueWrap.style.display = 'inline-flex';
+  } else if (dueWrap) {
+    dueWrap.style.display = 'none';
+  }
+
     if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
 }
 
