@@ -1940,15 +1940,28 @@ function syncEditorTaskControls() {
         ? (info.svg + '<span>' + info.text + '</span>')
         : (ICON_CALENDAR_SVG + '<span>Срок</span>');
 
-      dueWrap.innerHTML =
-        '<label style="position:relative; display:inline-flex; align-items:center; cursor:pointer;" title="Указать срок выполнения">' +
+           dueWrap.innerHTML =
+        '<span id="dueDateTriggerBtn" style="position:relative; display:inline-flex; align-items:center; cursor:pointer;" title="Указать срок выполнения">' +
           '<span class="' + badgeClass + '">' + badgeHtml + '</span>' +
           '<input type="date" id="noteDueDateInput" value="' + curDue + '" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">' +
-        '</label>' +
+        '</span>' +
         (curDue ? '<button type="button" id="clearDueDateBtn" title="Сбросить срок" style="border:none; background:transparent; color:var(--muted); font-size:13px; cursor:pointer; padding:0 3px;">✕</button>' : '');
 
       var dateInp = document.getElementById('noteDueDateInput');
+      var triggerBtn = document.getElementById('dueDateTriggerBtn');
+      if (triggerBtn && dateInp) {
+        triggerBtn.onclick = function(e) {
+          if (e.target && e.target.id === 'clearDueDateBtn') return;
+          if (typeof dateInp.showPicker === 'function') {
+            try { dateInp.showPicker(); } catch (err) { dateInp.focus(); dateInp.click(); }
+          } else {
+            dateInp.focus();
+            dateInp.click();
+          }
+        };
+      }
       if (dateInp) {
+
         dateInp.onchange = function() {
           if (!currentNote) return;
           currentNote.dueDate = dateInp.value || '';
