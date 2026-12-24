@@ -1442,6 +1442,7 @@ async function syncTeamChannel() {
     var payload = tCfg.e2eePassword ? await encryptCloudJson(remoteMap, tCfg.e2eePassword) : remoteMap;
     await driver.uploadIndex(payload, remoteData.meta);
   }
+  localStorage.setItem('last_team_sync_ts', String(Date.now()));
 
   if (typeof renderNotes === 'function') await renderNotes();
   return true;
