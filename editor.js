@@ -928,7 +928,9 @@ function updateEditorMetaBar() {
   if (cleanWords) {
     var wordsCount = cleanWords.split(/\s+/).filter(Boolean).length;
     parts.push('Слов: ' + wordsCount);
+    parts.push('Знаков: ' + cleanWords.length);
   }
+
 
   edDate.textContent = parts.join('  •  ');
 
@@ -1868,6 +1870,29 @@ function findEditorMetaHost(modal) {
   return null;
 }
 
+function getOrCreateEditorBadgesRow(modal) {
+  var host = findEditorMetaHost(modal);
+  if (!host || !host.parentElement) return null;
+
+  var badgesRow = document.getElementById('editorBadgesRow');
+  if (!badgesRow) {
+    badgesRow = document.createElement('div');
+    badgesRow.id = 'editorBadgesRow';
+    badgesRow.style.cssText = 'display:none; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:6px 0 10px 0; font-size:12px;';
+    host.parentElement.insertBefore(badgesRow, host.nextSibling);
+  }
+  return badgesRow;
+}
+
+function updateEditorBadgesRowVisibility() {
+  var row = document.getElementById('editorBadgesRow');
+  if (!row) return;
+  var hasVisibleChild = Array.from(row.children).some(function(el) {
+    return el.style.display !== 'none' && el.innerHTML.trim() !== '';
+  });
+  row.style.display = hasVisibleChild ? 'flex' : 'none';
+}
+
 function syncEditorTaskControls() {
   var container = document.getElementById('noteBlocks');
   var modal = document.getElementById('editorModal');
@@ -1878,18 +1903,18 @@ function syncEditorTaskControls() {
   var total = allChecks.length;
   var done = doneChecks.length;
 
-  var host = findEditorMetaHost(modal);
-  if (!host) return;
+  var badgesRow = getOrCreateEditorBadgesRow(modal);
+  if (!badgesRow) return;
 
-  // 1. Бейдж прогресса ☑ 1/2
+  // 1. Бейдж прогресса ☑ 0/3
   var progEl = document.getElementById('editorTaskProgressBadge');
   if (total > 0) {
     if (!progEl) {
       progEl = document.createElement('span');
       progEl.id = 'editorTaskProgressBadge';
       progEl.className = 'card-task-progress';
-      progEl.style.marginLeft = '8px';
-      host.appendChild(progEl);
+      progEl.style.marginLeft = '0';
+      badgesRow.appendChild(progEl);
     }
     progEl.textContent = '☑ ' + done + '/' + total;
     progEl.classList.toggle('all-done', done === total);
@@ -1898,32 +1923,14 @@ function syncEditorTaskControls() {
     progEl.style.display = 'none';
   }
 
-  // 2. Кнопка «Удалить выполненные (N)»
-  var clearBtn = document.getElementById('clearDoneTasksBtn');
-  if (done > 0) {
-    if (!clearBtn) {
-      clearBtn = document.createElement('button');
-      clearBtn.type = 'button';
-      clearBtn.id = 'clearDoneTasksBtn';
-      clearBtn.className = 'fmt-btn';
-      clearBtn.style.cssText = 'border-radius:999px; padding:2px 10px; font-size:11.5px; margin-left:8px; vertical-align:middle; cursor:pointer;';
-      clearBtn.onclick = clearCompletedTasksInEditor;
-      host.appendChild(clearBtn);
-    }
-    clearBtn.textContent = 'Удалить выполненные (' + done + ')';
-    clearBtn.style.display = 'inline-flex';
-  } else if (clearBtn) {
-    clearBtn.style.display = 'none';
-  }
-
-    // 3. Выбор и отображение срока исполнения (dueDate) для заметок со списком задач
+  // 2. Выбор и отображение срока исполнения (dueDate)
   var dueWrap = document.getElementById('editorDueDateWrap');
   if (total > 0) {
     if (!dueWrap) {
       dueWrap = document.createElement('span');
       dueWrap.id = 'editorDueDateWrap';
-      dueWrap.style.cssText = 'display:inline-flex; align-items:center; gap:4px; margin-left:8px; vertical-align:middle;';
-      host.appendChild(dueWrap);
+      dueWrap.style.cssText = 'display:inline-flex; align-items:center; gap:4px; vertical-align:middle;';
+      badgesRow.appendChild(dueWrap);
     }
 
     var canEditDue = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(currentNote) : true;
@@ -1940,7 +1947,7 @@ function syncEditorTaskControls() {
         ? (info.svg + '<span>' + info.text + '</span>')
         : (ICON_CALENDAR_SVG + '<span>Срок</span>');
 
-           dueWrap.innerHTML =
+      dueWrap.innerHTML =
         '<span id="dueDateTriggerBtn" style="position:relative; display:inline-flex; align-items:center; cursor:pointer;" title="Указать срок выполнения">' +
           '<span class="' + badgeClass + '">' + badgeHtml + '</span>' +
           '<input type="date" id="noteDueDateInput" value="' + curDue + '" style="position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer;">' +
@@ -1961,7 +1968,6 @@ function syncEditorTaskControls() {
         };
       }
       if (dateInp) {
-
         dateInp.onchange = function() {
           if (!currentNote) return;
           currentNote.dueDate = dateInp.value || '';
@@ -1994,8 +2000,28 @@ function syncEditorTaskControls() {
     dueWrap.style.display = 'none';
   }
 
-    if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
+  // 3. Кнопка «Удалить выполненные (N)»
+  var clearBtn = document.getElementById('clearDoneTasksBtn');
+  if (done > 0) {
+    if (!clearBtn) {
+      clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.id = 'clearDoneTasksBtn';
+      clearBtn.className = 'fmt-btn';
+      clearBtn.style.cssText = 'border-radius:999px; padding:2px 10px; font-size:11.5px; cursor:pointer;';
+      clearBtn.onclick = clearCompletedTasksInEditor;
+      badgesRow.appendChild(clearBtn);
+    }
+    clearBtn.textContent = 'Удалить выполненные (' + done + ')';
+    clearBtn.style.display = 'inline-flex';
+  } else if (clearBtn) {
+    clearBtn.style.display = 'none';
+  }
+
+  if (typeof renderTeamBadgeInEditor === 'function') renderTeamBadgeInEditor();
+  updateEditorBadgesRowVisibility();
 }
+
 
 
 function initEditorTaskObserver() {
@@ -2127,18 +2153,20 @@ function renderTeamBadgeInEditor() {
   var bar = document.getElementById('editorTeamBar');
   if (!isShared) {
     if (bar) bar.style.display = 'none';
+    updateEditorBadgesRowVisibility();
     return;
   }
 
-  var host = findEditorMetaHost(modal);
-  if (!host || !host.parentElement) return;
+  var badgesRow = getOrCreateEditorBadgesRow(modal);
+  if (!badgesRow) return;
 
   if (!bar) {
-    bar = document.createElement('div');
+    bar = document.createElement('span');
     bar.id = 'editorTeamBar';
-    bar.style.cssText = 'display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin:6px 0 8px 0; font-size:12px;';
-    host.parentElement.insertBefore(bar, host.nextSibling);
+    bar.style.cssText = 'display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px;';
+    badgesRow.appendChild(bar);
   }
+
 
   var hasTasks = /(^|\n)\[[ xX]\]\s/.test(currentNote.body || '');
 
