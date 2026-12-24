@@ -46,11 +46,10 @@ function saveLocalNote(note) {
     var idx = memoryNotes.findIndex(function(n) { return n.id === note.id; });
     if (idx >= 0) {
       var prevMem = memoryNotes[idx];
-      if (note.shared === undefined && prevMem.shared) {
-        note.shared = true;
-        if (note.assignee === undefined && prevMem.assignee) note.assignee = prevMem.assignee;
-        if (note.owner === undefined && prevMem.owner) note.owner = prevMem.owner;
-      }
+      if (note.shared === undefined && prevMem.shared) note.shared = true;
+      if (note.assignee === undefined && prevMem.assignee) note.assignee = prevMem.assignee;
+      if (note.owner === undefined && prevMem.owner) note.owner = prevMem.owner;
+      if (note.dueDate === undefined && prevMem.dueDate) note.dueDate = prevMem.dueDate;
       memoryNotes[idx] = note;
     } else {
       memoryNotes.push(note);
@@ -59,24 +58,27 @@ function saveLocalNote(note) {
       currentNote.shared = !!note.shared;
       currentNote.assignee = note.assignee || '';
       currentNote.owner = note.owner || '';
+      currentNote.dueDate = note.dueDate || '';
     }
     return Promise.resolve();
   }
 
   return dbOp('notes', 'readwrite', function(s) {
-    if (note && note.id && note.shared === undefined && !note.purged) {
+    if (note && note.id && (note.shared === undefined || note.dueDate === undefined) && !note.purged) {
       var req = s.get(note.id);
       req.onsuccess = function() {
         var prev = req.result;
-        if (prev && prev.shared) {
-          note.shared = true;
+        if (prev) {
+          if (note.shared === undefined && prev.shared) note.shared = true;
           if (note.assignee === undefined && prev.assignee) note.assignee = prev.assignee;
           if (note.owner === undefined && prev.owner) note.owner = prev.owner;
+          if (note.dueDate === undefined && prev.dueDate) note.dueDate = prev.dueDate;
         }
         if (typeof currentNote !== 'undefined' && currentNote && currentNote.id === note.id) {
           currentNote.shared = !!note.shared;
           currentNote.assignee = note.assignee || '';
           currentNote.owner = note.owner || '';
+          currentNote.dueDate = note.dueDate || '';
         }
         s.put(note);
       };
@@ -90,10 +92,12 @@ function saveLocalNote(note) {
       currentNote.shared = !!note.shared;
       currentNote.assignee = note.assignee || '';
       currentNote.owner = note.owner || '';
+      currentNote.dueDate = note.dueDate || '';
     }
     return s.put(note);
   });
 }
+
 
 
 function getLocalImage(hash) {
