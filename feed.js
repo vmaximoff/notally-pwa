@@ -54,11 +54,30 @@ function buildFormattedBody(note, container) {
         await renderNotes(document.getElementById('searchInput').value);
         scheduleSync();
       };
+       var rawTaskBody = line.slice(4);
+      var inlineIso = (typeof extractInlineDueDate === 'function') ? extractInlineDueDate(rawTaskBody, '') : '';
+      var cleanTaskBody = (inlineIso && typeof stripInlineDueDate === 'function')
+        ? stripInlineDueDate(rawTaskBody)
+        : rawTaskBody;
+
       var span = document.createElement('span');
-      renderRichInline(span, formatCardLineText(line.slice(4)), false);
+      renderRichInline(span, formatCardLineText(cleanTaskBody), false);
+
+      if (inlineIso && typeof formatDueDateBadge === 'function') {
+        var dBadgeInfo = formatDueDateBadge(inlineIso, isDone);
+        if (dBadgeInfo) {
+          var inlineBadge = document.createElement('span');
+          inlineBadge.className = 'card-due-badge due-' + dBadgeInfo.state;
+          inlineBadge.style.marginLeft = '6px';
+          inlineBadge.innerHTML = dBadgeInfo.svg + '<span>' + dBadgeInfo.text + '</span>';
+          span.appendChild(inlineBadge);
+        }
+      }
+
       row.appendChild(cb);
       row.appendChild(span);
       container.appendChild(row);
+
     } else if (line.indexOf('- ') === 0) {
       var brow = document.createElement('div');
       brow.className = 'card-li';
