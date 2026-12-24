@@ -43,8 +43,12 @@ function buildFormattedBody(note, container) {
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = isDone;
+      if (typeof window.canEditSharedNote === 'function' && !window.canEditSharedNote(note)) cb.disabled = true;
+          var canEditCardTask = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(note) : true;
+      cb.disabled = !canEditCardTask;
       cb.onclick = async function(e) {
         e.stopPropagation();
+        if (!canEditCardTask) return;
         var updatedLines = note.body.split('\n');
         var cur = updatedLines[lineIdx];
         updatedLines[lineIdx] = (cb.checked ? '[x] ' : '[ ] ') + cur.slice(4);
@@ -54,6 +58,7 @@ function buildFormattedBody(note, container) {
         await renderNotes(document.getElementById('searchInput').value);
         scheduleSync();
       };
+
        var rawTaskBody = line.slice(4);
       var inlineIso = (typeof extractInlineDueDate === 'function') ? extractInlineDueDate(rawTaskBody, '') : '';
       var cleanTaskBody = (inlineIso && typeof stripInlineDueDate === 'function')
