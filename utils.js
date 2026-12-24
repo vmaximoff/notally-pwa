@@ -251,3 +251,56 @@ async function readPdfFileWithHash(file) {
 }
 
 
+var ICON_CALENDAR_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
+var ICON_CLOCK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+var ICON_ALERT_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+
+function formatDueDateBadge(isoDateStr, isAllDone) {
+  if (!isoDateStr) return null;
+  var parts = isoDateStr.split('-');
+  if (parts.length !== 3) return null;
+  var due = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  due.setHours(0, 0, 0, 0);
+
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
+
+  var months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  var shortLabel = due.getDate() + ' ' + months[due.getMonth()];
+
+  if (isAllDone) {
+    return { text: shortLabel, svg: ICON_CALENDAR_SVG, state: 'done', diffDays: diffDays };
+  }
+  if (diffDays < 0) {
+    return { text: 'Просрочено (' + shortLabel + ')', svg: ICON_ALERT_SVG, state: 'overdue', diffDays: diffDays };
+  }
+  if (diffDays === 0) {
+    return { text: 'На сегодня', svg: ICON_CLOCK_SVG, state: 'today', diffDays: 0 };
+  }
+  if (diffDays === 1) {
+    return { text: 'На завтра', svg: ICON_CALENDAR_SVG, state: 'tomorrow', diffDays: 1 };
+  }
+  return { text: shortLabel, svg: ICON_CALENDAR_SVG, state: 'upcoming', diffDays: diffDays };
+}
+
+function extractInlineDueDate(lineText, fallbackDueDate) {
+  var m = (lineText || '').match(/(?:^|\s)@(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?(?=\s|$|[.,!?;:])/);
+  if (!m) return fallbackDueDate || '';
+  var day = parseInt(m[1], 10);
+  var month = parseInt(m[2], 10);
+  if (day < 1 || day > 31 || month < 1 || month > 12) return fallbackDueDate || '';
+
+  var now = new Date();
+  var year = now.getFullYear();
+  if (m[3]) {
+    var yNum = parseInt(m[3], 10);
+    year = yNum < 100 ? (2000 + yNum) : yNum;
+  } else {
+    var candidate = new Date(year, month - 1, day);
+    if ((now.getTime() - candidate.getTime()) > 60 * 86400000) {
+      year += 1;
+    }
+  }
+  return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
