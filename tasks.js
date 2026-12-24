@@ -55,8 +55,10 @@ async function renderTasksScreen() {
     lines.forEach(function(line, lineIdx) {
       if (line.indexOf('[ ] ') === 0) {
         var rawTask = line.slice(4).trim();
-        var cleanTask = formatCardLineText(rawTask);
+        var withoutDateTag = (typeof stripInlineDueDate === 'function') ? stripInlineDueDate(rawTask) : rawTask;
+        var cleanTask = formatCardLineText(withoutDateTag);
         if (!cleanTask) return;
+
         if (query) {
           var hay = (cleanTask + ' ' + (note.title || '') + ' ' + (note.tags || []).join(' ')).toLowerCase();
           if (hay.indexOf(query) === -1) return;
