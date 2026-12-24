@@ -304,3 +304,11 @@ function extractInlineDueDate(lineText, fallbackDueDate) {
   }
   return year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0');
 }
+
+
+function stripInlineDueDate(lineText) {
+  return (lineText || '')
+    .replace(/(?:^|\s)@\d{1,2}\.\d{1,2}(?:\.\d{2,4})?(?=\s|$|[.,!?;:])/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
