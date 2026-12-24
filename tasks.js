@@ -32,6 +32,10 @@ function getTaskGroupInfo(timestamp) {
   return { key: ymKey, label: ymLabel, order: sortOrder };
 }
 
+
+
+
+
 async function renderTasksScreen() {
   var container = document.getElementById('tasksView');
   if (!container) return;
@@ -41,10 +45,11 @@ async function renderTasksScreen() {
   var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
 
   var allNotes = await getAllNotes();
-  var openTasks = [];
+  var datedTasks = [];
+  var undatedTasks = [];
 
   allNotes.forEach(function(note) {
-if (note.deleted || note.archived || !note.body) return;
+    if (note.deleted || note.archived || !note.body) return;
 
     var lines = note.body.split('\n');
     lines.forEach(function(line, lineIdx) {
@@ -56,51 +61,174 @@ if (note.deleted || note.archived || !note.body) return;
           var hay = (cleanTask + ' ' + (note.title || '') + ' ' + (note.tags || []).join(' ')).toLowerCase();
           if (hay.indexOf(query) === -1) return;
         }
-        openTasks.push({
+
+        var effectiveDue = (typeof extractInlineDueDate === 'function')
+          ? extractInlineDueDate(rawTask, note.dueDate)
+          : (note.dueDate || '');
+
+        var taskObj = {
           note: note,
           lineIdx: lineIdx,
           text: cleanTask,
-          updatedAt: note.updatedAt || 0
-        });
+          updatedAt: note.updatedAt || 0,
+          dueDate: effectiveDue
+        };
+
+        if (effectiveDue) {
+          datedTasks.push(taskObj);
+        } else {
+          undatedTasks.push(taskObj);
+        }
       }
     });
   });
 
-  openTasks.sort(function(a, b) { return b.updatedAt - a.updatedAt; });
-
+  var totalOpen = datedTasks.length + undatedTasks.length;
   var countEl = document.getElementById('countText');
-    if (countEl && currentScreen === 'tasks') {
-    countEl.textContent = 'Задач: ' + openTasks.length;
+  if (countEl && currentScreen === 'tasks') {
+    countEl.textContent = 'Задач: ' + totalOpen;
   }
 
-  
-
-  if (openTasks.length === 0) {
+  if (totalOpen === 0) {
     container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:36px 16px; font-size:15px;">Нет открытых задач</div>';
     return;
   }
 
-  var groupsMap = {};
-  openTasks.forEach(function(task) {
-    var info = getTaskGroupInfo(task.updatedAt);
-    if (!groupsMap[info.key]) {
-      groupsMap[info.key] = { label: info.label, order: info.order, items: [] };
-    }
-    groupsMap[info.key].items.push(task);
-  });
+  function appendSectionHeader(text) {
+    var h = document.createElement('div');
+    h.className = 'tasks-major-heading';
+    h.textContent = text;
+    container.appendChild(h);
+  }
 
-  var sortedGroups = Object.keys(groupsMap)
-    .map(function(k) { return groupsMap[k]; })
-    .sort(function(a, b) { return a.order - b.order; });
-
-  sortedGroups.forEach(function(grp) {
+  // Хелпер отрисовки одной группы задач (переиспользуется для обоих блоков)
+  function renderTaskGroupBlock(grpTitle, items) {
     var sec = document.createElement('div');
     sec.className = 'task-group';
 
     var title = document.createElement('div');
     title.className = 'task-group-title';
-    title.textContent = grp.label + ' (' + grp.items.length + ')';
+    title.textContent = grpTitle + ' (' + items.length + ')';
     sec.appendChild(title);
+
+    items.forEach(function(task) {
+      var row = document.createElement('div');
+      row.className = 'task-item';
+
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+
+      var editable = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(task.note) : true;
+      cb.disabled = !editable;
+      if (!editable) {
+        cb.title = 'Делегировано: ' + (task.note.assignee || '');
+      }
+
+      cb.onchange = async function() {
+        if (!editable) return;
+        row.classList.add('done');
+        var lines = task.note.body.split('\n');
+        if (lines[task.lineIdx] && lines[task.lineIdx].indexOf('[ ] ') === 0) {
+          lines[task.lineIdx] = '[x] ' + lines[task.lineIdx].slice(4);
+          task.note.body = lines.join('\n');
+          task.note.updatedAt = Date.now();
+          await saveLocalNote(task.note);
+          scheduleSync();
+        }
+        setTimeout(function() {
+          renderTasksScreen();
+          updateTasksBadge();
+        }, 350);
+      };
+
+      var textWrap = document.createElement('div');
+      textWrap.className = 'task-item-content';
+      textWrap.style.cursor = 'pointer';
+      textWrap.onclick = function() { openEditor(task.note); };
+
+      var txt = document.createElement('div');
+      txt.className = 'task-item-text';
+      txt.textContent = task.text;
+      textWrap.appendChild(txt);
+
+      var meta = document.createElement('div');
+      meta.className = 'task-item-note';
+      meta.textContent = task.note.title || 'Без заголовка';
+
+      if (task.dueDate && typeof formatDueDateBadge === 'function') {
+        var dInfo = formatDueDateBadge(task.dueDate, false);
+        if (dInfo) {
+          var dSpan = document.createElement('span');
+          dSpan.className = 'card-due-badge due-' + dInfo.state;
+          dSpan.style.marginLeft = '6px';
+          dSpan.innerHTML = dInfo.svg + '<span>' + dInfo.text + '</span>';
+          meta.appendChild(dSpan);
+        }
+      }
+
+      textWrap.appendChild(meta);
+      row.appendChild(cb);
+      row.appendChild(textWrap);
+      sec.appendChild(row);
+    });
+
+    container.appendChild(sec);
+  }
+
+  // БЛОК 1: ЗАДАЧИ (со сроками — Просрочено, На сегодня, На завтра, Предстоящие)
+  if (datedTasks.length > 0) {
+    appendSectionHeader('ЗАДАЧИ (' + datedTasks.length + ')');
+    datedTasks.sort(function(a, b) {
+      return a.dueDate.localeCompare(b.dueDate) || (b.updatedAt - a.updatedAt);
+    });
+
+    var dueBuckets = {
+      overdue: { label: 'Просрочено', order: 0, items: [] },
+      today: { label: 'На сегодня', order: 1, items: [] },
+      tomorrow: { label: 'На завтра', order: 2, items: [] },
+      upcoming: { label: 'Предстоящие', order: 3, items: [] }
+    };
+
+    datedTasks.forEach(function(t) {
+      var info = formatDueDateBadge(t.dueDate, false);
+      var key = (info && dueBuckets[info.state]) ? info.state : 'upcoming';
+      dueBuckets[key].items.push(t);
+    });
+
+    Object.keys(dueBuckets)
+      .map(function(k) { return dueBuckets[k]; })
+      .filter(function(b) { return b.items.length > 0; })
+      .sort(function(a, b) { return a.order - b.order; })
+      .forEach(function(b) {
+        renderTaskGroupBlock(b.label, b.items);
+      });
+  }
+
+  // БЛОК 2: СПИСКИ (без срока — в привычной группировке по дате последнего обновления)
+  if (undatedTasks.length > 0) {
+    if (datedTasks.length > 0) {
+      appendSectionHeader('СПИСКИ (' + undatedTasks.length + ')');
+    }
+    undatedTasks.sort(function(a, b) { return b.updatedAt - a.updatedAt; });
+
+    var groupsMap = {};
+    undatedTasks.forEach(function(task) {
+      var info = getTaskGroupInfo(task.updatedAt);
+      if (!groupsMap[info.key]) {
+        groupsMap[info.key] = { label: info.label, order: info.order, items: [] };
+      }
+      groupsMap[info.key].items.push(task);
+    });
+
+    Object.keys(groupsMap)
+      .map(function(k) { return groupsMap[k]; })
+      .sort(function(a, b) { return a.order - b.order; })
+      .forEach(function(grp) {
+        renderTaskGroupBlock(grp.label, grp.items);
+      });
+  }
+}
+
 
     grp.items.forEach(function(task) {
       var row = document.createElement('div');
