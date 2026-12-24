@@ -112,8 +112,24 @@ function linkifyEditorBlocks(enableLinks) {
     var raw = ed.textContent;
     ed.dataset.rawText = raw;
     renderRichInline(ed, raw, true);
+
+    // В режиме чтения заменяем инлайн-метки @ДД.ММ на аккуратный бейдж с датой
+    if (typeof extractInlineDueDate === 'function' && typeof formatDueDateBadge === 'function') {
+      var inlineMatch = raw.match(/(?:^|\s)(@\d{1,2}\.\d{1,2}(?:\.\d{2,4})?)(?=\s|$|[.,!?;:])/);
+      if (inlineMatch) {
+        var rowEl = ed.closest('.block-row');
+        var isRowDone = !!(rowEl && rowEl.classList.contains('done'));
+        var isoDate = extractInlineDueDate(raw, '');
+        var dInfo = isoDate ? formatDueDateBadge(isoDate, isRowDone) : null;
+        if (dInfo) {
+          var badgeHtml = ' <span class="card-due-badge due-' + dInfo.state + '" style="margin-left:6px;">' + dInfo.svg + '<span>' + dInfo.text + '</span></span>';
+          ed.innerHTML = ed.innerHTML.replace(inlineMatch[1], badgeHtml);
+        }
+      }
+    }
   });
 }
+
 
 
 
