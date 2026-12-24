@@ -1374,7 +1374,15 @@ async function syncTeamChannel() {
       var incoming = Object.assign({}, rem, { shared: true });
       await saveLocalNote(incoming);
     } else if (loc && rem) {
-      if ((loc.body || '') !== (rem.body || '')) {
+      var lastTeamTs = Number(localStorage.getItem('last_team_sync_ts') || '0');
+      var bothEditedConcurrently = (
+        lastTeamTs > 0 &&
+        (loc.updatedAt || 0) > lastTeamTs &&
+        (rem.updatedAt || 0) > lastTeamTs &&
+        (loc.body || '') !== (rem.body || '')
+      );
+
+      if (bothEditedConcurrently) {
         var localNewer = (loc.updatedAt || 0) >= (rem.updatedAt || 0);
         var mergedBody = mergeSharedNoteBodies(loc.body, rem.body, localNewer);
         var winner = localNewer ? loc : rem;
@@ -1389,11 +1397,11 @@ async function syncTeamChannel() {
       } else if ((loc.updatedAt || 0) > (rem.updatedAt || 0)) {
         remoteMap[id] = Object.assign({}, loc, { shared: true });
         needPush = true;
-            } else if ((rem.updatedAt || 0) > (loc.updatedAt || 0) || !loc.shared || (loc.assignee || '') !== (rem.assignee || '')) {
+      } else if ((rem.updatedAt || 0) > (loc.updatedAt || 0) || !loc.shared || (loc.assignee || '') !== (rem.assignee || '') || (loc.dueDate || '') !== (rem.dueDate || '')) {
         await saveLocalNote(Object.assign({}, rem, { shared: true }));
       }
-
     }
+
   }
 
   // Синхронизируем фото и документы из общих заметок
