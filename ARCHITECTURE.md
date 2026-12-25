@@ -93,6 +93,12 @@
 * **Изолированный командный контур (`syncTeamChannel` / `createTeamDriver`):** синхронизирует только заметки с флагом `shared: true` и транзитивно связанные с ними заметки-результаты (`note.links`). Для совместных чекбоксов применяется построчное идемпотентное слияние `mergeSharedNoteBodies()`, сохраняющее статусы выполнения `[x]` от всех участников.
 * **Кастомные модальные диалоги и offline-навигация:** системный `window.confirm()` заменён на асинхронный Promise-диалог `appConfirm()`, а `sw.js` использует отказоустойчивое поэлементное кэширование `ASSETS` с гарантированным возвратом `./index.html` для `navigate`-запросов.
 
+### Обработка дат, дедлайнов и печатного макета (`utils.js`, `tasks.js`, `css/editor.css`)
+* **Временные метки и дедлайны:** даты создания и изменения (`createdAt`, `updatedAt`) хранятся в Unix Timestamp (мс), общие дедлайны заметок (`dueDate`) — в ISO-строке `YYYY-MM-DD`, а инлайн-метки `@ДД.ММ` разрешаются в `extractInlineDueDate()` с 60-дневным скользящим окном перехода года.
+* **Защита метаданных при сохранении (`db.js`):** `saveLocalNote()` наследует `shared`, `assignee`, `owner` и `dueDate` из существующей записи в `IndexedDB`, если они явно не переданы в объекте обновления.
+* **Печатный режим (`@media print`):** сбрасывает контейнеры прокрутки и скрывает элементы навигации, дублируя заголовок из `<textarea>` в печатный блок `#printNoteTitle` для корректного переноса многострочных заголовков на бумаге.
+
+
 ---
 
 ## English
@@ -177,3 +183,9 @@ json { "hash": "sha256_or_fnv_hash", "dataUrl": "data:image/webp;base64,...", "b
 * **Conflict Resolution (`Conflict Copy`):** When both local and remote versions of a note are modified after `last_sync_ts` with differing content, the local version is preserved as a separate note suffixed with `(conflict copy DD.MM HH:MM)` instead of being silently overwritten.
 * **Isolated Team Channel (`syncTeamChannel` / `createTeamDriver`):** Syncs only notes marked with `shared: true` along with transitively linked result notes (`note.links`). Shared checklists use line-by-line idempotent merging (`mergeSharedNoteBodies()`) to preserve `[x]` completion states across concurrent edits.
 * **Custom Dialogs & Offline Navigation:** Native `window.confirm()` calls are replaced by an async Promise-based `appConfirm()` modal, and `sw.js` caches each asset independently with guaranteed `./index.html` fallback for `navigate` requests.
+
+### Date Handling, Deadlines & Print Stylesheet (`utils.js`, `tasks.js`, `css/editor.css`)
+* **Timestamps & Due Dates:** Note timestamps (`createdAt`, `updatedAt`) are stored as Unix milliseconds, note-level deadlines (`dueDate`) as ISO `YYYY-MM-DD` strings, and inline `@DD.MM` tags are resolved via `extractInlineDueDate()` using a 60-day year-rollover window.
+* **Metadata Preservation (`db.js`):** `saveLocalNote()` preserves `shared`, `assignee`, `owner`, and `dueDate` fields from existing `IndexedDB` records whenever omitted during partial updates.
+* **Print Media Layout (`@media print`):** Resets scroll containers, hides app chrome, and mirrors `<textarea>` titles into `#printNoteTitle` so multi-line headings wrap cleanly when printed.
+
