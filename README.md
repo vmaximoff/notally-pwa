@@ -68,6 +68,16 @@ Jotally — это идеальный гибрид простоты Google Keep 
   * Счётчик прогресса задач (**`☑ 3/5`**) на карточках и в шапке редактора + кнопка **«Удалить выполненные»** в один клик.
   * Массовое выделение карточек (перенос в архив, смена цвета, удаление с подтверждением), групповое форматирование выделенных строк в списки/задачи и глобальное удаление тегов (`✕`) из каталога.
 
+### Сроки выполнения задач (дедлайны) и печать
+* **Дедлайны для списков и отдельных пунктов:**
+  * На уровне всей заметки со списком дел выбирается срок через системный календарь (**`📅 Срок`**, хранится в ISO-формате `YYYY-MM-DD`).
+  * Для отдельных подзадач поддерживаются инлайн-метки **`@ДД.ММ`** (или **`@ДД.ММ.ГГ`**) — в режиме чтения и на карточках в ленте они автоматически превращаются в векторные бейджи дат с подсветкой просрочки.
+* **Умное разделение экрана «Мои задачи»:**
+  * Верхний блок **«ЗАДАЧИ»** группирует пункты и списки со сроками по приоритету (**Просрочено → На сегодня → На завтра → Предстоящие**).
+  * Нижний блок **«СПИСКИ»** сохраняет привычную хронологическую группировку по дате последнего редактирования (**Сегодня / Вчера / Неделя / Месяц / Год**) для чек-листов без жёсткого дедлайна.
+* **Счётчик знаков и печать заметки:** в шапке редактора отображается количество слов и знаков, а в режиме чтения доступна кнопка **«Печать заметки»** с чистым печатным макетом (`@media print`).
+
+
 ### Горячие клавиши (для десктопа)
 * **`Ctrl / Cmd + K`** или **`/`** *(вне поля ввода)* — мгновенный переход в строку поиска.
 * **`Ctrl / Cmd + N`** или **`N`** *(вне поля ввода, работает на любой раскладке)* — создать новую заметку.
@@ -171,6 +181,16 @@ A lightweight, offline-first (Local-First) PWA for notes, tasks, and personal kn
   * Attach, encrypt, and sync office documents (**PDF**, **Word** `.doc`/`.docx`, **Excel** `.xls`/`.xlsx`, **OpenDocument** `.odt`/`.ods`) with built-in multi-page PDF rendering (`PDF.js`).
   * Live task progress badges (**`☑ 3/5`**) on cards and inside the editor header, plus a one-click **Delete completed** action.
   * Multi-select bulk actions (archive, color, delete), multi-line list/task formatting, and global tag deletion (`✕`) from the Tags directory.
+
+### Task Deadlines & Note Printing
+* **List-Level & Inline Task Deadlines:**
+  * Assign a due date to an entire checklist note via the native date picker (**`📅 Due Date`**, stored in `YYYY-MM-DD` ISO format).
+  * Use inline **`@DD.MM`** (or **`@DD.MM.YY`**) tags inside individual checklist items — automatically rendered as vector date badges with overdue highlighting in Read Mode and feed cards.
+* **Two-Tier "My Tasks" Screen:**
+  * The top **TASKS** section groups dated checklists and inline-dated items by urgency (**Overdue → Today → Tomorrow → Upcoming**).
+  * The bottom **LISTS** section preserves chronological grouping by last update (**Today / Yesterday / Week / Month / Year**) for undated checklists.
+* **Character Counter & Print Layout:** The editor header displays both word and character counts, and Read Mode includes a **Print note** button with a clean `@media print` stylesheet.
+
 
 ### Keyboard Shortcuts (Desktop)
 * **`Ctrl / Cmd + K`** or **`/`** *(when not typing)* — focus the search bar instantly.
