@@ -560,26 +560,39 @@ async function syncSingleProvider(providerName, cfg) {
   }
 
 
-  var lastSyncTs = Number(localStorage.getItem('last_sync_ts_' + providerName) || '0');
+  function normalizeCompareText(str) {
+    return (str || '')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .map(function(line) { return line.replace(/\s+/g, ' ').trim(); })
+      .join('\n')
+      .trim();
+  }
+
+  var lastSyncTs = Number(localStorage.getItem('last_personal_sync_ts') || '0');
 
   for (var k = 0; k < allIds.length; k++) {
     var id = allIds[k];
     if (id === '__team_settings__') continue;
     var loc = localMap[id], rem = remoteMap[id];
 
-    var locTitleNorm = (loc && loc.title || '').trim();
-    var remTitleNorm = (rem && rem.title || '').trim();
-    var locBodyNorm = (loc && loc.body || '').replace(/\r\n/g, '\n').trim();
-    var remBodyNorm = (rem && rem.body || '').replace(/\r\n/g, '\n').trim();
+    var locTitleNorm = normalizeCompareText(loc && loc.title);
+    var remTitleNorm = normalizeCompareText(rem && rem.title);
+    var locBodyNorm = normalizeCompareText(loc && loc.body);
+    var remBodyNorm = normalizeCompareText(rem && rem.body);
 
-    // Conflict Copy создаём только если обе версии менялись после lastSyncTs и текст реально отличается
+    var isAlreadyConflictNote = (locTitleNorm.indexOf('(конфликтная копия') !== -1 || remTitleNorm.indexOf('(конфликтная копия') !== -1);
+
+    // Conflict Copy создаём только при существенном расхождении реального текста после общей синхронизации
     if (
       loc && rem &&
       !loc.deleted && !rem.deleted &&
+      !isAlreadyConflictNote &&
       lastSyncTs > 0 &&
-      loc.updatedAt > lastSyncTs + 3000 &&
-      rem.updatedAt > lastSyncTs + 3000 &&
-      Math.abs(loc.updatedAt - rem.updatedAt) > 5000 &&
+      loc.updatedAt > lastSyncTs + 5000 &&
+      rem.updatedAt > lastSyncTs + 5000 &&
+      Math.abs(loc.updatedAt - rem.updatedAt) > 10000 &&
       (locTitleNorm !== remTitleNorm || locBodyNorm !== remBodyNorm)
     ) {
       var dNow = new Date();
@@ -598,6 +611,7 @@ async function syncSingleProvider(providerName, cfg) {
       await saveLocalNote(rem);
       continue;
     }
+
 
     if (loc && (!rem || loc.updatedAt > rem.updatedAt)) {
       remoteMap[id] = loc;
@@ -793,7 +807,10 @@ async function syncSingleProvider(providerName, cfg) {
     }
   }
 
-  localStorage.setItem('last_sync_ts_' + providerName, String(Date.now()));
+    if (syncedLabels.length > 0) {
+      localStorage.setItem('last_personal_sync_ts', String(Date.now()));
+    }
+
   return { label: label, pulledChanges: pulledChanges };
 
 
