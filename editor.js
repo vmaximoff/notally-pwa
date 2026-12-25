@@ -2133,11 +2133,21 @@ function renderTeamBadgeInEditor() {
     };
   }
 
-var printBtn = document.getElementById('printNoteBtn');
+  var printBtn = document.getElementById('printNoteBtn');
   if (printBtn) {
     var isTrashedNote = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.deleted);
     printBtn.style.display = (isRead && !isTrashedNote) ? '' : 'none';
+    printBtn.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof printCurrentNote === 'function') {
+        printCurrentNote();
+      } else {
+        window.print();
+      }
+    };
   }
+
   
   var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
   if (editToggleBtn) {
