@@ -1874,15 +1874,23 @@ function getOrCreateEditorBadgesRow(modal) {
   var host = findEditorMetaHost(modal);
   if (!host || !host.parentElement) return null;
 
+  var metaRow = host.parentElement;
+  var outerParent = metaRow.parentElement || metaRow;
+
   var badgesRow = document.getElementById('editorBadgesRow');
   if (!badgesRow) {
     badgesRow = document.createElement('div');
     badgesRow.id = 'editorBadgesRow';
-    badgesRow.style.cssText = 'display:none; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px; margin:6px 0 10px 0; font-size:12px;';
-    host.parentElement.insertBefore(badgesRow, host.nextSibling);
+    badgesRow.style.cssText = 'display:none; width:100%; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:6px; margin:6px 0 10px 0; font-size:12px;';
+    if (metaRow.parentElement) {
+      metaRow.parentElement.insertBefore(badgesRow, metaRow.nextSibling);
+    } else {
+      outerParent.appendChild(badgesRow);
+    }
   }
   return badgesRow;
 }
+
 
 function updateEditorBadgesRowVisibility() {
   var row = document.getElementById('editorBadgesRow');
