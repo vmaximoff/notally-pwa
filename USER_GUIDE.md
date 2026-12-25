@@ -87,6 +87,11 @@ Jotally устанавливается прямо из браузера за 10 
 * **Очистка выполненных задач:** при наличии зачёркнутых пунктов в шапке заметки появляется кнопка **«Удалить выполненные (N)»**.
 * **Удаление тега отовсюду:** перейдите в раздел **«Теги»** и нажмите **`✕`** напротив ненужного тега, чтобы убрать его сразу из всех заметок.
 
+## Сроки выполнения задач и печать заметок
+* **Срок для всей заметки:** откройте заметку со списком дел и нажмите на бейдж **«Срок»** под датой изменения, чтобы выбрать дедлайн в календаре. В разделе **«Мои задачи»** такой список отобразится единой строкой в верхнем блоке **ЗАДАЧИ**.
+* **Срок для отдельного пункта:** напишите в тексте задачи дату в формате **`@25.12`** (или **`@15.01.27`**). При переходе в режим чтения метка автоматически превратится в аккуратный бейдж с датой, а сам пункт попадёт в раздел **ЗАДАЧИ** на нужный день.
+* **Печать заметки:** в режиме просмотра нажмите иконку **принтера** в верхней панели — браузер сформирует чистую печатную страницу без кнопок и боковых меню с сохранением заголовка, списков, цитат, тегов и фотографий.
+
 
 ### 4. Частые вопросы (FAQ)
 
@@ -175,11 +180,18 @@ To open the main menu, tap the three-line menu button (≡) in the top-left corn
    * If the note has **no checklist**, it becomes a **Shared Wiki** editable by all channel members.
    * If the note **contains a checklist**, choose an **Assignee** (`All` or a specific teammate). Everyone can track progress, while only the creator and assigned teammate can toggle checkboxes or edit items.
 
+## Task Deadlines & Printing Notes
+* **Note-Level Due Date:** Open any checklist note and tap the **Due Date** pill below the timestamp to pick a deadline from the calendar. In **My Tasks**, the checklist appears as a single summary row under **TASKS**.
+* **Per-Item Inline Date:** Type **`@25.12`** (or **`@15.01.27`**) anywhere inside a checklist item. In Read Mode and feed cards, the tag renders as a date badge and schedules that item under **TASKS**.
+* **Printing a Note:** In Read Mode, tap the **Printer** icon in the top toolbar to print a clean white layout preserving the title, formatting, checklists, tags, and attached images without UI chrome.
+
+
 ## Managing Tasks, Documents, and Tags
 * **Bulk Actions:** Long-press any note card in the feed to select multiple notes and **Archive**, **Recolor**, or move them to **Trash** at once.
 * **Multi-Paragraph Paste:** Pasting multi-line text automatically splits paragraphs into separate editor blocks while recognizing `- ` bullets, `[ ] ` checklists, and `## ` headings.
 * **Clear Completed Tasks:** Whenever a note has completed items, a **"Delete completed (N)"** button appears in the note header.
 * **Global Tag Removal:** Open the **Tags** directory and tap **`✕`** next to any tag to remove it across all notes at once.
+
 
 
 ## 4. Frequently Asked Questions (FAQ)
