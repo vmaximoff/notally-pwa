@@ -2133,6 +2133,12 @@ function renderTeamBadgeInEditor() {
     };
   }
 
+var printBtn = document.getElementById('printNoteBtn');
+  if (printBtn) {
+    var isTrashedNote = !!(typeof currentNote !== 'undefined' && currentNote && currentNote.deleted);
+    printBtn.style.display = (isRead && !isTrashedNote) ? '' : 'none';
+  }
+  
   var canEdit = isShared ? window.canEditSharedNote(currentNote) : true;
   if (editToggleBtn) {
     editToggleBtn.style.display = canEdit ? '' : 'none';
