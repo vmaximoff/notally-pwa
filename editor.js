@@ -2268,29 +2268,123 @@ if (typeof applyEditorMode === 'function' && !applyEditorMode._teamWrapped) {
 
 
 
-
-
 function printCurrentNote() {
   if (!currentNote) return;
 
   var titleInput = document.getElementById('noteTitle');
   var titleText = titleInput ? titleInput.value.trim() : (currentNote.title || '');
+  var dateEl = document.getElementById('editorDate');
+  var dateText = dateEl ? dateEl.textContent.trim() : '';
 
-  var printTitleEl = document.getElementById('printNoteTitle');
-  if (!printTitleEl && titleInput && titleInput.parentElement) {
-    printTitleEl = document.createElement('div');
-    printTitleEl.id = 'printNoteTitle';
-    titleInput.parentElement.insertBefore(printTitleEl, titleInput);
-  }
-  if (printTitleEl) {
-    printTitleEl.textContent = titleText;
-    printTitleEl.style.display = titleText ? 'block' : 'none';
+  // Удаляем старый печатный лист и стили, если остались
+  var oldSheet = document.getElementById('printSheet');
+  if (oldSheet) oldSheet.remove();
+  var oldStyle = document.getElementById('printSheetStyle');
+  if (oldStyle) oldStyle.remove();
+
+  // Встраиваем изолированные стили печати с высоким приоритетом
+  var styleEl = document.createElement('style');
+  styleEl.id = 'printSheetStyle';
+  styleEl.textContent =
+    '#printSheet { display: none; }' +
+    '@media print {' +
+      '@page { margin: 15mm 14mm; }' +
+      'html, body { background: #ffffff !important; color: #111111 !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }' +
+      'body.printing-note > *:not(#printSheet) { display: none !important; }' +
+      'body.printing-note > #printSheet {' +
+        'display: block !important;' +
+        'position: static !important;' +
+        'width: 100% !important;' +
+        'background: #ffffff !important;' +
+        'color: #111111 !important;' +
+        'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;' +
+        'font-size: 11.5pt !important;' +
+        'line-height: 1.5 !important;' +
+      '}' +
+      '#printSheet .ps-title { font-size: 20pt !important; font-weight: 700 !important; line-height: 1.25 !important; color: #111111 !important; margin: 0 0 8px 0 !important; white-space: pre-wrap !important; word-break: break-word !important; }' +
+      '#printSheet .ps-meta { font-size: 9.5pt !important; color: #555555 !important; margin: 0 0 14px 0 !important; padding-bottom: 8px !important; border-bottom: 1px solid #dddddd !important; }' +
+      '#printSheet .block-row { display: flex !important; align-items: flex-start !important; gap: 8px !important; margin: 4px 0 !important; color: #111111 !important; background: transparent !important; }' +
+      '#printSheet .block-text, #printSheet .block-prefix { color: #111111 !important; white-space: pre-wrap !important; word-break: break-word !important; }' +
+      '#printSheet .block-row[data-type="subh"] .block-text { font-size: 14pt !important; font-weight: 700 !important; margin-top: 10px !important; }' +
+      '#printSheet .block-row[data-type="quote"] { border-left: 3px solid #666666 !important; background: #f5f5f5 !important; padding: 6px 10px !important; }' +
+      '#printSheet .block-row.done .block-text { text-decoration: line-through !important; color: #666666 !important; }' +
+      '#printSheet input[type="checkbox"] { appearance: auto !important; -webkit-appearance: checkbox !important; width: 14px !important; height: 14px !important; margin-top: 3px !important; accent-color: #111111 !important; }' +
+      '#printSheet .ps-tags { margin-top: 14px !important; font-size: 9.5pt !important; color: #444444 !important; }' +
+      '#printSheet .ps-images { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; margin-top: 14px !important; }' +
+      '#printSheet .ps-images img { max-width: 100% !important; max-height: 260px !important; object-fit: contain !important; border-radius: 6px !important; page-break-inside: avoid !important; }' +
+    '}';
+  document.head.appendChild(styleEl);
+
+  // Собираем чистый печатный контейнер
+  var sheet = document.createElement('div');
+  sheet.id = 'printSheet';
+
+  if (titleText) {
+    var h1 = document.createElement('div');
+    h1.className = 'ps-title';
+    h1.textContent = titleText;
+    sheet.appendChild(h1);
   }
 
-  if (typeof setStatus === 'function') setStatus('Открытие окна печати...');
+  if (dateText) {
+    var meta = document.createElement('div');
+    meta.className = 'ps-meta';
+    meta.textContent = dateText;
+    sheet.appendChild(meta);
+  }
+
+  var blocksSrc = document.getElementById('noteBlocks');
+  if (blocksSrc) {
+    var blocksClone = blocksSrc.cloneNode(true);
+    blocksClone.removeAttribute('id');
+    // Делаем чекбоксы корректно отмеченными в клоне
+    var origCbs = blocksSrc.querySelectorAll('input[type="checkbox"]');
+    var cloneCbs = blocksClone.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < origCbs.length; i++) {
+      if (origCbs[i].checked) cloneCbs[i].setAttribute('checked', 'checked');
+      else cloneCbs[i].removeAttribute('checked');
+    }
+    sheet.appendChild(blocksClone);
+  }
+
+  if (Array.isArray(currentNote.tags) && currentNote.tags.length > 0) {
+    var tagsDiv = document.createElement('div');
+    tagsDiv.className = 'ps-tags';
+    tagsDiv.textContent = 'Теги: ' + currentNote.tags.join(' ');
+    sheet.appendChild(tagsDiv);
+  }
+
+  var imgsSrc = document.getElementById('editorImages');
+  if (imgsSrc && imgsSrc.querySelectorAll('img').length > 0) {
+    var imgsWrap = document.createElement('div');
+    imgsWrap.className = 'ps-images';
+    imgsSrc.querySelectorAll('img').forEach(function(img) {
+      var imgClone = document.createElement('img');
+      imgClone.src = img.src;
+      imgsWrap.appendChild(imgClone);
+    });
+    sheet.appendChild(imgsWrap);
+  }
+
+  document.body.appendChild(sheet);
+  document.body.classList.add('printing-note');
+
+  var cleanupPrint = function() {
+    document.body.classList.remove('printing-note');
+    var s = document.getElementById('printSheet');
+    if (s) s.remove();
+    var st = document.getElementById('printSheetStyle');
+    if (st) st.remove();
+    window.removeEventListener('afterprint', cleanupPrint);
+  };
+  window.addEventListener('afterprint', cleanupPrint);
+
   setTimeout(function() {
     window.print();
+    // Резервная очистка на случай, если браузер не вызовет afterprint
+    setTimeout(cleanupPrint, 2000);
   }, 60);
 }
+
 
 
