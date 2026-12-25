@@ -2267,3 +2267,30 @@ if (typeof applyEditorMode === 'function' && !applyEditorMode._teamWrapped) {
 }
 
 
+
+
+
+function printCurrentNote() {
+  if (!currentNote) return;
+
+  var titleInput = document.getElementById('noteTitle');
+  var titleText = titleInput ? titleInput.value.trim() : (currentNote.title || '');
+
+  var printTitleEl = document.getElementById('printNoteTitle');
+  if (!printTitleEl && titleInput && titleInput.parentElement) {
+    printTitleEl = document.createElement('div');
+    printTitleEl.id = 'printNoteTitle';
+    titleInput.parentElement.insertBefore(printTitleEl, titleInput);
+  }
+  if (printTitleEl) {
+    printTitleEl.textContent = titleText;
+    printTitleEl.style.display = titleText ? 'block' : 'none';
+  }
+
+  if (typeof setStatus === 'function') setStatus('Открытие окна печати...');
+  setTimeout(function() {
+    window.print();
+  }, 60);
+}
+
+
