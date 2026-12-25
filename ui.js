@@ -965,6 +965,12 @@ if (menuDocsBtn) {
     };
   }
 
+  var printNoteBtn = document.getElementById('printNoteBtn');
+  if (printNoteBtn) {
+    printNoteBtn.onclick = function() {
+      if (typeof printCurrentNote === 'function') printCurrentNote();
+    };
+  }
 
   
   document.getElementById('addImageBtn').onclick = function(e) {
