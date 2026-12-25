@@ -45,6 +45,8 @@
     'Сеть восстановлена • Синхронизация...': 'Back online • Syncing...',
     'Удалить тег': 'Delete tag',
     'Удалить тег из всех заметок': 'Delete tag from all notes',
+    'Печать заметки': 'Print note',
+
 
 
 
