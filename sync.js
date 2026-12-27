@@ -807,9 +807,7 @@ async function syncSingleProvider(providerName, cfg) {
     }
   }
 
-    if (syncedLabels.length > 0) {
-      localStorage.setItem('last_personal_sync_ts', String(Date.now()));
-    }
+  
 
   return { label: label, pulledChanges: pulledChanges };
 
@@ -880,6 +878,11 @@ async function syncWithCloud() {
       errors.push('Команда: ' + (teamErr.message || teamErr));
     }
 
+    if (syncedLabels.length > 0) {
+      localStorage.setItem('last_personal_sync_ts', String(Date.now()));
+    }
+
+    
     var timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     if (errors.length === 0) {
       setStatus(syncedLabels.join(' + ') + ': ' + timeStr);
