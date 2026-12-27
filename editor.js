@@ -1941,7 +1941,9 @@ function syncEditorTaskControls() {
       badgesRow.appendChild(dueWrap);
     }
 
-    var canEditDue = (typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(currentNote) : true;
+        var isReadOnlyView = (typeof isEditorReadMode !== 'undefined' && isEditorReadMode);
+    var canEditDue = !isReadOnlyView && ((typeof window.canEditSharedNote === 'function') ? window.canEditSharedNote(currentNote) : true);
+
     var curDue = (typeof currentNote !== 'undefined' && currentNote && currentNote.dueDate) ? currentNote.dueDate : '';
     var info = curDue && typeof formatDueDateBadge === 'function' ? formatDueDateBadge(curDue, done === total) : null;
 
