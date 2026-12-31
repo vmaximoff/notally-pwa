@@ -637,8 +637,10 @@ async function syncSingleProvider(providerName, cfg) {
     await driver.uploadIndex(payloadToUpload, remoteData.meta);
   }
 
-  if (typeof renderNotes === 'function') await renderNotes();
-  if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+  if (pulledChanges) {
+    if (typeof renderNotes === 'function') await renderNotes();
+    if (typeof updateMenuBadges === 'function') await updateMenuBadges();
+  }
 
   // ФАЗА 2: Синхронизация фото и документов для этого облака
   var existingRemoteHashes = {};
@@ -1333,6 +1335,9 @@ async function syncTeamChannel() {
   if (!driver) return false;
 
   setStatus('Синхронизация (Команда)...');
+  var needPush = false;
+  var teamChanged = false;
+
   var remoteData = await driver.downloadIndex();
   var rawMap = remoteData.map || {};
   var remoteMap = (rawMap.__encrypted && tCfg.e2eePassword)
@@ -1370,8 +1375,6 @@ async function syncTeamChannel() {
     sharedIds[rid] = true;
   });
 
-
-  var needPush = false;
   var allSharedKeys = Object.keys(sharedIds);
 
   for (var i = 0; i < allSharedKeys.length; i++) {
@@ -1393,6 +1396,7 @@ async function syncTeamChannel() {
     } else if (rem && !loc) {
       var incoming = Object.assign({}, rem, { shared: true });
       await saveLocalNote(incoming);
+      teamChanged = true;
     } else if (loc && rem) {
       var lastTeamTs = Number(localStorage.getItem('last_team_sync_ts') || '0');
       var bothEditedConcurrently = (
@@ -1414,15 +1418,21 @@ async function syncTeamChannel() {
         await saveLocalNote(mergedNote);
         remoteMap[id] = mergedNote;
         needPush = true;
+        teamChanged = true;
       } else if ((loc.updatedAt || 0) > (rem.updatedAt || 0)) {
         remoteMap[id] = Object.assign({}, loc, { shared: true });
         needPush = true;
       } else if ((rem.updatedAt || 0) > (loc.updatedAt || 0) || !loc.shared || (loc.assignee || '') !== (rem.assignee || '') || (loc.dueDate || '') !== (rem.dueDate || '')) {
         await saveLocalNote(Object.assign({}, rem, { shared: true }));
+        teamChanged = true;
       }
     }
-
   }
+
+
+
+
+  
 
   // Синхронизируем фото и документы из общих заметок
   var mediaHashes = {};
@@ -1464,9 +1474,13 @@ async function syncTeamChannel() {
   }
   localStorage.setItem('last_team_sync_ts', String(Date.now()));
 
-  if (typeof renderNotes === 'function') await renderNotes();
+  if (teamChanged) {
+    if (typeof renderNotes === 'function') await renderNotes();
+    if (typeof updateTasksBadge === 'function') await updateTasksBadge();
+  }
   return true;
 }
+
 
 
 
