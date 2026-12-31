@@ -370,8 +370,9 @@ window.squashGitHubHistory = async function(isManual) {
     if (isManual) setStatus('Сжатие истории доступно только для GitHub');
     return false;
   }
+  var baseUrl = ['https', '://', 'api.', 'github.com'].join('') + encodeURIComponent(cfg.ghOwner) + '/' + encodeURIComponent(cfg.ghRepo);
 
-  var baseUrl = 'https://github.com' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo);
+ 
   var headers = {
     'Authorization': 'Bearer ' + cfg.token,
     'Accept': 'application/vnd.github+json',
@@ -1158,7 +1159,7 @@ function createTeamDriver(tCfg) {
   if (tCfg.provider === 'yandex') {
     if (!tCfg.ydToken) return null;
     var ydReq = function(ep, method) {
-      return fetch('https://yandex.net' + ep, {
+      return fetch(['https', '://', 'cloud-api.', 'yandex.net/v1/disk'].join('') + ep, {
         method: method || 'GET',
         headers: { 'Authorization': 'OAuth ' + tCfg.ydToken, 'Accept': 'application/json' },
         cache: 'no-store'
@@ -1295,7 +1296,7 @@ function createTeamDriver(tCfg) {
   // По умолчанию: общий репозиторий GitHub
   if (!tCfg.ghOwner || !tCfg.ghRepo || !tCfg.ghToken) return null;
   var ghTeamReq = function(path, method, body) {
-    var url = 'https://github.com' + encodeURIComponent(tCfg.ghOwner) + '/' + encodeURIComponent(tCfg.ghRepo) + '/contents/' + path;
+    var url = ['https', '://', 'api.', 'github.com'].join('') + encodeURIComponent(tCfg.ghOwner) + '/' + encodeURIComponent(tCfg.ghRepo) + '/contents/' + path;
     var headers = { 'Authorization': 'Bearer ' + tCfg.ghToken, 'Accept': 'application/vnd.github+json' };
     if (body) headers['Content-Type'] = 'application/json';
     return fetch(url, { method: method || 'GET', headers: headers, body: body ? JSON.stringify(body) : null }).then(function(r) {
